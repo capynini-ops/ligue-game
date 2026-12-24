@@ -78,7 +78,7 @@ const Decor = {
    - cheveux : 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond, 5 platine, 6 gris clair, 7 brun à mèches blondes, 8 blond foncé ;
    - coupe : voir COUPES ;
    - barbe : - aucune, s de trois jours, b pleine, m moustache et bouc, f fine moustache ; en majuscule, elle reste brune sous des cheveux décolorés.
-   D'après une photo envoyée par Axel : Diomande. Sans portrait chez EA, donc faits de mémoire : G. Martín, Canales, Zabiri, Sangaré, Á. Pérez.
+   D'après une photo envoyée par Axel : Diomande, G. Martín. Sans portrait chez EA, donc faits de mémoire : Canales, Zabiri, Sangaré, Á. Pérez.
    Un nom absent de la liste reçoit un visage tiré au sort, toujours le même. */
 const TRAITS = Object.fromEntries(`
 Vlachodimos 12c-, Agoumé 70b-, R. Vargas 22Bm, J. Iglesias 02cs, Is. Romero 10fb, Suazo 20rs,
@@ -102,13 +102,13 @@ Copete 11gs, Pépé 60rs, Mikautadze 10rb, P. Gueye 60n-, Cardona 11c-, Moleiro 
 G. Moreno 12gs, Gulácsi 02rb, Luiz Júnior 30rm, Satriano 10c-, Mojica 30Am, Brugué 10n-,
 Etta Eyong 70b-, I. Romero 02nm, B. Iglesias 10gb, Boyé 07B-,
 T. Martínez 02gs, A. Martínez 02m-, Fofana 60rb, G. Jesus 30bm, Livakovic 01c-, Zaragoza 26fM, F. Correia 40B-,
-Diomande 60vf, G. Martín 01m-, Canales 03mb, Zabiri 20b-, Sangaré 60n-, Á. Pérez 01c-`
+Diomande 60vf, G. Martín 11j-, Canales 03mb, Zabiri 20b-, Sangaré 60n-, Á. Pérez 01c-`
   .split(",").map(x => x.trim()).filter(Boolean).map(x => [x.slice(0, -5), x.slice(-4)]));
 const TEINTS = ["#f1c7a3", "#e4b08a", "#d2996c", "#b98357", "#9c6641", "#855435", "#6b4029", "#54321f"];
-/* x chauve, r rasée, c courte, n haute et dégradée, g coiffée en arrière, m mèche sur le front, f frange courte, p mi-longue avec raie, w ondulée,
+/* x chauve, r rasée, c courte, n haute et dégradée, g coiffée en arrière, m mèche sur le front, j frange épaisse sur le côté, tempes courtes et gros sourcils, f frange courte, p mi-longue avec raie, w ondulée,
    b petites boucles, B grosses boucles, A grande afro, l longue et bouclée, k longue et lisse, d longues tresses, t tresses attachées, v tresses tirées en arrière à pointes claires, q tresses plaquées */
 const COUPES = {
-  x: { ep: 0, ht: 0, fa: 1 }, r: { ep: .1, ht: .3, fa: 1 }, c: { ep: .4, ht: .9 }, n: { ep: .3, ht: 2, fa: 1 }, g: { ep: .5, ht: 1.7 }, m: { ep: .7, ht: 1.9, mc: 1 }, f: { ep: .4, ht: 1.4, fa: 1, fr: 1 },
+  x: { ep: 0, ht: 0, fa: 1 }, r: { ep: .1, ht: .3, fa: 1 }, c: { ep: .4, ht: .9 }, n: { ep: .3, ht: 2, fa: 1 }, g: { ep: .5, ht: 1.7 }, m: { ep: .7, ht: 1.9, mc: 1 }, j: { ep: .6, ht: 2.2, fa: 1, mc: 1, sg: .4 }, f: { ep: .4, ht: 1.4, fa: 1, fr: 1 },
   p: { ep: 1.2, ht: 1.6, nu: 1.2, rd: 1 }, w: { ep: 1, ht: 1.8, bo: 1.6 }, b: { ep: .4, ht: 1.4, bo: 1.2, fa: 1 }, B: { ep: 1.2, ht: 2.8, bo: 2, fa: 1 }, A: { ep: 3.4, ht: 2.6, bo: 2.6 },
   l: { ep: 2.6, ht: 1.4, bo: 2.5, nu: 5 }, k: { ep: .7, ht: 1.1, nu: 2.4 }, d: { ep: .8, ht: 1.4, bo: 1, locks: 4 }, t: { ep: .2, ht: 2.6, bo: 1.3, fa: 1, locks: 1 }, v: { ep: .2, ht: 1, fa: 1, locks: 3, lg: 2, fh: 1 }, q: { ep: .3, ht: .7, fa: 1 }
 };

@@ -15,7 +15,7 @@ let EFF = [], LOOK = {}, SPECIAL = {};
 /* Visages de Nini FC, d'après les portraits du site. sk peau, hc cheveux, ep épaisseur, ht hauteur sur le dessus, bo boucles,
    nu longueur dans la nuque, fa côtés dégradés, me mèches, ba barbe (b pleine, m moustache et bouc, s de trois jours),
    ta bras tatoué (1 gauche, 2 les deux, -1 droit), bandeau, capitaine ;
-   pour les autres clubs : bc couleur de la barbe et des sourcils, fr frange, rd raie au milieu, fh front haut, locks tresses par côté, lg leur longueur en plus et pointe leur couleur au bout */
+   pour les autres clubs : bc couleur de la barbe et des sourcils, fr frange, rd raie au milieu, fh front haut, sg sourcils plus épais, locks tresses par côté, lg leur longueur en plus et pointe leur couleur au bout */
 const LOOK_NINI = {
   1: { sk: "#eebd9b", hc: "#1f1713", ep: .7, ht: .6, nu: 2.5, me: "#4a3a30", ba: "s" },
   13: { sk: "#efc09c", hc: "#2c1a12", ep: 1.2, ht: 2.2, bo: 2.1, me: "#54341f" },
@@ -166,7 +166,7 @@ function tete(c, p, l, x, y) {
   if (l.me) { c.strokeStyle = l.me; c.fillStyle = l.me; c.lineWidth = .9; c.lineCap = "round"; if (l.bo) for (const [i, j] of dos ? [[-3, -4], [1.5, -5], [3.6, -1.5], [-1.2, -1], [-4, .6], [1.6, 1.4]] : [[-3, -5.4], [.6, -6.4], [3.4, -4.6]]) { c.beginPath(); c.arc(x + i, y + j - h * .5, l.bo * .55, Math.PI, 5.6); c.stroke(); } else for (const i of [-3, -.4, 2.4]) { c.beginPath(); c.moveTo(x + i - .8, y - 5.4 - h * .8); c.quadraticCurveTo(x + i + 1.2, y - 4.6 - h * .5, x + i + (dos ? .2 : 1.8), y + (dos ? -1 : -3)); c.stroke(); } }
   c.restore();
   if (!dos && l.bo) { c.fillStyle = l.hc; for (const i of cote ? [s * -1, s * 1.6, s * 4] : [-4, -1.4, 1.4, 4]) rond(x + i, y - 3.2, l.bo * .62); }
-  if (!dos && l.mc) { c.fillStyle = l.hc; c.beginPath(); c.moveTo(x - 5.2, y - 2.6); c.quadraticCurveTo(x - 1, y - .6, x + 4.8, y - 3.4); c.lineTo(x + 3, y - 6); c.lineTo(x - 4.5, y - 5); c.fill(); }
+  if (!dos && l.mc) { const m = l.sg ? 1.8 : 0; if (m) { c.fillStyle = l.sk; c.fillRect(x + p.fx * 2 - 4.4, y - 4, 8.8, 3); } c.fillStyle = l.hc; c.beginPath(); c.moveTo(x - 5.2, y - 2.6 - m); if (m) for (const [i, j] of [[-3.6, 3.9], [-2.2, 3], [-1, 3.8], [.6, 2.9], [1.8, 4], [4.8, 4.4]]) c.lineTo(x + i, y - j); else c.quadraticCurveTo(x - 1, y - .6, x + 4.8, y - 3.4); c.lineTo(x + 3, y - 6); c.lineTo(x - 4.5, y - 5); c.fill(); }
   if (!dos && l.fh) { c.fillStyle = l.sk; c.beginPath(); c.ellipse(x + p.fx * 2, y - 2.6, 4.9, 2.9, 0, 0, 7); c.fill(); } /* front haut */
   if (!dos && l.fr) { c.fillStyle = l.hc; for (const i of cote ? [s * .6, s * 2.8, s * 4.8] : [-3.9, -1.4, 1.2, 3.8]) rond(x + i, y - 3.1, 1.35); }
   if (!dos && l.rd) { c.fillStyle = l.hc; for (const q of cote ? [-s] : [-1, 1]) { c.beginPath(); c.moveTo(x + q * .3, y - 6); c.quadraticCurveTo(x + q * 2.6, y - 3.4, x + q * 5.4, y + .4); c.lineTo(x + q * 7.2, y + .6); c.lineTo(x + q * 6.4, y - 5); c.fill(); } }
@@ -184,7 +184,7 @@ function tete(c, p, l, x, y) {
   if (l.ba === "f") { c.fillStyle = melange(l.hc, l.sk, .3); c.fillRect(fx - 2, y + 1.9, 4, .9); }
   if (l.ba === "m") { c.fillStyle = poil; c.beginPath(); c.roundRect(fx - 2.1, y + 1.9, 4.2, 1, .5); c.fill(); c.beginPath(); c.ellipse(fx, y + 5, 1.8, 1.5, 0, 0, 7); c.fill(); }
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
-  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1, y - 2.1, 2.2, .6); }
+  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1 - (l.sg || 0) / 2, y - 2.1, 2.2 + (l.sg || 0), .6 + (l.sg || 0)); }
 }
 function joueur(c, p, k, look) {
   const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16;
