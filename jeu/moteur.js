@@ -12,6 +12,8 @@ const JAUGE = { passe: 1.9, ballon: 3.4, cadre: 6, arret: 4.5, but: 8, rival: { 
 const ARRET = .25; /* chance qu'un tir spécial soit arrêté, la même pour les deux gardiens */
 /* poids de la note du gardien sur les frappes normales, par point au-dessus ou en dessous de 80 : vitesse vers le ballon, ballons gardés */
 const GANT = { v: 8, a: .012 };
+const BLOQUE = 1; /* secondes sur place avant qu'un porteur adverse cherche une autre solution */
+const PATIENCE = 4.5; /* secondes balle au pied sur un côté avant de centrer coûte que coûte */
 const REACTION = .8; /* secondes entre la jauge adverse pleine et leur tir spécial, au plus tôt */
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
 
@@ -216,6 +218,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
         const ox = p.x - o.x, oy = p.y - o.y, od = hyp(ox, oy) || 1; if (od < 75 && -oy * dir > -12) { const f = (75 - od) / 55; ex += ox / od * f * 1.3 + (ox > 0 ? .35 : -.35) * f; ey += oy / od * f * .35; }
       }
       if (p.x < 30) ex += .8; if (p.x > W - 30) ex -= .8;
+      if (p.t && this.T < (p.sortie || 0)) { ex = Math.sign(CX - p.x) || 1; ey = -dir * .75; }
       n = hyp(ex, ey) || 1; p.dx = ex / n; p.dy = ey / n;
     }
     return [p.dx, p.dy];
@@ -230,6 +233,18 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
       m = Math.min(m, hyp(p.x + ux * k - q.x - q.vx * t * .5, p.y + uy * k - q.y - q.vy * t * .5) - t * 58);
     } return m;
   }
+  /* le porteur n'avance plus : depuis BLOQUE secondes, il n'est pas sorti d'un rayon de 26 */
+  surPlace(p) { if (!(p.ancT >= this.T - p.hold - .1) || hyp(p.x - p.ancX, p.y - p.ancY) > 26) { p.ancX = p.x; p.ancY = p.y; p.ancT = this.T; } return this.T - p.ancT > BLOQUE; }
+  /* pour en sortir : la meilleure passe possible, même en arrière ; sinon il repique vers le centre balle au pied. Trop longtemps sur le côté (force), il centre vers le mieux placé, même marqué */
+  degage(p, d, dir, gy, force) {
+    let m = null, bs = -1e9; const a = this.prog(1, p.y);
+    for (const c of this.P) {
+      if (c.t !== 1 || c === p || c.role === "G") continue; const e = hyp(c.x - p.x, c.y - p.y), o = this.open(c), g = this.prog(1, c.y) - a; if (e < 40 || !force && o < 16 || g < -.45) continue;
+      const w = this.marge(p, c.x + c.vx * .5, c.y + c.vy * .5); if (!force && w < 3) continue; const n = Math.min(o, 80) / 80 + Math.min(w, 40) / 50 + (hyp(CX - c.x, gy - c.y) < 230 ? .4 : 0) + g - e / 900; if (n > bs) { bs = n; m = c; }
+    }
+    if (m) { this.pass(p, m); return true; }
+    p.ancT = this.T; p.sortie = this.T + rnd(.7, 1.1); return false;
+  }
   /* attaque adverse : tir spécial dès qu'il est prêt, sinon tirer dès que c'est possible, sinon jouer vers l'avant vers un joueur libre, sinon provoquer balle au pied */
   attaque(p, lv, d, dir, gy) {
     const faim = this.faim(), side = Math.abs(p.x - CX), lib = this.lane(p, CX, gy, 1) > 9, pr = this.open(p), a = this.prog(1, p.y);
@@ -237,6 +252,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     const q = d < 120 ? .7 : d < 210 && side < 135 ? (lib ? (this.score[1] > this.score[0] ? .08 : .16) + .5 * faim : .05 + .25 * faim) : d < 350 && side < 165 ? (lib ? .02 + .22 * faim : .01 + .05 * faim) * lv.l : 0;
     /* juste après leur coup d'envoi, ils construisent : pas de frappe de loin pendant quelques secondes */
     if (this.jaugeA < 100 && rnd() < q && !(d > 210 && this.T - this.engage < ATTENTE)) { this.shootAI(p); return true; }
+    const force = p.hold > PATIENCE && d < 320 && side > 100; if ((this.surPlace(p) || force) && this.degage(p, d, dir, gy, force)) return true;
     let m = null, bs = -1e9;
     /* arrivé au bout du terrain sur un côté : centre immédiat vers le partenaire le mieux placé devant le but */
     if (Math.abs(gy - p.y) < 45 && side > 60) {
@@ -407,7 +423,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   }
   touch() {
     const B = this.B; if (B.o) return; if (B.npt > 0) B.npt -= 1 / 60;
-    const sp = hyp(B.vx, B.vy);
+    const sp = hyp(B.vx, B.vy); if (sp < 60 && !B.shot && !B.sp) B.tried.clear(); /* un ballon presque arrêté est à tout le monde, même à qui vient de rater son interception */
     const near = this.P.map(p => [hyp(p.x - B.x, p.y - B.y), p]).filter(e => e[0] < 26).sort((a, b) => a[0] - b[0]);
     for (const [d, p] of near) {
       if (p === B.np && B.npt > 0 || p.stun > 0) continue;

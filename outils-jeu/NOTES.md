@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 1.0.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 1.1.
 
 ## Les fichiers
 
@@ -49,6 +49,8 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `ELAN` (donnees.js) : la jauge va 4 % plus vite par point de moyenne en dessous de la ligue, 4 % moins vite au-dessus. De +13 % pour Savidan FC à -8 % pour Valimches CF, qu'on dirige l'équipe ou qu'on l'affronte.
 - `ATTENTE` : après leur coup d'envoi, les adversaires ne frappent pas de loin pendant 6 secondes. Sans cela, `faim()` était souvent au maximum à ce moment et un engagement sur deux finissait en tir de 300 unités en moins de 5 secondes. Avec : 6 %, et 5,2 buts par match au lieu de 5,7 (320 matchs simulés, toutes équipes).
 - `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
+- `surPlace()` et `degage()` : un porteur adverse qui n'avance plus depuis `BLOQUE` (1 s) cherche une passe, même en arrière, sinon il repique vers le centre ; après `PATIENCE` (4,5 s) sur un côté, il centre de force. Avant la 1.1, face à un joueur qui ne tacle pas, il restait coincé contre la ligne de touche jusqu'à une minute. Difficulté inchangée (448 matchs simulés). `simuler.cjs` ne montre pas ce genre de défaut, car son joueur tacle toujours : essayer aussi avec un joueur immobile, ou qui suit sans tacler.
+- `touch()` : `B.tried` retient qui a manqué le ballon. Il est vidé quand le ballon ralentit, sinon un ballon arrêté pouvait rester aux pieds d'un joueur qui n'avait plus le droit de le prendre (corrigé en 1.1).
 - `marques()` donne à chaque attaquant dangereux un seul défenseur de l'équipe dirigée.
 - Si le comportement des adversaires change beaucoup, renommer `adv4` (en `adv5`, etc.) pour que l'adaptation reparte de zéro.
 
@@ -79,7 +81,7 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
 - `VISAGES` (visages.js) : 138 joueurs dessinés un par un, case par case, d'après leur portrait EA FC 27 regardé en grand (ceux du site pour Nini FC) (contour des cheveux, ligne de front, tempes, sourcils, barbe, couleurs). Le format est décrit en tête du fichier. Les photos ne sont ni copiées ni utilisées dans le jeu.
 - `TRAITS` (clubs.js) : les six joueurs sans portrait chez EA, d'après une photo envoyée par Axel (Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez). Pour 17 joueurs de Nini FC, `LOOK_NINI` (jeu.js) donne encore le profil, le dos, les tatouages, le brassard, le bandeau et les locks.
-- `moteur.js` vient de Nini FC, avec trois différences : `ATTENTE`, les tirs spéciaux adverses avec une jauge plus rapide (`JAUGE`), et des gardiens un peu plus sûrs sur les tirs ordinaires, pour compenser. Son paramètre `nini` désigne l'équipe dirigée.
+- `moteur.js` vient de Nini FC, avec quatre différences : la sortie des blocages (`degage()`, `touch()`), `ATTENTE`, les tirs spéciaux adverses avec une jauge plus rapide (`JAUGE`), et des gardiens un peu plus sûrs sur les tirs ordinaires, pour compenser. Son paramètre `nini` désigne l'équipe dirigée.
 
 ## Mettre à jour les effectifs
 
