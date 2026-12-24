@@ -94,3 +94,4 @@ Modifier `releve-mpg-ea.csv`, lancer `python3 outils-jeu/notes.py`, puis vérifi
 - Les images du stade peuvent être prêtes avant la fin de `jeu.js` : rien d'appelé par `Scene.habille()` ne doit dépendre d'un objet créé plus bas (bug corrigé en 1.0, le jeu restait bloqué au chargement).
 - Le jeu doit être ouvert par un serveur, sinon la musique n'est pas calculée en arrière-plan.
 - L'apparence iPhone et la lecture automatique du son sur iPhone n'ont jamais été vérifiées.
+- Aperçu du lien (WhatsApp et autres) : balises `og:` en tête de `index.html`, image `jeu/apercu-lien.png` (1200 × 630, à garder sous 300 Ko). Si l’image change, augmenter le `?v=` de son adresse, sinon les messageries gardent l’ancienne.
