@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs, stades et visages dans clubs.js. */
-const VERSION = "0.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "0.2"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -43,33 +43,38 @@ const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJ
 const jauge = v => `<i class="fo${v < 40 ? " bas" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
 const PEAU = ["#f1c7a3", "#d9a273", "#a76c45", "#71452b"];
 /* couleurs, dessin du maillot, sigle, famille de couleur ;
-   l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si l'équipe dirigée joue dans la même couleur */
+   l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si l'équipe dirigée joue dans la même couleur;
+   x : maillot extérieur, un motif et une couleur propres à chaque club (fn : fond du numéro) */
 const CLUBS = {
   "Nini FC": { c: ["#0b1f4d", "#2350d8"], s: "NIN", fam: "bleu", l: "ecusson-px.png" },
-  "Olympique Barcelone": { c: ["#fbcf1c", "#d8141e"], k: "raies", s: "BAR", fam: "jaune", l: "logos/barcelone.png", m: { col: "#d8141e", sh: "#d8141e", so: "#fbcf1c", re: "#d8141e", num: "#14204a" } },
-  "Valimches CF": { c: ["#ffffff", "#17161c"], k: "uni", s: "VAL", fam: "clair", l: "logos/valimches.png", m: { col: "#f27814", sh: "#17161c", so: "#17161c", re: "#f27814" } },
-  "Savidan FC": { c: ["#ffffff", "#ce141e"], k: "uni", s: "SAV", fam: "clair", l: "logos/savidan.png", m: { col: "#ce141e", sh: "#ce141e", so: "#ffffff", re: "#ce141e" } },
-  "Nasser Team": { c: ["#c8182a", "#1d3f9c"], k: "uni", s: "NAS", fam: "rouge", l: "logos/nasser.png", m: { col: "#1d3f9c", sh: "#1d3f9c", so: "#1d3f9c", re: "#1d3f9c" } },
-  "Kakao FC": { c: ["#e11b28", "#17161c"], k: "uni", s: "KAK", fam: "rouge", l: "logos/kakao.png", m: { col: "#17161c", sh: "#17161c", so: "#17161c", re: "#17161c" } },
-  "Atlético Jaireone": { c: ["#d81f2b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", l: "logos/jaireone.png", m: { col: "#1b2a63", sh: "#1b2a63", so: "#1b2a63", re: "#1b2a63" } },
-  "FC Catalonia": { c: ["#a3123f", "#1f45a8"], k: "raies", s: "CAT", fam: "bleu", l: "logos/catalonia.png", m: { col: "#0f1c4a", sh: "#14245e", so: "#14245e", re: "#0f1c4a" } }
+  "Olympique Barcelone": { c: ["#fbcf1c", "#d8141e"], k: "raies", s: "BAR", fam: "jaune", l: "logos/barcelone.png", m: { col: "#d8141e", sh: "#d8141e", so: "#fbcf1c", re: "#d8141e", num: "#14204a" },
+    x: { a: "#5db4ea", b: "#ffffff", k: "bande", col: "#1f4fa8", sh: "#1f4fa8", so: "#5db4ea", re: "#1f4fa8", num: "#10264f", fam: "ciel" } },
+  "Valimches CF": { c: ["#ffffff", "#17161c"], k: "uni", s: "VAL", fam: "clair", l: "logos/valimches.png", m: { col: "#f27814", sh: "#17161c", so: "#17161c", re: "#f27814" },
+    x: { a: "#1d1b21", b: "#f27814", k: "chevron", col: "#f27814", sh: "#1d1b21", so: "#f27814", re: "#f27814", num: "#ffffff", fam: "noir" } },
+  "Savidan FC": { c: ["#ffffff", "#ce141e"], k: "uni", s: "SAV", fam: "clair", l: "logos/savidan.png", m: { col: "#ce141e", sh: "#ce141e", so: "#ffffff", re: "#ce141e" },
+    x: { a: "#f59bbb", b: "#d83a63", k: "damier", col: "#7d1230", sh: "#7d1230", so: "#f59bbb", re: "#7d1230", num: "#ffffff", fn: "#7d1230", fam: "rose" } },
+  "Nasser Team": { c: ["#c8182a", "#1d3f9c"], k: "uni", s: "NAS", fam: "rouge", l: "logos/nasser.png", m: { col: "#1d3f9c", sh: "#1d3f9c", so: "#1d3f9c", re: "#1d3f9c" },
+    x: { a: "#5a2c9c", b: "#b095e6", k: "quartiers", col: "#ffffff", sh: "#3c1c70", so: "#5a2c9c", re: "#ffffff", num: "#ffffff", fam: "violet" } },
+  "Kakao FC": { c: ["#e11b28", "#17161c"], k: "uni", s: "KAK", fam: "rouge", l: "logos/kakao.png", m: { col: "#17161c", sh: "#17161c", so: "#17161c", re: "#17161c" },
+    x: { a: "#6b3f24", b: "#f2dfb8", k: "cerceaux", col: "#f2dfb8", sh: "#4a2a17", so: "#f2dfb8", re: "#f2dfb8", num: "#ffffff", fam: "cacao" } },
+  "Atlético Jaireone": { c: ["#d81f2b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", l: "logos/jaireone.png", m: { col: "#1b2a63", sh: "#1b2a63", so: "#1b2a63", re: "#1b2a63" },
+    x: { a: "#16224f", b: "#e9d8a6", k: "fines", col: "#d81f2b", sh: "#16224f", so: "#d81f2b", re: "#d81f2b", num: "#ffffff", fam: "marine" } },
+  "FC Catalonia": { c: ["#a3123f", "#1f45a8"], k: "raies", s: "CAT", fam: "bleu", l: "logos/catalonia.png", m: { col: "#0f1c4a", sh: "#14245e", so: "#14245e", re: "#0f1c4a" },
+    x: { a: "#8be0cf", b: "#a3123f", k: "centre", col: "#a3123f", sh: "#14245e", so: "#8be0cf", re: "#a3123f", num: "#ffffff", fn: "#a3123f", fam: "menthe" } }
 };
 /* les sept adversaires de l'équipe dirigée, et ses 14 matchs : journée, adversaire, à domicile, date */
 let ADV = [], CAL = [];
 /* maillots de l'équipe dirigée (ceux de Nini FC ici, les autres sont faits par tenues()) et des gardiens */
 const KITS = {
   domicile: { a: "#0f2a6b", b: "#2350d8", k: "raies", col: "#fff", sh: "#0b1f4d", so: "#0b1f4d", num: "#fff", fam: "bleu" },
-  exterieur: { a: "#ffffff", b: "#c9d4f2", k: "uni", col: "#0b1f4d", sh: "#ffffff", so: "#ffffff", num: "#0b1f4d", fam: "clair" },
-  third: { a: "#4b1f8a", b: "#ffffff", k: "fines", col: "#fff", sh: "#3a1670", so: "#3a1670", num: "#fff", fam: "violet" },
+  exterieur: { a: "#ffffff", b: "#1f3f8f", k: "eclats", col: "#0b1f4d", sh: "#ffffff", so: "#ffffff", re: "#0b1f4d", num: "#0b1f4d", fam: "clair" },
   gardien: { a: "#ffd91f", b: "#e8c000", k: "uni", col: "#0b1f4d", sh: "#ffd91f", so: "#ffd91f", num: "#0b1f4d" },
   gardienAdv: { a: "#ff7a1a", b: "#d95f06", k: "uni", col: "#222", sh: "#222", so: "#ff7a1a", num: "#fff" }
 };
-const KITS_NINI = { domicile: KITS.domicile, exterieur: KITS.exterieur, third: KITS.third };
-/* domicile : le maillot du club ; extérieur : couleurs inversées, blanc pour les clubs de couleur, de couleur pour les clubs en blanc */
+const KITS_NINI = { domicile: KITS.domicile, exterieur: KITS.exterieur };
 function tenues(club) {
   if (club === "Nini FC") return KITS_NINI;
-  const { c: [p, q], k, fam, m } = CLUBS[club], fini = a => { const w = a.a === "#ffffff"; return { ...a, sh: w ? a.b : a.a, so: a.a, num: w ? "#14204a" : "#ffffff" }; };
-  return { domicile: { ...fini({ a: p, b: q, k, col: q, fam }), ...m }, exterieur: fini(fam === "clair" ? { a: q, b: "#ffffff", k: "manches", col: "#ffffff", fam: q === "#17161c" ? "noir" : "rouge" } : { a: "#ffffff", b: p, k: "manches", col: p, fam: "clair" }) };
+  const { c: [a, b], k, fam, m, x } = CLUBS[club]; return { domicile: { a, b, k, fam, sh: a, so: a, num: a === "#ffffff" ? "#14204a" : "#ffffff", ...m }, exterieur: x };
 }
 
 /* ---------- Sauvegarde ---------- */
@@ -90,7 +95,7 @@ function dirige(club) {
   EFF = SQUADS[club]; LOOK = visages(club); SPECIAL = Object.fromEntries(EFF.map(p => [p.n, p.special]));
   const d = E.eq[club] = { s: neuve(), xi: [], form: "2-2-2", kit: "auto", am: ADV[0], adv4: {}, ...E.eq[club] };
   if (d.xi.length !== 7 || !d.xi.every(J)) d.xi = meilleurs(club, d.form).map(p => p.n); /* effectif changé depuis la dernière partie */
-  delete KITS.third; Object.assign(KITS, tenues(club)); if (!KITS[d.kit]) d.kit = "auto"; garde();
+  Object.assign(KITS, tenues(club)); if (!KITS[d.kit]) d.kit = "auto"; garde();
 }
 const stade = c => STADES[c], auStade = c => `au ${STADES[c]}`;
 
@@ -128,7 +133,13 @@ const FT = '"Barlow Condensed",sans-serif';
 function maillot(c, k, w, h) { /* motif dans le rectangle déjà découpé */
   c.fillStyle = k.a; c.fillRect(-w / 2, 0, w, h); c.fillStyle = k.b;
   if (k.k === "raies") { const e = w / 5; c.fillRect(-w / 2 + e, 0, e, h); c.fillRect(-w / 2 + e * 3, 0, e, h); }
-  if (k.k === "fines") { c.globalAlpha = .6; for (let x = -w * .3; x < w / 2; x += w * .3) c.fillRect(x - .3, 0, .6, h); c.globalAlpha = 1; }
+  if (k.k === "fines") { c.globalAlpha = .85; for (let x = -w * .3; x < w / 2; x += w * .3) c.fillRect(x - .3, 0, .6, h); c.globalAlpha = 1; }
+  if (k.k === "cerceaux") for (const y of [.2, .6]) c.fillRect(-w / 2, h * y, w, h * .2);
+  if (k.k === "damier") { const e = w / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) c.fillRect(-w / 2 + i * e, j * h / 4, e, h / 4); }
+  if (k.k === "quartiers") { c.fillRect(0, 0, w / 2, h / 2); c.fillRect(-w / 2, h / 2, w / 2, h / 2); }
+  if (k.k === "centre") c.fillRect(-w * .17, 0, w * .34, h);
+  if (k.k === "chevron") { c.beginPath(); c.moveTo(-w / 2, h * .16); c.lineTo(0, h * .5); c.lineTo(w / 2, h * .16); c.lineTo(w / 2, h * .42); c.lineTo(0, h * .76); c.lineTo(-w / 2, h * .42); c.fill(); }
+  if (k.k === "eclats") for (const [x, y] of [[4.8, 1.4], [2.6, 3], [5.6, 4.4], [3.8, 7], [.6, 8.6], [-2.6, 10], [-5.4, 9], [-4.4, 11.6], [-6, 13], [-1.4, 12.6]]) c.fillRect(x - .5, y, 1.1, 1.1); /* éclats en diagonale, comme sur le maillot du site */
   if (k.k === "bande") { c.beginPath(); c.moveTo(-w / 2, 1); c.lineTo(-w / 2 + w * .35, 0); c.lineTo(w / 2, h - 1); c.lineTo(w / 2 - w * .35, h); c.fill(); }
 }
 const melange = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
@@ -188,7 +199,7 @@ function joueur(c, p, k, look) {
   c.save(); c.beginPath(); c.roundRect(-7.2, -29, 14.4, 15, 4); c.clip(); c.translate(0, -29); maillot(c, k, 14.4, 15); c.fillStyle = "rgba(0,0,0,.13)"; c.fillRect(3.6, 0, 4, 15); c.restore();
   if (p.fy <= 0) bras();
   c.fillStyle = k.col; c.fillRect(-3, -29.6, 6, 1.8);
-  if (!p.px && p.fy < .35) { c.fillStyle = k.num; c.font = `800 10px ${FT}`; c.textAlign = "center"; if (k.k === "bande" || k.k === "raies" && k.fam !== "bleu") { c.strokeStyle = k.a; c.lineWidth = 2.4; c.strokeText(p.n, 0, -17.6); } c.fillText(p.n, 0, -17.6); }
+  if (!p.px && p.fy < .35) { c.fillStyle = k.num; c.font = `800 10px ${FT}`; c.textAlign = "center"; if (!["uni", "manches", "eclats", "fines"].includes(k.k) && !(k.k === "raies" && k.fam === "bleu")) { c.strokeStyle = k.a; c.lineWidth = 2.4; c.strokeText(p.n, 0, -17.6); } c.fillText(p.n, 0, -17.6); }
   tete(c, p, look, p.fx * 1.4, -35);
   c.restore();
 }
@@ -251,15 +262,21 @@ function equipeAdv(nom, form) { /* leur meilleur onze, avec leurs vraies notes ;
   const d = { facile: -5, normal: 0, expert: 5 }[E.niv], l = meilleurs(nom, form), v = x => Math.min(95, x + d); looks[1] = l.map(p => visages(nom)[p.n]);
   return l.map(p => ({ ...p, vit: v(p.vit), tir: v(p.tir), pas: v(p.pas), def: v(p.def) }));
 }
-/* gardiens en jaune et orange, ou en turquoise et noir si l'une des deux équipes joue en jaune */
-const gants = nom => { const j = [nom, E.club].some(c => CLUBS[c].fam === "jaune"); Object.assign(KITS.gardien, j ? { a: "#35c6cc", b: "#22a3aa", sh: "#35c6cc", so: "#35c6cc" } : { a: "#ffd91f", b: "#e8c000", sh: "#ffd91f", so: "#ffd91f" }); Object.assign(KITS.gardienAdv, j ? { a: "#26242e", b: "#17161c", so: "#26242e" } : { a: "#ff7a1a", b: "#d95f06", so: "#ff7a1a" }); };
-const sombre = f => f === "bleu" || f === "violet" || f === "noir"; /* deux maillots sombres se confondent sur la pelouse */
-const proches = (a, b) => a === b || sombre(a) && sombre(b);
+/* maillots de gardien : le premier de la liste qui ne ressemble à aucun des deux maillots, jaune et orange le plus souvent */
+const GANTS = { jaune: { a: "#ffd91f", b: "#e8c000", col: "#0b1f4d", num: "#0b1f4d" }, orange: { a: "#ff7a1a", b: "#d95f06", col: "#222", num: "#fff" }, turquoise: { a: "#35c6cc", b: "#22a3aa", col: "#0b1f4d", num: "#0b1f4d" }, noir: { a: "#26242e", b: "#17161c", col: "#222", num: "#fff" }, gris: { a: "#a3a9b8", b: "#868da0", col: "#222", num: "#17161c" }, fuchsia: { a: "#f0439a", b: "#c92a7b", col: "#222", num: "#fff" } };
+const ecart = (a, z) => hyp(...[1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16) - parseInt(z.slice(i, i + 2), 16)));
+function gants(tenues) {
+  const libre = (l, pris) => l.find(n => n !== pris && tenues.every(k => ecart(GANTS[n].a, k.a) > 95 && ecart(GANTS[n].a, k.b) > 95)) || "fuchsia", moi = libre(["jaune", "turquoise", "gris"]), lui = libre(["orange", "noir", "gris"], moi);
+  Object.assign(KITS.gardien, GANTS[moi], { sh: GANTS[moi].a, so: GANTS[moi].a }); Object.assign(KITS.gardienAdv, GANTS[lui], { sh: "#222", so: GANTS[lui].a });
+}
+/* deux maillots du même groupe se confondent sur la pelouse */
+const GROUPES = [["bleu", "violet", "noir", "marine", "cacao"], ["rouge", "rose"], ["clair", "menthe", "ciel"]];
+const proches = (a, z) => a === z || GROUPES.some(g => g.includes(a) && g.includes(z));
 const kitAuto = nom => proches(KITS.domicile.fam, CLUBS[nom].fam) ? "exterieur" : "domicile", kitDe = nom => KITS[E.kit === "auto" ? kitAuto(nom) : E.kit];
 /* l'adversaire garde son maillot de domicile, sauf s'il se confond avec le vôtre */
-function choixKits(nom) { const k = kitDe(nom), t = nom === "Nini FC" ? KITS_NINI : tenues(nom); return [k, Object.values(t).find(a => !proches(a.fam, k.fam)) || t.domicile]; }
+function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Object.values(t).find(a => !proches(a.fam, k.fam)) || t.domicile]; }
 function lance(nom, dom, jour) {
-  info = { adv: nom, dom, jour }; gants(nom); kits = choixKits(nom); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
+  info = { adv: nom, dom, jour }; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
   M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, forme: (E.adv4[E.niv] || [-1])[0], on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
@@ -391,14 +408,14 @@ $("son").onclick = () => {
 document.addEventListener("click", e => { const b = e.target.closest("button"); if (b && $("match").hidden && b.id !== "jouer" && !b.dataset.k) Son.effet("menu", .7); }, true);
 /* réglages : même ligne sur l'accueil, même feuille de choix */
 const CHOIX = {
-  kit: ["Maillot", [["auto", "Auto", "Selon l'adversaire"], ["domicile", "Domicile", ""], ["exterieur", "Extérieur", ""], ["third", "Third", ""]]],
+  kit: ["Maillot", [["auto", "Auto", "Selon l'adversaire"], ["domicile", "Domicile", ""], ["exterieur", "Extérieur", ""]]],
   niv: ["Niveau de l'adversaire", [["facile", "Facile", "Il court moins vite et tacle rarement."], ["normal", "Normal", "Un match disputé. Les adversaires s'adaptent à vos résultats."], ["expert", "Expert", "Il presse, tacle et repart vite."]]],
   ry: ["Rythme du jeu", [[.6, "Calme", "Plus de temps pour réfléchir."], [.75, "Normal", "Le rythme conseillé."], [1, "Rapide", "Pour les réflexes rapides."]]],
   mi: ["Durée du match", [[60, "2 min", ""], [90, "3 min", ""], [150, "5 min", ""]]]
 };
 const valeurs = () => { for (const k in CHOIX) $("v" + k).textContent = CHOIX[k][1].find(o => o[0] === E[k])?.[1] || ""; const f = E.xi.filter(n => forme(n) < 60).length; $("vF").textContent = E.form + (f ? `, ${f} fatigué${f > 1 ? "s" : ""}` : ""); };
 function ouvre(k) {
-  const [t, tous] = CHOIX[k], o = k === "kit" ? tous.filter(o => o[0] === "auto" || KITS[o[0]]) : tous, l = $("chL"); $("chT").textContent = t; l.className = k === "kit" ? "mai" : "";
+  const [t, o] = CHOIX[k], l = $("chL"); $("chT").textContent = t; l.className = k === "kit" ? "mai" : "";
   l.innerHTML = o.map(([v, n, d], i) => `<button type="button" data-i="${i}" aria-pressed="${v === E[k]}">${k === "kit" ? vignette(E.xi[6], v === "auto" ? KITS[kitAuto(rival())] : KITS[v]) : ""}<b>${n}</b>${d ? `<span>${d}</span>` : ""}</button>`).join("");
   l.onclick = e => { const b = e.target.closest("button"); if (!b) return; E[k] = o[b.dataset.i][0]; garde(); valeurs(); $("choix").close(); }; $("choix").showModal(); l.querySelector("[aria-pressed=true]")?.focus();
 }
@@ -437,7 +454,7 @@ function vignette(n, k, tete, club = E.club) {
   /* yeux et sourcils reposés à la main, symétriques */
   const l = FI[n], pose = (a, b, w, h, col) => { const q = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); for (let i = 0; i < h; i++) for (let e = 0; e < w; e++) r.data.set([...q, 255], ((b + i) * L + a + e) * 4); };
   pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.hc); pose(20, 15, 2, 1, l.hc); }
-  if (k.k === "fines") for (const e of [13, 16, 19, 22]) pose(e, 25, 1, 11, "#ab93cb"); /* fines rayures du third */
+  if (k.k === "fines") for (const e of [13, 16, 19, 22]) pose(e, 25, 1, 11, mel(k.a, k.b, .85)); /* fines rayures */
   c.putImageData(r, tete ? -5 : 0, 0); return VIG[cle] = `<img src="${v.toDataURL()}" alt="" width="${v.width * 2}" height="${v.height * 2}">`;
 }
 /* pelouse de la composition */
@@ -451,7 +468,7 @@ function vignette(n, k, tete, club = E.club) {
 })();
 let place = null;
 function compo() {
-  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(rival()); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode === "amical" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
+  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode === "amical" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
   $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode === "amical" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode === "amical" ? "" : jauge(forme(n))}</button>`; }).join("");
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }
@@ -481,7 +498,7 @@ function regarde(c) {
   vue = c; Theme.met(c); for (const x of $("eqL").children) x.setAttribute("aria-pressed", x.dataset.c === c);
   const S = SQUADS[c], t = tenues(c), xi = meilleurs(c, "2-2-2"), star = S.filter(p => p.pos === "A").sort((a, z) => val(z) - val(a))[0], moy = l => Math.round(l.reduce((a, x) => a + x, 0) / l.length), par = (p, f) => moy(xi.filter(x => x.pos === p).map(f)), d = E.eq[c];
   const v = [par("A", p => (p.vit + p.tir) / 2), par("M", p => (p.vit + p.tir + p.pas + p.def) / 4), par("D", p => (p.def * 2 + p.vit) / 3), par("G", p => p.def)];
-  titre($("eqN"), c, 300); $("eqS").textContent = stade(c); $("eqK").innerHTML = Object.entries(t).map(([n, k]) => `<figure>${vignette(star.n, k, false, c)}<figcaption>${{ domicile: "Domicile", exterieur: "Extérieur", third: "Third" }[n]}</figcaption></figure>`).join("");
+  titre($("eqN"), c, 300); $("eqS").textContent = stade(c); $("eqK").innerHTML = Object.entries(t).map(([n, k]) => `<figure>${vignette(star.n, k, false, c)}<figcaption>${{ domicile: "Domicile", exterieur: "Extérieur" }[n]}</figcaption></figure>`).join("");
   $("eqP").innerHTML = PTS.map((n, i) => `<div><span>${n}</span><i>${Array.from({ length: 10 }, (_, q) => `<u class="${q < Math.round((v[i] - 50) / 4) ? "o" : ""}"></u>`).join("")}</i><b>${v[i]}</b></div>`).join("");
   $("eqJ").innerHTML = [["G", "Gardiens"], ["D", "Défenseurs"], ["M", "Milieux"], ["A", "Attaquants"]].map(([p, n]) => `<h3>${n}</h3><table class="ef"><thead><tr><th>Joueur</th>${p === "G" ? "<th colspan=3>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${S.filter(x => x.pos === p).sort((a, z) => val(z) - val(a)).map(x => `<tr><td><span>${vignette(x.n, p === "G" ? KITS.gardien : t.domicile, true, c)}${x.nom}</span></td>${(p === "G" ? [x.def, x.pas] : [x.vit, x.tir, x.pas, x.def]).map((n, i) => `<td${p === "G" && !i ? " colspan=3" : ""} class="${n >= 80 ? "fort" : ""}">${n}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
   $("eqO").textContent = d && d.s.jour > 1 ? d.s.jour > 14 ? `Retrouver ${c}` : `Reprendre à la journée ${d.s.jour}` : `Jouer avec ${c}`; $("eqO").classList.toggle("long", c.length > 12);

@@ -70,7 +70,7 @@ const Px = {
     c.putImageData(r, 0, 0);
     if (!sol) {
       const q = (a, b, l, m, col) => { c.fillStyle = col; c.fillRect(a, b, l, m); };
-      if (f.fy < .35) { /* numéro en chiffres de 3 x 5 */ const t = String(p.n), l = t.length * 4 - 1, y = Math.round(oy - 25.5 * K), x0 = Math.round(ox - l / 2); if (k.k === "raies" && k.fam !== "bleu") q(x0 - 2, y - 1, l + 4, 7, k.a); else if (k.k !== "uni" && k.k !== "manches") q(x0 - 1, y, l + 2, 5, k.a); [...t].forEach((n, i) => [...this.CH[+n]].forEach((b, e) => b === "1" && q(x0 + i * 4 + e % 3, y + Math.floor(e / 3), 1, 1, k.num))); }
+      if (f.fy < .35) { /* numéro en chiffres de 3 x 5 */ const t = String(p.n), l = t.length * 4 - 1, y = Math.round(oy - 25.5 * K), x0 = Math.round(ox - l / 2); if (k.k === "raies" && k.fam !== "bleu") q(x0 - 2, y - 1, l + 4, 7, k.a); else if (k.k !== "uni" && k.k !== "manches") q(x0 - 1, y - (k.fn ? 1 : 0), l + 2, k.fn ? 7 : 5, k.fn || k.a); [...t].forEach((n, i) => [...this.CH[+n]].forEach((b, e) => b === "1" && q(x0 + i * 4 + e % 3, y + Math.floor(e / 3), 1, 1, k.num))); }
       if (f.fy > -.35) { /* yeux */ const y = Math.round(oy - 35 * K), e = ox + f.fx * 3.6 * K, m = Math.max(1.2, 2.2 * K), cote = Math.abs(f.fx) > .55; for (const s of cote ? [Math.sign(f.fx) * .5] : [-1, 1]) q(Math.floor(e + s * m), y, 1, 2, "#17110e"); }
     }
     o.ox = ox; o.oy = oy; this.spr.set(cle, o); return p.dern = o;

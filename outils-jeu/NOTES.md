@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.1.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.2.
 
 ## Les fichiers
 
@@ -47,6 +47,8 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 
 Mesure du 24 décembre 2026 (`simuler.cjs normal 24 -1`) : de 5,4 buts par match avec l'Olympique Barcelone à 6,0 avec Valimches CF. Le jeu Nini FC donnait 5,4 à 5,6 avec le même joueur artificiel, pour un vrai match à 5 buts.
 
+Effet des écarts de niveau (300 matchs simulés, Normal, réglage -1) : Savidan FC, onze type à 70,7, bat Nasser Team, 77,3, dans 81 % des cas ; l'inverse, 85 %. En Expert : 36 % et 50 %. L'adaptation des adversaires pèse plus que les notes.
+
 Effet des notes extrêmes, mesuré avant les plafonds : un gardien à 92 au lieu de 80 enlève environ 0,3 but ; deux attaquants à 97 en ajoutent 0,3 à 0,7.
 
 Dernière vraie partie d'Axel dans le jeu Nini FC, en Normal avec ces réglages : victoire 3-2, 13 tirs à 15, 12 cadrés à 12, 33 % de possession.
@@ -58,8 +60,8 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `dirige(club)` prend une équipe en main : `EFF`, `LOOK`, `SPECIAL`, `ADV`, `CAL` et `KITS` sont recalculés.
 - `E.eq` garde une partie par équipe (saison, onze, dispositif, maillot, adaptation des adversaires). `E.s`, `E.xi`, `E.form`, `E.kit`, `E.am` et `E.adv4` désignent toujours celle de l'équipe dirigée. Clé de sauvegarde : `millonarios-jeu`.
 - `meilleurs(club, dispositif)` choisit le onze des adversaires, et le vôtre au départ. Même règle dans `simuler.cjs`.
-- `tenues(club)` : maillot de domicile d'après `CLUBS`, extérieur aux couleurs inversées. Nini FC garde ses trois maillots.
-- `choixKits()` : votre maillot change si les deux se confondent, puis celui de l'adversaire.
+- `tenues(club)` : maillots de domicile et extérieur, d'après `CLUBS` (`x` pour l'extérieur). Nini FC a les siens dans `KITS`, sans third, retiré à la demande d'Axel. Chaque extérieur a sa couleur et son motif, dessiné par `maillot()` : éclats, bande, chevron, damier, quartiers, cerceaux, fines rayures, bande centrale.
+- `choixKits()` : votre maillot change si les deux se confondent, puis celui de l'adversaire. `GROUPES` dit quelles familles se confondent ; les deux maillots d'un club doivent être dans deux groupes différents. `gants()` choisit ensuite des gardiens qui ne ressemblent à aucun des deux maillots.
 - `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
