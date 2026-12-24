@@ -77,8 +77,8 @@ const Decor = {
    - teint, de 0 (très clair) à 7 (très foncé) ;
    - cheveux : 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond, 5 platine, 6 gris clair, 7 brun à mèches blondes, 8 blond foncé ;
    - coupe : voir COUPES ;
-   - barbe : - aucune, s de trois jours, b pleine, m moustache et bouc ; en majuscule, elle reste brune sous des cheveux décolorés.
-   Sans portrait chez EA, donc faits de mémoire : Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez.
+   - barbe : - aucune, s de trois jours, b pleine, m moustache et bouc, f fine moustache ; en majuscule, elle reste brune sous des cheveux décolorés.
+   D'après une photo envoyée par Axel : Diomande. Sans portrait chez EA, donc faits de mémoire : G. Martín, Canales, Zabiri, Sangaré, Á. Pérez.
    Un nom absent de la liste reçoit un visage tiré au sort, toujours le même. */
 const TRAITS = Object.fromEntries(`
 Vlachodimos 12c-, Agoumé 70b-, R. Vargas 22Bm, J. Iglesias 02cs, Is. Romero 10fb, Suazo 20rs,
@@ -102,20 +102,20 @@ Copete 11gs, Pépé 60rs, Mikautadze 10rb, P. Gueye 60n-, Cardona 11c-, Moleiro 
 G. Moreno 12gs, Gulácsi 02rb, Luiz Júnior 30rm, Satriano 10c-, Mojica 30Am, Brugué 10n-,
 Etta Eyong 70b-, I. Romero 02nm, B. Iglesias 10gb, Boyé 07B-,
 T. Martínez 02gs, A. Martínez 02m-, Fofana 60rb, G. Jesus 30bm, Livakovic 01c-, Zaragoza 26fM, F. Correia 40B-,
-Diomande 60b-, G. Martín 01m-, Canales 03mb, Zabiri 20b-, Sangaré 60n-, Á. Pérez 01c-`
+Diomande 60vf, G. Martín 01m-, Canales 03mb, Zabiri 20b-, Sangaré 60n-, Á. Pérez 01c-`
   .split(",").map(x => x.trim()).filter(Boolean).map(x => [x.slice(0, -5), x.slice(-4)]));
 const TEINTS = ["#f1c7a3", "#e4b08a", "#d2996c", "#b98357", "#9c6641", "#855435", "#6b4029", "#54321f"];
 /* x chauve, r rasée, c courte, n haute et dégradée, g coiffée en arrière, m mèche sur le front, f frange courte, p mi-longue avec raie, w ondulée,
-   b petites boucles, B grosses boucles, A grande afro, l longue et bouclée, k longue et lisse, d longues tresses, t tresses attachées, q tresses plaquées */
+   b petites boucles, B grosses boucles, A grande afro, l longue et bouclée, k longue et lisse, d longues tresses, t tresses attachées, v tresses tirées en arrière à pointes claires, q tresses plaquées */
 const COUPES = {
   x: { ep: 0, ht: 0, fa: 1 }, r: { ep: .1, ht: .3, fa: 1 }, c: { ep: .4, ht: .9 }, n: { ep: .3, ht: 2, fa: 1 }, g: { ep: .5, ht: 1.7 }, m: { ep: .7, ht: 1.9, mc: 1 }, f: { ep: .4, ht: 1.4, fa: 1, fr: 1 },
   p: { ep: 1.2, ht: 1.6, nu: 1.2, rd: 1 }, w: { ep: 1, ht: 1.8, bo: 1.6 }, b: { ep: .4, ht: 1.4, bo: 1.2, fa: 1 }, B: { ep: 1.2, ht: 2.8, bo: 2, fa: 1 }, A: { ep: 3.4, ht: 2.6, bo: 2.6 },
-  l: { ep: 2.6, ht: 1.4, bo: 2.5, nu: 5 }, k: { ep: .7, ht: 1.1, nu: 2.4 }, d: { ep: .8, ht: 1.4, bo: 1, locks: 4 }, t: { ep: .2, ht: 2.6, bo: 1.3, fa: 1, locks: 1 }, q: { ep: .3, ht: .7, fa: 1 }
+  l: { ep: 2.6, ht: 1.4, bo: 2.5, nu: 5 }, k: { ep: .7, ht: 1.1, nu: 2.4 }, d: { ep: .8, ht: 1.4, bo: 1, locks: 4 }, t: { ep: .2, ht: 2.6, bo: 1.3, fa: 1, locks: 1 }, v: { ep: .2, ht: 1, fa: 1, locks: 3, lg: 2, fh: 1 }, q: { ep: .3, ht: .7, fa: 1 }
 };
 const CHEVEUX = [["#17110d", "#392b24"], ["#2a1a10", "#4c3324"], ["#4a2f1c", "#70492e"], ["#6d4a2c", "#96683f"], ["#c79a55", "#e6c283"], ["#dccb98", "#f3ebcb"], ["#a9a59d", "#d8d5ce"], ["#4a301d", "#bd8f50"], ["#8a683e", "#b8935c"]];
 function visage(club, nom) {
   const r = alea(club + nom); r(); let t = TRAITS[nom.replace("\u00a0", " ")];
   if (!t) { const s = Math.floor(r() ** 1.4 * 8); t = `${s}${s > 3 ? 0 : Math.floor(r() * 4)}${"rcngfmwb"[Math.floor(r() * 8)]}${"-bs-m"[Math.floor(r() * 5)]}`; }
   const [s, h, c, ba] = t, k = COUPES[c], g = CHEVEUX[+h], sk = TEINTS[+s], v = () => .95 + r() * .1, sombre = ba !== ba.toLowerCase() ? "#2a1a10" : g[0];
-  return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : c === "q" ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : r() < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0 };
+  return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : "qv".includes(c) ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : c === "v" ? "#8f7350" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : r() < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0 };
 }
