@@ -4,7 +4,7 @@
    Chaque équipe affronte les sept autres, meilleur onze contre meilleur onze.
    À lire comme une tendance : un vrai joueur se débrouille autrement. Toujours confirmer avec l'écran de fin de vraies parties. */
 const [niveau = "normal", nb = "20", reglage = "-1", qui = "toutes", profil = "4"] = process.argv.slice(2);
-const { Match, W, H } = require("../jeu/moteur.js"), { EQUIPES } = require("../jeu/donnees.js");
+const { Match, W, H } = require("../jeu/moteur.js"), { EQUIPES, ELAN } = require("../jeu/donnees.js");
 const CX = W / 2, RYTHME = .75, DUREE = 90, N = +nb, hyp = Math.hypot, rnd = Math.random;
 const gauss = () => (rnd() + rnd() + rnd() - 1.5) / .75;
 
@@ -18,11 +18,11 @@ const val = p => p.pos === "G" ? p.def * 2 + p.pas * .2 : p.vit + p.pas + (p.pos
 const onze = Object.fromEntries(Object.entries(EQUIPES).map(([c, l]) => { const s = l.map(([n, nom, pos, vit, tir, pas, def, special]) => ({ n, nom, pos, vit, tir, pas, def, special })).sort((a, b) => val(b) - val(a)), t = (p, k) => s.filter(x => x.pos === p).slice(0, k); return [c, [...t("G", 1), ...t("D", 2), ...t("M", 2), ...t("A", 2)]]; }));
 
 function match(style, R, K, S, nous, eux) {
-  const vus = [0, 0]; let cote = 0, encours = -1;
+  const vus = [0, 0]; let encours = -1;
   const b = { facile: -5, normal: 0, expert: 5 }[niveau];
   const m = new Match({
-    nini: onze[nous].map(p => ({ ...p })), adv: onze[eux].map(p => ({ ...p, vit: Math.min(95, p.vit + b), tir: Math.min(95, p.tir + b), pas: Math.min(95, p.pas + b), def: Math.min(95, p.def + b) })), niveau, forme: +reglage, mi: DUREE * RYTHME,
-    on: (e, p) => { if (e === "special") { S.sp[p.t]++; vus[p.t]++; cote = rnd() < .5 ? -1 : 1; } if (e === "but" && encours === p.t) S.spb[p.t]++; if (e === "special") encours = p.t; else if (e === "but" || e === "arret" || e === "dehors" || e === "poteau") encours = -1; if (e === "frappe" && p.t && hyp(CX - p.x, H - p.y) > 185) S.loin++; }
+    nini: onze[nous].map(p => ({ ...p })), adv: onze[eux].map(p => ({ ...p, vit: Math.min(95, p.vit + b), tir: Math.min(95, p.tir + b), pas: Math.min(95, p.pas + b), def: Math.min(95, p.def + b) })), niveau, elan: [ELAN[nous], ELAN[eux]], forme: +reglage, mi: DUREE * RYTHME,
+    on: (e, p) => { if (e === "special") { S.sp[p.t]++; vus[p.t]++; } if (e === "but" && encours === p.t) S.spb[p.t]++; if (e === "special") encours = p.t; else if (e === "but" || e === "arret" || e === "dehors" || e === "poteau") encours = -1; if (e === "frappe" && p.t && hyp(CX - p.x, H - p.y) > 185) S.loin++; }
   });
   const kick = m.kick; m.kick = function (p, a, c, d, o) { if (p.t && p.role !== "G" && !(o && o.shot)) { S.passes++; if (o && o.to && o.to.y < p.y - 12) S.arriere++; } kick.call(this, p, a, c, d, o); };
   let rf = 0, w = 0, ch = 0, px = 0, py = 0, kx = 0, ky = 0; const dt = 1 / 60;
@@ -53,7 +53,6 @@ function match(style, R, K, S, nous, eux) {
       }
       m.in = { x: kx, y: ky };
     }
-    if (m.cine && m.tireur.t) m.in = { x: cote, y: 0 }; /* plongeon au hasard */
     m.step(dt); if (m.state === "half") m.second();
   }
   S.zero += !vus[0]; const [a, c] = m.score; S.r[a > c ? 0 : a < c ? 2 : 1]++;

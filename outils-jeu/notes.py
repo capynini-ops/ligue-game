@@ -64,7 +64,17 @@ for j in sorted(L, key=lambda j: -j["niveau"]):
 with open(os.path.join(ICI, "joueurs.csv"), "w", newline="", encoding="utf8") as f:
     w = csv.writer(f, lineterminator="\n"); w.writerow("equipe,numero,nom,poste,vitesse,tir,passe,defense,tir_special,nom_complet,club,note_mpg,titularisations_pct,ajustement,source".split(","))
     for j in L: w.writerow([j["equipe"], j["num"], COURTS.get(j["nom"], j["nom"].split()[-1]), j["poste"], *j["n"], j["special"], j["nom"], j["club"], j["note_mpg"], j["titularisations_pct"], j["aj"], j["source"]])
-# le même contenu pour le jeu
+# le même contenu pour le jeu, et deux calculs partagés par jeu.js et simuler.cjs
+JS = """/* attaque, milieu, défense, gardien : les quatre notes affichées au choix de l'équipe, d'après son onze type en 2-2-2 */
+const lignes = l => {
+  const val = p => p[2] === "G" ? p[6] * 2 + p[5] * .2 : p[3] + p[5] + (p[2] === "D" ? p[6] * 2 : p[4] * 1.5), moy = l => Math.round(l.reduce((a, x) => a + x, 0) / l.length);
+  const par = (r, k, f) => moy(l.filter(p => p[2] === r).sort((a, b) => val(b) - val(a)).slice(0, k).map(f));
+  return [par("A", 2, p => (p[3] + p[4]) / 2), par("M", 2, p => (p[3] + p[4] + p[5] + p[6]) / 4), par("D", 2, p => (p[6] * 2 + p[3]) / 3), par("G", 1, p => p[6])];
+};
+/* vitesse de la jauge de tir spécial : 4 % de plus par point de moyenne en dessous de la ligue, 4 % de moins au-dessus */
+const ELAN = (() => { const m = Object.fromEntries(Object.entries(EQUIPES).map(([c, l]) => [c, lignes(l).reduce((a, x) => a + x) / 4])), g = Object.values(m).reduce((a, x) => a + x) / 8; return Object.fromEntries(Object.entries(m).map(([c, x]) => [c, 1 + (g - x) * .04])); })();
+if (typeof module !== "undefined") module.exports = { EQUIPES, CALENDRIER, lignes, ELAN };
+"""
 eq = {}
 for j in L: eq.setdefault(j["equipe"], []).append([j["num"], COURTS.get(j["nom"], j["nom"].split()[-1]), j["poste"], *j["n"], j["special"]])
 cal = {}
@@ -72,7 +82,7 @@ for c in csv.DictReader(open(os.path.join(ICI, "calendrier.csv"), encoding="utf8
 with open(os.path.join(ICI, "../jeu/donnees.js"), "w", encoding="utf8") as f:
     f.write("/* Effectifs et calendrier de la ligue. Fichier créé par outils-jeu/notes.py : modifier les CSV, pas ce fichier. */\n/* numéro, nom, poste, vitesse, tir, passe, défense (réflexes pour les gardiens), tir spécial */\nconst EQUIPES = {\n")
     f.write(",\n".join(f"  {json.dumps(e, ensure_ascii=False)}: [\n" + ",\n".join("    " + json.dumps(x, ensure_ascii=False) for x in l) + "\n  ]" for e, l in eq.items()))
-    f.write("\n};\n/* date, matchs (domicile, extérieur) */\nconst CALENDRIER = [\n" + ",\n".join("  " + json.dumps(cal[k], ensure_ascii=False) for k in sorted(cal)) + "\n];\nif (typeof module !== \"undefined\") module.exports = { EQUIPES, CALENDRIER };\n")
+    f.write("\n};\n/* date, matchs (domicile, extérieur) */\nconst CALENDRIER = [\n" + ",\n".join("  " + json.dumps(cal[k], ensure_ascii=False) for k in sorted(cal)) + "\n];\n" + JS)
 if __name__ == "__main__":
     from collections import Counter
     print(len(L), "joueurs ; tirs spéciaux", dict(Counter(j["special"] for j in L if j["special"])))

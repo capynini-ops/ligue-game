@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.4.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.5.
 
 ## Les fichiers
 
@@ -42,13 +42,14 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `reagit()` les ajuste pendant le match, à chaque but.
 - `faim()` rend leur attaque plus tranchante quand ils n'ont pas tiré depuis longtemps.
 - `JAUGE` : points de chaque action. Avec 1,2 par passe et 2,2 par ballon repris, le jeu d'origine donnait 0,8 tir spécial par match, jamais deux, et aucun dans 11 à 23 % des matchs. Maintenant : 1,4 par match, et 1 % de matchs sans. `rival` règle la jauge adverse : 0 tir en Facile, 0,6 en Normal, 1 en Expert.
-- Tir spécial adverse : `specialA()`, puis `plonge`, le côté choisi par le joueur pendant l'arrêt sur image. But encaissé : 19 % du bon côté, 100 % du mauvais, 66 % sans choisir.
+- Tir spécial adverse : `specialA()`. L'issue est tirée au sort au départ du tir, avec la même chance d'arrêt pour les deux gardiens (`ARRET`, 40 %), quelles que soient leurs notes. Axel n'a pas voulu d'un choix de côté pour le plongeon (essayé en 0.4, retiré).
+- `ELAN` (donnees.js) : la jauge va 4 % plus vite par point de moyenne en dessous de la ligue, 4 % moins vite au-dessus. De +13 % pour Savidan FC à -8 % pour Valimches CF, qu'on dirige l'équipe ou qu'on l'affronte.
 - `ATTENTE` : après leur coup d'envoi, les adversaires ne frappent pas de loin pendant 6 secondes. Sans cela, `faim()` était souvent au maximum à ce moment et un engagement sur deux finissait en tir de 300 unités en moins de 5 secondes. Avec : 6 %, et 5,2 buts par match au lieu de 5,7 (320 matchs simulés, toutes équipes).
 - `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
 - `marques()` donne à chaque attaquant dangereux un seul défenseur de l'équipe dirigée.
 - Si le comportement des adversaires change beaucoup, renommer `adv4` (en `adv5`, etc.) pour que l'adaptation reparte de zéro.
 
-Version 0.4, `simuler.cjs normal 16 -1` : de 5,4 à 6,2 buts par match selon l'équipe, 5,7 en moyenne.
+Version 0.5, `simuler.cjs normal 24 -1` : de 5,5 à 5,8 buts par match, 5,7 en moyenne ; de 69 à 80 % de victoires selon l'équipe ; de 1,1 (Valimches CF) à 1,6 (Savidan FC) tirs spéciaux par match.
 
 Version 0.1, `simuler.cjs normal 24 -1` : de 5,4 buts par match avec l'Olympique Barcelone à 6,0 avec Valimches CF. Le jeu Nini FC donnait 5,4 à 5,6 avec le même joueur artificiel, pour un vrai match à 5 buts.
 

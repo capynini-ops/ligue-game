@@ -179,4 +179,12 @@ const CALENDRIER = [
   ["14 mars", [["Savidan FC", "Valimches CF"], ["Kakao FC", "FC Catalonia"], ["Nini FC", "Atlético Jaireone"], ["Olympique Barcelone", "Nasser Team"]]],
   ["21 mars", [["Atlético Jaireone", "Olympique Barcelone"], ["Valimches CF", "Kakao FC"], ["Nasser Team", "Savidan FC"], ["FC Catalonia", "Nini FC"]]]
 ];
-if (typeof module !== "undefined") module.exports = { EQUIPES, CALENDRIER };
+/* attaque, milieu, défense, gardien : les quatre notes affichées au choix de l'équipe, d'après son onze type en 2-2-2 */
+const lignes = l => {
+  const val = p => p[2] === "G" ? p[6] * 2 + p[5] * .2 : p[3] + p[5] + (p[2] === "D" ? p[6] * 2 : p[4] * 1.5), moy = l => Math.round(l.reduce((a, x) => a + x, 0) / l.length);
+  const par = (r, k, f) => moy(l.filter(p => p[2] === r).sort((a, b) => val(b) - val(a)).slice(0, k).map(f));
+  return [par("A", 2, p => (p[3] + p[4]) / 2), par("M", 2, p => (p[3] + p[4] + p[5] + p[6]) / 4), par("D", 2, p => (p[6] * 2 + p[3]) / 3), par("G", 1, p => p[6])];
+};
+/* vitesse de la jauge de tir spécial : 4 % de plus par point de moyenne en dessous de la ligue, 4 % de moins au-dessus */
+const ELAN = (() => { const m = Object.fromEntries(Object.entries(EQUIPES).map(([c, l]) => [c, lignes(l).reduce((a, x) => a + x) / 4])), g = Object.values(m).reduce((a, x) => a + x) / 8; return Object.fromEntries(Object.entries(m).map(([c, x]) => [c, 1 + (g - x) * .04])); })();
+if (typeof module !== "undefined") module.exports = { EQUIPES, CALENDRIER, lignes, ELAN };
