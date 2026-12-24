@@ -9,7 +9,9 @@ const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75
 /* Points de jauge pour le tir spécial (100 pour le remplir) : passe réussie, ballon repris, tir cadré arrêté, arrêt de votre gardien, but.
    La jauge adverse suit les mêmes points, multipliés par rival selon le niveau. */
 const JAUGE = { passe: 1.9, ballon: 3.4, cadre: 6, arret: 4.5, but: 8, rival: { facile: .45, normal: .72, expert: .95 } };
-const ARRET = .4; /* chance qu'un tir spécial soit arrêté, la même pour les deux gardiens */
+const ARRET = .25; /* chance qu'un tir spécial soit arrêté, la même pour les deux gardiens */
+/* poids de la note du gardien sur les frappes normales, par point au-dessus ou en dessous de 80 : vitesse vers le ballon, ballons gardés */
+const GANT = { v: 8, a: .012 };
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
 
 const FORMATIONS = {
@@ -297,7 +299,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
       p.re = (p.re || 0) + dt; const T = (p.y - B.y) / B.vy; if (T < 0) return [p.x, p.y, 60];
       const px = B.x + B.vx * T; if (p.re < (p.t ? .2 : .16) - p.def * .001) return [p.x, p.y, 60];
       if (Math.abs(px - p.x) > 12 && T < .45 && !p.dive && Math.abs(px - CX) < GW + 14) { p.dive = .5; p.sx = Math.sign(px - p.x); this.on("plongeon", p); }
-      return [cl(px, CX - GW - 6, CX + GW + 6), p.y, p.t ? 112 + p.def * .95 : 128 + p.def * 1.15];
+      return [cl(px, CX - GW - 6, CX + GW + 6), p.y, (p.t ? 188 : 220) + (p.def - 80) * GANT.v];
     }
     p.re = 0; const d = hyp(B.x - CX, B.y - gy), o = B.o;
     if (!o && d < 105 && !(B.to && B.to.t === p.t && B.to !== p)) { const m = this.meet(p); let c = true; for (const q of this.P) if (q !== p && q.role !== "G" && this.meet(q)[2] < m[2] - .15) c = false; if (c) return [m[0], m[1], 0]; }
@@ -413,7 +415,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
         if (B.last.t === p.t && !B.shot && B.to !== p && sp > 90) continue;
         B.tried.add(p);
         if (B.shot) {
-          if (B.sp ? !B.sp.arret : rnd() > (p.t ? cl(.92 + .025 * this.k, .79, .96) : cl(.96 - .03 * this.k, .77, .975)) + p.def * .0007 - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
+          if (B.sp ? !B.sp.arret : rnd() > (p.t ? cl(.92 + .025 * this.k, .79, .96) : cl(.96 - .03 * this.k, .77, .975)) + .056 + (p.def - 80) * GANT.a - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
           this.st.cadres[B.last.t]++; p.s.arr++; if (B.last.t) { this.plus(JAUGE.arret); this.plusA(JAUGE.cadre); } else { this.plus(JAUGE.cadre); this.plusA(JAUGE.arret); } const sh = B.last; this.on("arret", { p, sh });
           if (sp > 400 && rnd() < .62) {
             const wide = Math.abs(B.x - CX) > 36 && rnd() < .65, s = Math.sign(wide ? B.x - CX : B.x - p.x) || 1, away = p.t ? 1 : -1;

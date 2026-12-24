@@ -39,7 +39,7 @@ const Px = {
     this.foule = [this.neuve(w, h), this.neuve(w, h)]; const cx = 6, cy = 7;
     for (let q = 3, l = 0; q < f.height; q += cy, l++) for (let u = l % 2 ? 3 : 0; u < f.width; u += cx) {
       const wx = u / K - X, wy = q / K - MT; if (wx > -55 && wx < W + 50 && wy > -68 && wy < H + 66 || rnd() < .04) continue; const zone = wy < -62 && wy > -182 && wx > -10 && wx < W + 10, i = Math.floor(wx + 4), v = Math.floor(wy + 180), blanc = i >= 0 && i < 440 && v >= 0 && v < 110 && tf[(v * 440 + i) * 4 + 3] > 120, g = this.foule[rnd() < .5 ? 0 : 1][1], r = (a, b, l, m, col) => { g.fillStyle = col; g.fillRect(a, b, l, m); };
-      r(u, q + 1, 5, 4, blanc ? "#ffffff" : zone && info.dom ? hb("#0c2055") : parc(wx, wy) ? N[Math.floor(rnd(6))] : zone ? "#1a2036" : tons[Math.floor(rnd(tons.length))]); r(u + 1, q - 2, 3, 3, blanc ? "#eef2ff" : PEAU[Math.floor(rnd() ** 1.6 * 4)]); if (!blanc) r(u + 1, q - 3, 3, 2, ["#2a1c14", "#17110d", "#5b3b22"][Math.floor(rnd(3))]);
+      r(u, q + 1, 5, 4, blanc ? "#ffffff" : zone && info.dom ? hb("#0c2055") : parc(wx, wy) ? N[Math.floor(rnd(6))] : zone ? "#1a2036" : tons[Math.floor(rnd(tons.length))]); r(u + 1, q - 2, 3, 3, blanc ? "#eef2ff" : TEINTS[Math.floor(rnd() ** 1.6 * 4) * 2]); if (!blanc) r(u + 1, q - 3, 3, 2, ["#2a1c14", "#17110d", "#5b3b22"][Math.floor(rnd(3))]);
     }
     this.objets();
   },

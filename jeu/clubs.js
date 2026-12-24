@@ -73,25 +73,49 @@ const Decor = {
 };
 
 /* ---------- Visages ----------
-   Ceux de Nini FC sont dans LOOK (jeu.js). Les autres sont créés ici : teint, cheveux, coupe et barbe d'après la liste, le détail tiré au sort,
-   toujours le même pour un joueur donné. Un nom absent de la liste reçoit un visage entièrement tiré au sort.
-   teint 0 à 3 ; cheveux 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond ;
-   coupe r rasée, c courte, m mèche, n dégradé haut, b boucles, a volume, l longue, d locks ; barbe - s b m comme dans LOOK */
+   Ceux de Nini FC sont dans LOOK_NINI (jeu.js). Les autres sont décrits ici en quatre signes, d'après les portraits d'EA FC regardés le 24 décembre 2026 :
+   - teint, de 0 (très clair) à 7 (très foncé) ;
+   - cheveux : 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond, 5 platine, 6 gris clair, 7 brun à mèches blondes, 8 blond foncé ;
+   - coupe : voir COUPES ;
+   - barbe : - aucune, s de trois jours, b pleine, m moustache et bouc ; en majuscule, elle reste brune sous des cheveux décolorés.
+   Sans portrait chez EA, donc faits de mémoire : Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez.
+   Un nom absent de la liste reçoit un visage tiré au sort, toujours le même. */
 const TRAITS = Object.fromEntries(`
-Vlachodimos 01cs, Dmitrovic 01cb, Cabrera 01cb, Paredes 01c-, Rüdiger 30rb, Le Normand 02ms, Llorente 03mb, Rodri 02c-, Koke 01cs, M. Roca 01ms, Unai López 01cs, Tchouaméni 30nm, Soriano 01c-, Vicente 01cb, Lemar 30as, Mbappé 20r-, Simeone 11c-, R. Fernández 01ms, Óskarsson 04m-,
-Agoumé 30ns, Sierra 01c-, Requena 02c-,
-Courtois 01ms, Lunin 02c-, Rosier 20nm, Gayà 01cs, A. Martínez 02m-, Fran García 01c-, Diego Rico 01cb, F. López 01m-, Bellingham 20n-, Pépé 30rb, Diomande 30b-, R. Vargas 20b-, Guerra 02m-, Budimir 01mb, Mikautadze 00cb, Alvarez 01c-, Aubameyang 20rs, Danjuma 20bs,
-Valles 01cs, Parreño 01cb, Huijsen 03b-, Natan 20rm, Grimaldo 01cb, Ratiu 02c-, Berchiche 01rb, El Hilali 10b-, P. Gueye 30rm, Fofana 30rs, Valverde 02c-, Cardoso 10bs, Canales 03mb, Ruibal 01cb, G. Jesus 20rs, Guedes 10cs, Satriano 01ms, Brugué 01ms,
-Remiro 01cs, Livakovic 01cs, G. Martín 01m-, Konaté 30rb, Vivian 01cs, Cancelo 10cb, Cucurella 01ls, Mojica 20r-, Balde 30b-, De Jong 04m-, Lee Kang-In 00m-, Olmo 02cs, Soler 01ms, Kubo 00m-, Yamal 20b-, Oyarzabal 01c-, Vinícius Jr 30r-, Etta Eyong 30r-,
-Joan García 01cs, Unai Simón 01cb, Laporte 01mb, Cubarsí 02m-, Pacheco 01cs, Eric García 01c-, Cardona 01ms, Bellerín 11lm, Fornals 01cb, Turrientes 02c-, Moleiro 10c-, Rubén García 01mb, Expósito 02mb, Zaragoza 01c-, Camello 03ms, Gordon 04m-, G. Moreno 01cb, B. Iglesias 01cb,
-Fortuño 01c-, Herrera 01cb, Copete 01cb, Quagliata 01cs, J. Iglesias 01cs, Sangaré 30n-, Aramburu 10cs, Güler 01m-, Baena 01cs, Isco 10cb, Antony 20rs, Á. García 01cs, Á. Pérez 01c-, Zabiri 10b-, I. Romero 01m-, Is. Romero 01cs, Cucho 10cs, Boyé 01mb,
-Gulácsi 01cb, Luiz Júnior 20rs, Pubill 02m-, Hancko 03ms, C. Romero 01rb, Suazo 10cb, Koundé 30d-, Pedri 01cs, Camavinga 30d-, Sucic 02m-, F. Correia 01cs, Sancet 02ms, Raphinha 10bs, T. Martínez 01cb, Adeyemi 20r-, I. Williams 30rs, Lookman 30bs, Rodrygo 20n-`
+Vlachodimos 12c-, Agoumé 70b-, R. Vargas 22Bm, J. Iglesias 02cs, Is. Romero 10fb, Suazo 20rs,
+Dmitrovic 02xb, Cabrera 12wb, R. Fernández 11gs, El Hilali 10Bm, Expósito 11nb, Fortuño 03c-,
+Paredes 01nb, Berchiche 10gs, Vivian 01ns, Unai Simón 03cb, Laporte 12cb, Sancet 10bm,
+I. Williams 60nb, Rüdiger 50rb, Tchouaméni 60bs, Mbappé 31r-, Courtois 00gs, Lunin 03c-,
+Bellingham 30b-, Huijsen 03f-, Valverde 01gs, Konaté 60rs, Cucurella 01lb,
+Vinícius Jr 60b-, Güler 01f-, Camavinga 60ts, Rodrygo 30g-, Le Normand 02m-, Llorente 17w-,
+Lemar 40bb, Simeone 03g-, Alvarez 02g-, Grimaldo 15cM, Cardoso 00fs, Lee Kang-In 01p-,
+Baena 01nb, Pubill 10f-, Hancko 10rb, C. Romero 10cb, Lookman 50ds, Rodri 10cs,
+F. López 03c-, Cancelo 10cs, Balde 50b-, De Jong 04m-, Olmo 08c-,
+Yamal 30B-, Joan García 01fb, Cubarsí 11f-, Eric García 02cb, Gordon 04m-, Koundé 30dm,
+Pedri 02m-, Raphinha 20bm, Adeyemi 40As, M. Roca 02f-, Fran García 02f-, Valles 10gb,
+Natan 30rm, Ruibal 16cS, Bellerín 02pm, Fornals 12cb, Isco 10kb, Antony 20rm,
+Cucho 30c-, Unai López 02cb, Ratiu 01fm, Camello 01w-, Á. García 11gm, Soriano 17Bm,
+Aubameyang 30rs, Parreño 12nb, Quagliata 11km, Vicente 12c-,
+Óskarsson 05c-, Guedes 10wb, Remiro 02cb, Soler 10gb, Kubo 17f-, Oyarzabal 01f-,
+Pacheco 02m-, Turrientes 02c-, Aramburu 12p-, Sucic 03m-, Rosier 30qb, Diego Rico 00gs,
+Budimir 12m-, Rubén García 01wb, Herrera 01gs, Gayà 01gb, Guerra 02ws, Danjuma 30rb,
+Copete 11gs, Pépé 60rs, Mikautadze 10rb, P. Gueye 60n-, Cardona 11c-, Moleiro 00f-,
+G. Moreno 12gs, Gulácsi 02rb, Luiz Júnior 30rm, Satriano 10c-, Mojica 30Am, Brugué 10n-,
+Etta Eyong 70b-, I. Romero 02nm, B. Iglesias 10gb, Boyé 07B-,
+T. Martínez 02gs, A. Martínez 02m-, Fofana 60rb, G. Jesus 30bm, Livakovic 01c-, Zaragoza 26fM, F. Correia 40B-,
+Diomande 60b-, G. Martín 01m-, Canales 03mb, Zabiri 20b-, Sangaré 60n-, Á. Pérez 01c-`
   .split(",").map(x => x.trim()).filter(Boolean).map(x => [x.slice(0, -5), x.slice(-4)]));
-const COUPES = { r: { ep: .1, ht: .3, fa: 1 }, c: { ep: .4, ht: .9 }, m: { ep: .7, ht: 2, mc: 1 }, n: { ep: .3, ht: 2.2, fa: 1 }, b: { ep: .8, ht: 2, bo: 1.7, fa: 1 }, a: { ep: 1.8, ht: 1.3, bo: 1.6 }, l: { ep: 1.4, ht: 1.2, bo: 2, nu: 4.6 }, d: { ep: 1, ht: 1.4, bo: 1.2, nu: 2.6 } };
-const CHEVEUX = [["#17110d", "#392b24"], ["#2a1a10", "#4c3324"], ["#4a2f1c", "#70492e"], ["#6d4a2c", "#96683f"], ["#c79a55", "#e6c283"]];
+const TEINTS = ["#f1c7a3", "#e4b08a", "#d2996c", "#b98357", "#9c6641", "#855435", "#6b4029", "#54321f"];
+/* x chauve, r rasée, c courte, n haute et dégradée, g coiffée en arrière, m mèche sur le front, f frange courte, p mi-longue avec raie, w ondulée,
+   b petites boucles, B grosses boucles, A grande afro, l longue et bouclée, k longue et lisse, d longues tresses, t tresses attachées, q tresses plaquées */
+const COUPES = {
+  x: { ep: 0, ht: 0, fa: 1 }, r: { ep: .1, ht: .3, fa: 1 }, c: { ep: .4, ht: .9 }, n: { ep: .3, ht: 2, fa: 1 }, g: { ep: .5, ht: 1.7 }, m: { ep: .7, ht: 1.9, mc: 1 }, f: { ep: .4, ht: 1.4, fa: 1, fr: 1 },
+  p: { ep: 1.2, ht: 1.6, nu: 1.2, rd: 1 }, w: { ep: 1, ht: 1.8, bo: 1.6 }, b: { ep: .4, ht: 1.4, bo: 1.2, fa: 1 }, B: { ep: 1.2, ht: 2.8, bo: 2, fa: 1 }, A: { ep: 3.4, ht: 2.6, bo: 2.6 },
+  l: { ep: 2.6, ht: 1.4, bo: 2.5, nu: 5 }, k: { ep: .7, ht: 1.1, nu: 2.4 }, d: { ep: .8, ht: 1.4, bo: 1, locks: 4 }, t: { ep: .2, ht: 2.6, bo: 1.3, fa: 1, locks: 1 }, q: { ep: .3, ht: .7, fa: 1 }
+};
+const CHEVEUX = [["#17110d", "#392b24"], ["#2a1a10", "#4c3324"], ["#4a2f1c", "#70492e"], ["#6d4a2c", "#96683f"], ["#c79a55", "#e6c283"], ["#dccb98", "#f3ebcb"], ["#a9a59d", "#d8d5ce"], ["#4a301d", "#bd8f50"], ["#8a683e", "#b8935c"]];
 function visage(club, nom) {
   const r = alea(club + nom); r(); let t = TRAITS[nom.replace("\u00a0", " ")];
-  if (!t) { const s = Math.floor(r() ** 1.4 * 4); t = `${s}${s === 3 ? 0 : Math.floor(r() * 5)}${"rcmnbc"[Math.floor(r() * 6)]}${"-bs-m"[Math.floor(r() * 5)]}`; }
-  const [s, h, c, ba] = t, k = COUPES[c], g = CHEVEUX[+h], v = +s, w = r() * .3; /* un peu de variété dans le teint et le volume */
-  return { ...k, sk: mel(PEAU[v], PEAU[v ? v - 1 : 1], w * (v ? 1 : .6)), hc: g[0], me: c === "r" ? undefined : g[1], ba: ba === "-" ? "" : ba, ht: +(k.ht * (.85 + r() * .35)).toFixed(2), ep: +(k.ep * (.85 + r() * .35)).toFixed(2), ta: r() < .22 ? [-1, 1, 2][Math.floor(r() * 3)] : 0 };
+  if (!t) { const s = Math.floor(r() ** 1.4 * 8); t = `${s}${s > 3 ? 0 : Math.floor(r() * 4)}${"rcngfmwb"[Math.floor(r() * 8)]}${"-bs-m"[Math.floor(r() * 5)]}`; }
+  const [s, h, c, ba] = t, k = COUPES[c], g = CHEVEUX[+h], sk = TEINTS[+s], v = () => .95 + r() * .1, sombre = ba !== ba.toLowerCase() ? "#2a1a10" : g[0];
+  return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : c === "q" ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : r() < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0 };
 }

@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.5.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.6.
 
 ## Les fichiers
 
@@ -42,7 +42,9 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `reagit()` les ajuste pendant le match, à chaque but.
 - `faim()` rend leur attaque plus tranchante quand ils n'ont pas tiré depuis longtemps.
 - `JAUGE` : points de chaque action. Avec 1,2 par passe et 2,2 par ballon repris, le jeu d'origine donnait 0,8 tir spécial par match, jamais deux, et aucun dans 11 à 23 % des matchs. Maintenant : 1,4 par match, et 1 % de matchs sans. `rival` règle la jauge adverse : 0 tir en Facile, 0,6 en Normal, 1 en Expert.
-- Tir spécial adverse : `specialA()`. L'issue est tirée au sort au départ du tir, avec la même chance d'arrêt pour les deux gardiens (`ARRET`, 40 %), quelles que soient leurs notes. Axel n'a pas voulu d'un choix de côté pour le plongeon (essayé en 0.4, retiré).
+- Tir spécial adverse : `specialA()`. L'issue est tirée au sort au départ du tir, avec la même chance d'arrêt pour les deux gardiens (`ARRET`, 25 %), quelles que soient leurs notes. Axel n'a pas voulu d'un choix de côté pour le plongeon (essayé en 0.4, retiré).
+- `GANT` : poids de la note du gardien sur les frappes normales. Avant, elle ne comptait presque pas. Mesuré sur 616 matchs : Courtois (86) arrête 55 % des tirs cadrés contre vous et 76 % pour vous, Dimitrievski (77) 46 % et 71 %. 5,7 buts par match.
+- Bilan de la difficulté prévu avec Axel en fin de saison.
 - `ELAN` (donnees.js) : la jauge va 4 % plus vite par point de moyenne en dessous de la ligue, 4 % moins vite au-dessus. De +13 % pour Savidan FC à -8 % pour Valimches CF, qu'on dirige l'équipe ou qu'on l'affronte.
 - `ATTENTE` : après leur coup d'envoi, les adversaires ne frappent pas de loin pendant 6 secondes. Sans cela, `faim()` était souvent au maximum à ce moment et un engagement sur deux finissait en tir de 300 unités en moins de 5 secondes. Avec : 6 %, et 5,2 buts par match au lieu de 5,7 (320 matchs simulés, toutes équipes).
 - `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
@@ -71,7 +73,7 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
-- `TRAITS` : teint, cheveux et barbe, posés de mémoire ; le reste du visage est tiré au sort, toujours le même pour un joueur donné. Les visages de Nini FC sont dans `LOOK_NINI`, sauf celui d'Agoumé, créé automatiquement.
+- `TRAITS` (clubs.js) : teint, cheveux, coupe et barbe en quatre signes, d'après les portraits d'EA FC. Les photos ne sont ni copiées ni utilisées dans le jeu. Sans portrait chez EA, donc faits de mémoire : Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez. Les visages de Nini FC sont dans `LOOK_NINI`, sauf celui d'Agoumé.
 - `moteur.js` vient de Nini FC, avec trois différences : `ATTENTE`, les tirs spéciaux adverses avec une jauge plus rapide (`JAUGE`), et des gardiens un peu plus sûrs sur les tirs ordinaires, pour compenser. Son paramètre `nini` désigne l'équipe dirigée.
 
 ## Mettre à jour les effectifs

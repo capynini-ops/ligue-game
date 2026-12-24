@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs, stades et visages dans clubs.js. */
-const VERSION = "0.5"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "0.6"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -14,7 +14,8 @@ const FORCE = (() => { const f = Object.fromEntries(Object.keys(SQUADS).map(c =>
 let EFF = [], LOOK = {}, SPECIAL = {};
 /* Visages de Nini FC, d'après les portraits du site. sk peau, hc cheveux, ep épaisseur, ht hauteur sur le dessus, bo boucles,
    nu longueur dans la nuque, fa côtés dégradés, me mèches, ba barbe (b pleine, m moustache et bouc, s de trois jours),
-   ta bras tatoué (1 gauche, 2 les deux, -1 droit), bandeau, capitaine */
+   ta bras tatoué (1 gauche, 2 les deux, -1 droit), bandeau, capitaine ;
+   pour les autres clubs : bc couleur de la barbe et des sourcils, fr frange, rd raie au milieu, locks tresses par côté et pointe leur couleur au bout */
 const LOOK_NINI = {
   1: { sk: "#eebd9b", hc: "#1f1713", ep: .7, ht: .6, nu: 2.5, me: "#4a3a30", ba: "s" },
   13: { sk: "#efc09c", hc: "#2c1a12", ep: 1.2, ht: 2.2, bo: 2.1, me: "#54341f" },
@@ -41,7 +42,6 @@ const TIRS = { fusee: "Fusée", eclair: "Éclair", banane: "Banane", feuille: "F
 /* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
 const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
 const jauge = v => `<i class="fo${v < 40 ? " bas" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
-const PEAU = ["#f1c7a3", "#d9a273", "#a76c45", "#71452b"];
 /* couleurs, dessin du maillot, sigle, famille de couleur ;
    l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si l'équipe dirigée joue dans la même couleur;
    x : maillot extérieur, un motif et une couleur propres à chaque club (fn : fond du numéro) */
@@ -148,6 +148,9 @@ function tete(c, p, l, x, y) {
   const rond = (cx, cy, q) => { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.fill(); };
   /* cheveux longs, derrière le visage */
   if (nu > 1.5 && !dos) { c.fillStyle = melange(l.hc, "#000000", .18); if (l.bo) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) rond(x + q * (r + .2), y - 1 + i * nu * .5, l.bo); else { c.beginPath(); c.roundRect(x - R + .4, y - 2, 2 * R - .8, nu + 4.5, 2.5); c.fill(); } }
+  /* tresses pendantes : derrière la tête de face, par-dessus les cheveux de dos */
+  const tresses = () => { c.lineCap = "round"; const n = l.locks, q = dos ? Array.from({ length: n > 1 ? 7 : 3 }, (_, i) => [(i - (n > 1 ? 3 : 1)) * (n > 1 ? 2.1 : 4), 0]) : [-1, 1].flatMap(e => Array.from({ length: n > 1 ? 3 : 1 }, (_, i) => [e * (r - .6 + i * 1.1), i])); for (const [a, i] of q) { const b = y + 6.6 - i * 1.5 + Math.sin(p.ph * 2 + a) * .4; c.lineWidth = 1.6; c.strokeStyle = l.hc; c.beginPath(); c.moveTo(x + a * .8, y - 3); c.lineTo(x + a * 1.05, b); c.stroke(); c.strokeStyle = l.pointe; c.beginPath(); c.moveTo(x + a * 1.04, b - 1.6); c.lineTo(x + a * 1.05, b); c.stroke(); } };
+  if (l.locks && !dos) tresses();
   c.fillStyle = l.sk; rond(x, y, r); if (!cote && nu < 3) { rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); }
   if (dos) c.fillRect(x - 2.6, y + 4, 5.2, 4);
   /* dégradé des côtés */
@@ -164,6 +167,9 @@ function tete(c, p, l, x, y) {
   c.restore();
   if (!dos && l.bo) { c.fillStyle = l.hc; for (const i of cote ? [s * -1, s * 1.6, s * 4] : [-4, -1.4, 1.4, 4]) rond(x + i, y - 3.2, l.bo * .62); }
   if (!dos && l.mc) { c.fillStyle = l.hc; c.beginPath(); c.moveTo(x - 5.2, y - 2.6); c.quadraticCurveTo(x - 1, y - .6, x + 4.8, y - 3.4); c.lineTo(x + 3, y - 6); c.lineTo(x - 4.5, y - 5); c.fill(); }
+  if (!dos && l.fr) { c.fillStyle = l.hc; for (const i of cote ? [s * .6, s * 2.8, s * 4.8] : [-3.9, -1.4, 1.2, 3.8]) rond(x + i, y - 3.1, 1.35); }
+  if (!dos && l.rd) { c.fillStyle = l.hc; for (const q of cote ? [-s] : [-1, 1]) { c.beginPath(); c.moveTo(x + q * .3, y - 6); c.quadraticCurveTo(x + q * 2.6, y - 3.4, x + q * 5.4, y + .4); c.lineTo(x + q * 7.2, y + .6); c.lineTo(x + q * 6.4, y - 5); c.fill(); } }
+  if (l.locks && dos) tresses();
   if (l.bandeau) { c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); if (dos) { c.moveTo(x - r, y - 1.6); c.quadraticCurveTo(x, y - .4, x + r, y - 1.6); } else { c.moveTo(x - r + .2, y - 2.2); c.quadraticCurveTo(x, y - 3.6, x + r - .2, y - 2.2); } c.stroke(); }
   if (l.dreads) { /* locks attachées sur le dessus, pointes blondes */
     c.fillStyle = l.hc; c.beginPath(); c.ellipse(x, y - 5.4, 4.6, 3, 0, 0, 7); c.fill(); c.lineCap = "round"; const bx = x, by = y - 8.6;
@@ -172,11 +178,11 @@ function tete(c, p, l, x, y) {
   }
   if (dos) return;
   /* visage */
-  const fx = x + p.fx * 2.4, poil = melange(l.hc, l.sk, l.ba === "s" ? .72 : .18);
+  const fx = x + p.fx * 2.4, poil = melange(l.bc || l.hc, l.sk, l.ba === "s" ? .72 : .18);
   if (l.ba === "b" || l.ba === "s") { c.save(); c.beginPath(); c.arc(x, y, r - .05, 0, 7); c.clip(); c.fillStyle = poil; c.beginPath(); c.moveTo(x - r, y + .8); c.quadraticCurveTo(fx - 3, y + 2.6, fx - 1.8, y + 2.2); c.lineTo(fx + 1.8, y + 2.2); c.quadraticCurveTo(fx + 3, y + 2.6, x + r, y + .8); c.lineTo(x + r, y + 8); c.lineTo(x - r, y + 8); c.fill(); c.restore(); }
   if (l.ba === "m") { c.fillStyle = poil; c.beginPath(); c.roundRect(fx - 2.1, y + 1.9, 4.2, 1, .5); c.fill(); c.beginPath(); c.ellipse(fx, y + 5, 1.8, 1.5, 0, 0, 7); c.fill(); }
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
-  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.hc; c.fillRect(fx + q * 2.1 - 1.1, y - 2.1, 2.2, .6); }
+  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1, y - 2.1, 2.2, .6); }
 }
 function joueur(c, p, k, look) {
   const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16;
@@ -457,7 +463,7 @@ function vignette(n, k, tete, club = E.club) {
   }
   /* yeux et sourcils reposés à la main, symétriques */
   const l = FI[n], pose = (a, b, w, h, col) => { const q = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); for (let i = 0; i < h; i++) for (let e = 0; e < w; e++) r.data.set([...q, 255], ((b + i) * L + a + e) * 4); };
-  pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.hc); pose(20, 15, 2, 1, l.hc); }
+  pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.bc || l.hc); pose(20, 15, 2, 1, l.bc || l.hc); }
   if (k.k === "fines") for (const e of [13, 16, 19, 22]) pose(e, 25, 1, 11, mel(k.a, k.b, .85)); /* fines rayures */
   c.putImageData(r, tete ? -5 : 0, 0); return VIG[cle] = `<img src="${v.toDataURL()}" alt="" width="${v.width * 2}" height="${v.height * 2}">`;
 }
