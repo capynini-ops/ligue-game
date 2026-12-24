@@ -14,7 +14,7 @@ const THEMES = {
   "FC Catalonia": { n: "#14204f", v: "#a3123f", c: "#ffcf86" }
 };
 /* noms provisoires, en attendant ceux de la ligue */
-const STADES = { "Nini FC": "Google Izy Park", "Olympique Barcelone": "Stade Olympique", "Valimches CF": "Stade Valimches", "Savidan FC": "Stade Savidan", "Nasser Team": "Stade Nasser", "Kakao FC": "Stade Kakao", "Atlético Jaireone": "Stade Jaireone", "FC Catalonia": "Stade Catalonia" };
+const STADES = { "Nini FC": "Google Izy Park", "Olympique Barcelone": "Stade Olympique", "Valimches CF": "Mestallimches", "Savidan FC": "Stade Savidan", "Nasser Team": "Stade Nasser", "Kakao FC": "Le QG", "Atlético Jaireone": "Wanda Nara Metropolitano", "FC Catalonia": "Estadio Lionel Messi" };
 /* musique d'accueil : « Vamos » est le chant de Nini FC, les autres clubs ont « Soirée » */
 const chant = c => c === "Nini FC" ? "VAMOS" : "SOIREE";
 

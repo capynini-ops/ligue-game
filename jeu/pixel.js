@@ -117,6 +117,8 @@ function dessinePx(dt) {
     if (e.debout > 0) for (let i = -2; i < 3; i++) { const g = Math.atan2(e.sy, e.sx) + i * .38; p(a + Math.round(Math.cos(g) * 11), b - 3 + Math.round(Math.sin(g) * 7), 2, 1, "#ffffff"); }
     if (e.stun > .2 && e.slide <= 0) for (let i = 0; i < 3; i++) p(a + Math.round(Math.cos(t * 8 + i * 2.1) * 6), b - Math.round(46 * K) + Math.round(Math.sin(t * 8 + i * 2.1) * 2), 1, 1, "#ffd23d");
   }
+  /* forme de vos joueurs, sous leurs pieds : seulement en championnat, où la fatigue compte */
+  if (M.state !== "goal") for (const e of M.P) if (!e.t && e.forme != null && !(e.slide > 0 || e.dive > 0)) { const a = X(e.x), b = Y(e.y) + 4; p(a - 8, b, 16, 5, "#050f2a"); p(a - 7, b + 1, 14, 3, "#33416b"); p(a - 7, b + 1, Math.max(1, Math.round(14 * e.forme / 100)), 3, teinteForme(e.forme)); }
   if (!av) devant(); c.drawImage(im.bas, gl, bas - ph); p(gl - 1, bas - ph - 1, gr - gl + 2, 2, "#fff");
   if (u && M.state !== "goal") { const a = X(u.x), b = Y(u.y) - Math.round(62 * K) - (M.flash > 0 ? Math.round(M.flash * 14) : 0); for (let i = 0; i < 4; i++) p(a - 3 + i, b + i, 7 - i * 2, 1, "#ffd23d"); if (M.charge) { const l = 30; p(a - 16, b - 7, l + 2, 5, "#050f2a"); p(a - 15, b - 6, Math.round(l * M.charge), 3, M.charge > .93 ? "#ff5340" : M.charge > .55 ? "#ffd23d" : "#fff"); } }
   for (const f of conf) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.vx *= .985; const q = Math.sin(f.t * f.r) > 0; p(X(f.x), Y(f.y), q ? 3 : 1, q ? 1 : 3, f.c); } conf = conf.filter(f => f.t > 0);
@@ -127,5 +129,5 @@ function dessinePx(dt) {
   if (joy || !fin) { const q = joy || { x: 82, y: h - Math.max(100, h * .03 + 78), dx: 0, dy: 0 }, a = Math.round(q.x * cs), b = Math.round(q.y * cs); c.globalAlpha = joy ? .95 : .6; c.drawImage(im.stick, a - (im.stick.width >> 1), b - (im.stick.height >> 1)); c.drawImage(im.pouce, a + Math.round(q.dx * cs) - (im.pouce.width >> 1), b + Math.round(q.dy * cs) - (im.pouce.height >> 1)); c.globalAlpha = 1; }
   /* agrandissement, puis nom du joueur en pleine résolution */
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(Px.lo, 0, 0, LW * P, LH * P);
-  if (u && M.state !== "goal" && !M.cine) { ctx.font = `400 ${Math.round(22 * d)}px "Jersey 10",${FT}`; ctx.textAlign = "center"; ctx.lineJoin = "miter"; ctx.lineWidth = 4 * d; ctx.strokeStyle = bleu("#0b1f4d"); const a = X(u.x) * P, b = Y(u.y) * P + 24 * d; ctx.strokeText(u.nom, a, b); ctx.fillStyle = "#fff"; ctx.fillText(u.nom, a, b); }
+  if (u && M.state !== "goal" && !M.cine) { ctx.font = `400 ${Math.round(22 * d)}px "Jersey 10",${FT}`; ctx.textAlign = "center"; ctx.lineJoin = "miter"; ctx.lineWidth = 4 * d; ctx.strokeStyle = bleu("#0b1f4d"); const a = X(u.x) * P, b = Y(u.y) * P + (u.forme != null ? 33 : 24) * d; ctx.strokeText(u.nom, a, b); ctx.fillStyle = "#fff"; ctx.fillText(u.nom, a, b); }
 }

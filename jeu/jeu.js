@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.2"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -41,7 +41,9 @@ const LOOK_NINI = {
 const TIRS = { fusee: "Fusée", eclair: "Éclair", banane: "Banane", feuille: "Feuille morte" };
 /* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
 const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
-const jauge = v => `<i class="fo${v < 40 ? " bas" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
+/* couleur de la barre de forme : jaune, orange sous 60, rouge sous 40 */
+const teinteForme = v => v < 40 ? "#ff5340" : v < 60 ? "#ff9a3d" : "#ffd23d";
+const jauge = v => `<i class="fo${v < 40 ? " bas" : v < 60 ? " moyen" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
 /* couleurs, dessin du maillot, sigle, famille de couleur ;
    l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si l'équipe dirigée joue dans la même couleur;
    x : maillot extérieur, un motif et une couleur propres à chaque club (fn : fond du numéro) */
@@ -99,7 +101,7 @@ function dirige(club) {
   if (d.xi.length !== 7 || !d.xi.every(J)) d.xi = meilleurs(club, d.form).map(p => p.n); /* effectif changé depuis la dernière partie */
   Object.assign(KITS, tenues(club)); if (!KITS[d.kit]) d.kit = "auto"; garde();
 }
-const stade = c => STADES[c], auStade = c => `au ${STADES[c]}`;
+const stade = c => STADES[c], auStade = c => { const s = STADES[c]; return s.startsWith("Le ") ? "au " + s.slice(3) : (/^[AEIOU]/.test(s) ? "à l'" : "au ") + s; };
 
 /* ---------- Son ---------- */
 /* musiques et bruitages 8 bits : la composition est dans musique.js, ici on les joue */
@@ -297,7 +299,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour) {
   info = { adv: nom, dom, jour }; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], forme: (E.adv4[E.niv] || [-1])[0], on: evt });
+  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], forme: (E.adv4[E.niv] || [-1])[0], on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
@@ -314,6 +316,7 @@ function aide(deb) {
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
   <div><b>Spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse.</span></div>
   <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Les deux gardiens ont la même chance d'arrêter un tir spécial.</span></div>
+  ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
 }
 function pause() {
