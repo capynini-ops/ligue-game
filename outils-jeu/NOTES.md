@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.8.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.9.
 
 ## Les fichiers
 
@@ -74,8 +74,8 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
-- `VISAGES` (visages.js) : 121 joueurs dessinés un par un, case par case, d'après leur portrait EA FC 27 regardé en grand (contour des cheveux, ligne de front, tempes, sourcils, barbe, couleurs). Le format est décrit en tête du fichier. Les photos ne sont ni copiées ni utilisées dans le jeu.
-- `TRAITS` (clubs.js) : les six joueurs sans portrait chez EA, d'après une photo envoyée par Axel (Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez). Les 17 autres joueurs de Nini FC sont dans `LOOK_NINI` (jeu.js).
+- `VISAGES` (visages.js) : 138 joueurs dessinés un par un, case par case, d'après leur portrait EA FC 27 regardé en grand (ceux du site pour Nini FC) (contour des cheveux, ligne de front, tempes, sourcils, barbe, couleurs). Le format est décrit en tête du fichier. Les photos ne sont ni copiées ni utilisées dans le jeu.
+- `TRAITS` (clubs.js) : les six joueurs sans portrait chez EA, d'après une photo envoyée par Axel (Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez). Pour 17 joueurs de Nini FC, `LOOK_NINI` (jeu.js) donne encore le profil, le dos, les tatouages, le brassard, le bandeau et les locks.
 - `moteur.js` vient de Nini FC, avec trois différences : `ATTENTE`, les tirs spéciaux adverses avec une jauge plus rapide (`JAUGE`), et des gardiens un peu plus sûrs sur les tirs ordinaires, pour compenser. Son paramètre `nini` désigne l'équipe dirigée.
 
 ## Mettre à jour les effectifs

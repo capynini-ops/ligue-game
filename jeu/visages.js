@@ -1,4 +1,4 @@
-/* Visages dessinés un par un d'après les portraits d'EA FC (regardés, jamais copiés).
+/* Visages dessinés un par un d'après les portraits d'EA FC (regardés, jamais copiés), et ceux du site pour Nini FC.
    Une ligne par joueur : nom | peau cheveux mèches (tempes) | texture dégradé sourcils barbe | dessus | dessous | coupe
    - texture des mèches : b boucles, m mèches tombantes, a coiffé en arrière, p pointes, t tresses plaquées, d dreads, r aucune ;
    - dégradé des tempes : 0 aucun à 4 très foncé ;
@@ -131,6 +131,23 @@ Oyarzabal | #e2ac8c #1f1714 #40332d | r 0 1 t2f3 | -56788999988876- | -a135666 |
 Vinícius Jr | #6d4632 #14110f #302a26 | b 1 1 j8b7 | -799aabbaaa9987- | -0134555 | b
 Etta Eyong | #55402f #14110f #2b2420 | r 3 1 M7c2 | --578888 | --134555 | r
 Agoumé | #4c3023 #131010 #2c2624 | b 1 1 c7 | -5678999 | -0135666 | b
+Dimitrievski | #e6b596 #1f1713 #43342b | a 0 1 b4c7/#4a3426 | -578899a9998875- | -b135666 | g
+Bartra | #cf9a70 #15110f #3a302b | b 0 3 b3/#3a2a20 | -789aabaaa99987- | -a133455 | b
+Salas | #dfa98a #35241a #5e4431 | b 3 1 f8c9 | --789999 | --134455 | n
+Tárrega | #dfab86 #1c1613 #413630 | m 0 2 t1 | -578899a9998876- | -a135556555421a- | c
+Revivo | #c98f63 #15110f #3a302a | b 3 3 M8c9m9 | -79abbbb | -2234444 | B
+C. Romero (Nini FC) | #d99b70 #6b4729 #a87848 | b 0 1 f6c6 | 6899aaabbaaa9987 | ec134456655421df | l
+Pedrosa | #d9a07a #5e3b22 #8f6238 | b 1 3 f4c6 | -6899aaa | -1234455 | b
+Pepelu | #e8b592 #2a1d16 #574136 | m 1 1 t1 | -6789abbabba987- | -12345555555431- | m
+De Frutos | #f0ae90 #5a3b27 #825c3f | p 2 1 0 | --578899998876-- | --134555555532-- | n
+Buchanan | #a9714c #1a110d #3f2a1f | b 0 1 0 | 469abbcccccccbbba864 | bbba124566 | A
+Berenguer | #dba17c #1e1713 #43362d | r 2 1 j6M6c8 | --567888888875-- | --234666665532-- | n
+Valera | #ecb693 #6e4e33 #a07a50 | b 1 1 0 | -6789999 | -1224455 | b
+Gómez | #efbd9f #2f211a #54402f | p 3 2 b8/#3f281b | --678889998876-- | --235555 | n
+Abde | #d09a70 #33231a #6b4a32 | b 0 3 b6j7 | -789aaabaa99a97- | -1223344 | B
+Williams Jr | #70452c #19110d #19110d | r 2 1 f3 | --567777 | --235666 | r
+Niño | #e6b18a #7a5735 #b98a55 | a 0 2 b6/#6b4527 | -6789aabaaaa987- | -b134566665421b- | p
+David | #6f432b #150f0c #352620 | b 1 0 t2 | -789aaab | -0124555 | B
 `.split("\n").map(l => l.split("|").map(x => x.trim())).filter(l => l.length > 4).map(([n, a, b, h, d, coupe]) => {
   const [sk, hc, me, cs] = a.split(" "), [tx, fd, so, ba, nq] = b.split(" "), [poils, cb] = ba.split("/"), miroir = s => s.length < 16 ? s + [...s].reverse().join("") : s, haut = v => v === "-" ? null : isNaN(v) ? v.charCodeAt(0) - 96 : -v;
   return [n, { coupe, sk, hc, me, cs, tx, fd: +fd, so: +so, barbe: poils === "0" ? [] : poils.match(/../g), cb: cb || hc, nq: +nq || 0, haut: [...miroir(h)].map(v => v === "-" ? null : isNaN(v) ? -(v.charCodeAt(0) - 87) : -v), bas: [...miroir(d)].map(haut) }];
@@ -162,6 +179,8 @@ function face(c, l, x, y, px) {
       if (m) q(k, j, 1, 1, f.me);
     }
   }
+  /* bandeau, avec quelques mèches par-dessus */
+  if (l.bandeau) for (let k = -6; k < 6; k++) q(k, k === -6 || k === 5 ? -4 : -5, 1, 1, [-4, -1, 2].includes(k) ? f.hc : "#f4f4f0");
   if (px) return;
   /* sourcils et yeux */
   const s = mel(f.sk, parseInt(f.hc.slice(3, 5), 16) > 150 ? f.cb : f.hc, [.45, .8, .85, 1][f.so]), w = f.so > 1 ? 3 : 2; q(-4, -2, w, 1, s); q(4 - w, -2, w, 1, s); q(-3, -1, 1, 2, "#17110e"); q(2, -1, 1, 2, "#17110e");

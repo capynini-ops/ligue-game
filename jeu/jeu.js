@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "0.8"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "0.9"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -89,7 +89,9 @@ for (const k of ["s", "xi", "form", "kit", "am", "adv4"]) Object.defineProperty(
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
 const J = n => EFF.find(p => p.n === n);
 /* prend une équipe en main, en reprenant sa saison si elle est commencée */
-const LOOKS = {}, visages = c => LOOKS[c] = LOOKS[c] || Object.fromEntries(SQUADS[c].map(p => [p.n, c === "Nini FC" && LOOK_NINI[p.n] || visage(c, p.nom)]));
+/* de face, les joueurs de Nini FC sont dessinés dans visages.js ; LOOK_NINI sert pour le profil, le dos, les tatouages et le brassard */
+const avecFace = (l, nom) => { nom = nom.replace("\u00a0", " "); const f = VISAGES[nom + " (Nini FC)"] || VISAGES[nom]; return f ? { ...l, face: f, sk: f.sk, hc: f.hc, me: l.me && f.me, bc: f.cb } : l; };
+const LOOKS = {}, visages = c => LOOKS[c] = LOOKS[c] || Object.fromEntries(SQUADS[c].map(p => [p.n, c === "Nini FC" && LOOK_NINI[p.n] ? avecFace(LOOK_NINI[p.n], p.nom) : visage(c, p.nom)]));
 function dirige(club) {
   E.club = club; ADV = Object.keys(CLUBS).filter(c => c !== club); CAL = CALENDRIER.map(([date, l], i) => { const m = l.find(m => m.includes(club)); return [i + 1, m[0] === club ? m[1] : m[0], m[0] === club, date]; });
   EFF = SQUADS[club]; LOOK = visages(club); SPECIAL = Object.fromEntries(EFF.map(p => [p.n, p.special]));
@@ -143,10 +145,17 @@ function maillot(c, k, w, h) { /* motif dans le rectangle déjà découpé */
   if (k.k === "bande") { c.beginPath(); c.moveTo(-w / 2, 1); c.lineTo(-w / 2 + w * .35, 0); c.lineTo(w / 2, h - 1); c.lineTo(w / 2 - w * .35, h); c.fill(); }
 }
 const melange = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+/* locks attachées sur le dessus, pointes blondes */
+function locks(c, p, l, x, y) {
+  if (!l.dreads) return;
+  c.fillStyle = l.hc; c.beginPath(); c.ellipse(x, y - 5.4, 4.6, 3, 0, 0, 7); c.fill(); c.lineCap = "round"; const bx = x, by = y - 8.6;
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (1.06 + .88 * i / 10), g = 6.6 + (i * 7 % 3) * .8 + Math.sin(p.ph * 2 + i) * .5, mx = bx + Math.cos(a) * g * .62, my = by + Math.sin(a) * g * .8, ex = bx + Math.cos(a) * g * 1.15, ey = by + Math.sin(a) * g * .72 + Math.abs(Math.cos(a)) * 3.4; c.strokeStyle = l.hc; c.lineWidth = 1.7; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(mx, my, (mx + ex) / 2, (my + ey) / 2); c.stroke(); c.strokeStyle = l.dreads; c.lineWidth = 1.5; c.beginPath(); c.moveTo((mx + ex) / 2, (my + ey) / 2); c.lineTo(ex, ey); c.stroke(); }
+  c.strokeStyle = "#d8432e"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(bx - 2.2, by + .9); c.lineTo(bx + 2.2, by + .9); c.stroke();
+}
 function tete(c, p, l, x, y) {
   const r = 6.3, dos = p.fy < -.35, cote = !dos && Math.abs(p.fx) > .55, s = Math.sign(p.fx) || 1, R = r + l.ep, h = l.ht, nu = l.nu || 0;
   const rond = (cx, cy, q) => { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.fill(); };
-  if (l.face && !dos && !cote) { c.fillStyle = l.sk; rond(x, y, r); rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); return face(c, l, x, y, p.px); }
+  if (l.face && !dos && !cote) { c.fillStyle = l.sk; rond(x, y, r); rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); face(c, l, x, y, p.px); return locks(c, p, l, x, y); }
   /* cheveux longs, derrière le visage */
   if (nu > 1.5 && !dos) { c.fillStyle = melange(l.hc, "#000000", .18); if (l.bo) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) rond(x + q * (r + .2), y - 1 + i * nu * .5, l.bo); else { c.beginPath(); c.roundRect(x - R + .4, y - 2, 2 * R - .8, nu + 4.5, 2.5); c.fill(); } }
   /* tresses pendantes : derrière la tête de face, par-dessus les cheveux de dos */
@@ -173,11 +182,7 @@ function tete(c, p, l, x, y) {
   if (!dos && l.rd) { c.fillStyle = l.hc; for (const q of cote ? [-s] : [-1, 1]) { c.beginPath(); c.moveTo(x + q * .3, y - 6); c.quadraticCurveTo(x + q * 2.6, y - 3.4, x + q * 5.4, y + .4); c.lineTo(x + q * 7.2, y + .6); c.lineTo(x + q * 6.4, y - 5); c.fill(); } }
   if (l.locks && dos) tresses();
   if (l.bandeau) { c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); if (dos) { c.moveTo(x - r, y - 1.6); c.quadraticCurveTo(x, y - .4, x + r, y - 1.6); } else { c.moveTo(x - r + .2, y - 2.2); c.quadraticCurveTo(x, y - 3.6, x + r - .2, y - 2.2); } c.stroke(); }
-  if (l.dreads) { /* locks attachées sur le dessus, pointes blondes */
-    c.fillStyle = l.hc; c.beginPath(); c.ellipse(x, y - 5.4, 4.6, 3, 0, 0, 7); c.fill(); c.lineCap = "round"; const bx = x, by = y - 8.6;
-    for (let i = 0; i < 11; i++) { const a = Math.PI * (1.06 + .88 * i / 10), g = 6.6 + (i * 7 % 3) * .8 + Math.sin(p.ph * 2 + i) * .5, mx = bx + Math.cos(a) * g * .62, my = by + Math.sin(a) * g * .8, ex = bx + Math.cos(a) * g * 1.15, ey = by + Math.sin(a) * g * .72 + Math.abs(Math.cos(a)) * 3.4; c.strokeStyle = l.hc; c.lineWidth = 1.7; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(mx, my, (mx + ex) / 2, (my + ey) / 2); c.stroke(); c.strokeStyle = l.dreads; c.lineWidth = 1.5; c.beginPath(); c.moveTo((mx + ex) / 2, (my + ey) / 2); c.lineTo(ex, ey); c.stroke(); }
-    c.strokeStyle = "#d8432e"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(bx - 2.2, by + .9); c.lineTo(bx + 2.2, by + .9); c.stroke();
-  }
+  locks(c, p, l, x, y);
   if (dos) return;
   /* visage */
   const fx = x + p.fx * 2.4, poil = melange(l.bc || l.hc, l.sk, l.ba === "s" ? .72 : .18);

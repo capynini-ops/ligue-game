@@ -73,7 +73,7 @@ const Decor = {
 };
 
 /* ---------- Visages ----------
-   Ceux de Nini FC sont dans LOOK_NINI (jeu.js). Presque tous les autres sont dessinés case par case dans visages.js.
+   Presque tous sont dessinés case par case dans visages.js ; LOOK_NINI (jeu.js) complète ceux de Nini FC.
    Ici, les six joueurs sans portrait chez EA, décrits en quatre signes d'après une photo envoyée par Axel :
    - teint, de 0 (très clair) à 7 (très foncé) ;
    - cheveux : 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond, 5 platine, 6 gris clair, 7 brun à mèches blondes, 8 blond foncé ;
