@@ -73,35 +73,15 @@ const Decor = {
 };
 
 /* ---------- Visages ----------
-   Ceux de Nini FC sont dans LOOK_NINI (jeu.js). Les autres sont décrits ici en quatre signes, d'après les portraits d'EA FC regardés le 24 décembre 2026 :
+   Ceux de Nini FC sont dans LOOK_NINI (jeu.js). Presque tous les autres sont dessinés case par case dans visages.js.
+   Ici, les six joueurs sans portrait chez EA, décrits en quatre signes d'après une photo envoyée par Axel :
    - teint, de 0 (très clair) à 7 (très foncé) ;
    - cheveux : 0 noir, 1 brun foncé, 2 brun, 3 châtain, 4 blond, 5 platine, 6 gris clair, 7 brun à mèches blondes, 8 blond foncé ;
    - coupe : voir COUPES ;
    - barbe : - aucune, s de trois jours, b pleine, m moustache et bouc, f fine moustache, c petit bouc léger ; en majuscule, elle reste brune sous des cheveux décolorés.
-   Sans portrait chez EA, donc d'après une photo envoyée par Axel : Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez.
+   Les coupes servent aussi aux joueurs de visages.js, pour le profil et le dos.
    Un nom absent de la liste reçoit un visage tiré au sort, toujours le même. */
 const TRAITS = Object.fromEntries(`
-Vlachodimos 12c-, Agoumé 70b-, R. Vargas 22Bm, J. Iglesias 02cs, Is. Romero 10fb, Suazo 20rs,
-Dmitrovic 02xb, Cabrera 12wb, R. Fernández 11gs, El Hilali 10Bm, Expósito 11nb, Fortuño 03c-,
-Paredes 01nb, Berchiche 10gs, Vivian 01ns, Unai Simón 03cb, Laporte 12cb, Sancet 10bm,
-I. Williams 60nb, Rüdiger 50rb, Tchouaméni 60bs, Mbappé 31r-, Courtois 00gs, Lunin 03c-,
-Bellingham 30b-, Huijsen 03f-, Valverde 01gs, Konaté 60rs, Cucurella 01lb,
-Vinícius Jr 60b-, Güler 01f-, Camavinga 60ts, Rodrygo 30g-, Le Normand 02m-, Llorente 17w-,
-Lemar 40bb, Simeone 03g-, Alvarez 02g-, Grimaldo 15cM, Cardoso 00fs, Lee Kang-In 01p-,
-Baena 01nb, Pubill 10f-, Hancko 10rb, C. Romero 10cb, Lookman 50ds, Rodri 10cs,
-F. López 03c-, Cancelo 10cs, Balde 50b-, De Jong 04m-, Olmo 08c-,
-Yamal 30B-, Joan García 01fb, Cubarsí 11f-, Eric García 02cb, Gordon 04m-, Koundé 30dm,
-Pedri 02m-, Raphinha 20bm, Adeyemi 40As, M. Roca 02f-, Fran García 02f-, Valles 10gb,
-Natan 30rm, Ruibal 16cS, Bellerín 02pm, Fornals 12cb, Isco 10kb, Antony 20rm,
-Cucho 30c-, Unai López 02cb, Ratiu 01fm, Camello 01w-, Á. García 11gm, Soriano 17Bm,
-Aubameyang 30rs, Parreño 12nb, Quagliata 11km, Vicente 12c-,
-Óskarsson 05c-, Guedes 10wb, Remiro 02cb, Soler 10gb, Kubo 17f-, Oyarzabal 01f-,
-Pacheco 02m-, Turrientes 02c-, Aramburu 12p-, Sucic 03m-, Rosier 30qb, Diego Rico 00gs,
-Budimir 12m-, Rubén García 01wb, Herrera 01gs, Gayà 01gb, Guerra 02ws, Danjuma 30rb,
-Copete 11gs, Pépé 60rs, Mikautadze 10rb, P. Gueye 60n-, Cardona 11c-, Moleiro 00f-,
-G. Moreno 12gs, Gulácsi 02rb, Luiz Júnior 30rm, Satriano 10c-, Mojica 30Am, Brugué 10n-,
-Etta Eyong 70b-, I. Romero 02nm, B. Iglesias 10gb, Boyé 07B-,
-T. Martínez 02gs, A. Martínez 02m-, Fofana 60rb, G. Jesus 30bm, Livakovic 01c-, Zaragoza 26fM, F. Correia 40B-,
 Diomande 60vf, G. Martín 11j-, Canales 12ob, Zabiri 25eM, Sangaré 50hc, Á. Pérez 10i-`
   .split(",").map(x => x.trim()).filter(Boolean).map(x => [x.slice(0, -5), x.slice(-4)]));
 const TEINTS = ["#f1c7a3", "#e4b08a", "#d2996c", "#b98357", "#9c6641", "#855435", "#6b4029", "#54321f"];
@@ -118,6 +98,6 @@ function visage(club, nom) {
   if (!t) { const s = Math.floor(r() ** 1.4 * 8); t = `${s}${s > 3 ? 0 : Math.floor(r() * 4)}${"rcngfmwb"[Math.floor(r() * 8)]}${"-bs-m"[Math.floor(r() * 5)]}`; }
   const [s, h, c, ba] = t, k = COUPES[c], g = CHEVEUX[+h], sk = TEINTS[+s], v = () => .95 + r() * .1, sombre = ba !== ba.toLowerCase() ? "#2a1a10" : g[0];
   const tatoue = ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : (r(), r(), r()) < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0;
-  const f = VISAGES[nom.replace("\u00a0", " ")]; if (f) { const k = COUPES[f.coupe], b = (f.barbe[0] || "") + "", d = +b[1] || 0; return { ...k, face: f, sk: f.sk, hc: f.hc, bc: f.cb, me: f.tx === "r" ? undefined : f.me, ba: !d ? "" : "bljt".includes(b[0]) ? d > 3 ? "b" : "s" : b[0] === "M" ? "f" : b[0], pointe: f.me, ta: tatoue }; }
+  const f = VISAGES[nom.replace("\u00a0", " ")]; if (f) { const k = COUPES[f.coupe], b = (f.barbe[0] || "") + "", d = +b[1] || 0; return { ...k, face: f, sk: f.sk, cs: f.cs, hc: f.coupe === "x" ? f.sk : f.hc, bc: f.cb, me: f.tx === "r" ? undefined : f.me, ba: !d ? "" : "bljt".includes(b[0]) ? d > 3 ? "b" : "s" : b[0] === "M" ? "f" : b[0], pointe: f.me, ta: tatoue }; }
   return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : c === "e" ? "#5a3d26" : "qv".includes(c) ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : c === "v" ? "#8f7350" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: tatoue };
 }

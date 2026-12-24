@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.7.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.8.
 
 ## Les fichiers
 
@@ -8,7 +8,8 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 |---|---|
 | `jeu/moteur.js` | Règles, ballon, comportement des joueurs. Ne connaît ni l'affichage ni les clubs. |
 | `jeu/donnees.js` | Effectifs et calendrier. Créé par `outils-jeu/notes.py`, ne pas modifier à la main |
-| `jeu/clubs.js` | Couleurs, stade, musique et visages de chaque club |
+| `jeu/clubs.js` | Couleurs, stade, musique et coupes de cheveux de chaque club |
+| `jeu/visages.js` | Visages des joueurs, dessinés un par un |
 | `jeu/jeu.js` | Clubs (écussons, maillots), menus, saison, sauvegarde, commandes. `VERSION`, en haut, s'affiche sur l'écran titre |
 | `jeu/pixel.js` | Dessin du match |
 | `jeu/musique.js` | Musiques et bruitages 8 bits, calculés par le code |
@@ -73,7 +74,8 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
-- `TRAITS` (clubs.js) : teint, cheveux, coupe et barbe en quatre signes, d'après les portraits d'EA FC. Les photos ne sont ni copiées ni utilisées dans le jeu. Sans portrait chez EA, donc d'après une photo envoyée par Axel : Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez. Les visages de Nini FC sont dans `LOOK_NINI`, sauf celui d'Agoumé.
+- `VISAGES` (visages.js) : 121 joueurs dessinés un par un, case par case, d'après leur portrait EA FC 27 regardé en grand (contour des cheveux, ligne de front, tempes, sourcils, barbe, couleurs). Le format est décrit en tête du fichier. Les photos ne sont ni copiées ni utilisées dans le jeu.
+- `TRAITS` (clubs.js) : les six joueurs sans portrait chez EA, d'après une photo envoyée par Axel (Diomande, G. Martín, Canales, Zabiri, Sangaré, Á. Pérez). Les 17 autres joueurs de Nini FC sont dans `LOOK_NINI` (jeu.js).
 - `moteur.js` vient de Nini FC, avec trois différences : `ATTENTE`, les tirs spéciaux adverses avec une jauge plus rapide (`JAUGE`), et des gardiens un peu plus sûrs sur les tirs ordinaires, pour compenser. Son paramètre `nini` désigne l'équipe dirigée.
 
 ## Mettre à jour les effectifs
