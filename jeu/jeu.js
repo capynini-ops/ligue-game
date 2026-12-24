@@ -146,6 +146,7 @@ const melange = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slic
 function tete(c, p, l, x, y) {
   const r = 6.3, dos = p.fy < -.35, cote = !dos && Math.abs(p.fx) > .55, s = Math.sign(p.fx) || 1, R = r + l.ep, h = l.ht, nu = l.nu || 0;
   const rond = (cx, cy, q) => { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.fill(); };
+  if (l.face && !dos && !cote) { c.fillStyle = l.sk; rond(x, y, r); rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); return face(c, l, x, y, p.px); }
   /* cheveux longs, derrière le visage */
   if (nu > 1.5 && !dos) { c.fillStyle = melange(l.hc, "#000000", .18); if (l.bo) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) rond(x + q * (r + .2), y - 1 + i * nu * .5, l.bo); else { c.beginPath(); c.roundRect(x - R + .4, y - 2, 2 * R - .8, nu + 4.5, 2.5); c.fill(); } }
   /* tresses pendantes : derrière la tête de face, par-dessus les cheveux de dos */
@@ -466,7 +467,7 @@ function vignette(n, k, tete, club = E.club) {
   }
   /* yeux et sourcils reposés à la main, symétriques */
   const l = FI[n], pose = (a, b, w, h, col) => { const q = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); for (let i = 0; i < h; i++) for (let e = 0; e < w; e++) r.data.set([...q, 255], ((b + i) * L + a + e) * 4); };
-  pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.bc || l.hc); pose(20, 15, 2, 1, l.bc || l.hc); }
+  if (!l.face) { pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.bc || l.hc); pose(20, 15, 2, 1, l.bc || l.hc); } }
   if (k.k === "fines") for (const e of [13, 16, 19, 22]) pose(e, 25, 1, 11, mel(k.a, k.b, .85)); /* fines rayures */
   c.putImageData(r, tete ? -5 : 0, 0); return VIG[cle] = `<img src="${v.toDataURL()}" alt="" width="${v.width * 2}" height="${v.height * 2}">`;
 }

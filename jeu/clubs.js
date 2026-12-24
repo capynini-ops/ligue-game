@@ -117,5 +117,7 @@ function visage(club, nom) {
   const r = alea(club + nom); r(); let t = TRAITS[nom.replace("\u00a0", " ")];
   if (!t) { const s = Math.floor(r() ** 1.4 * 8); t = `${s}${s > 3 ? 0 : Math.floor(r() * 4)}${"rcngfmwb"[Math.floor(r() * 8)]}${"-bs-m"[Math.floor(r() * 5)]}`; }
   const [s, h, c, ba] = t, k = COUPES[c], g = CHEVEUX[+h], sk = TEINTS[+s], v = () => .95 + r() * .1, sombre = ba !== ba.toLowerCase() ? "#2a1a10" : g[0];
-  return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : c === "e" ? "#5a3d26" : "qv".includes(c) ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : c === "v" ? "#8f7350" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : r() < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0 };
+  const tatoue = ["Rubén García", "Antony", "Rosier"].includes(nom.replace("\u00a0", " ")) ? 2 : (r(), r(), r()) < .2 ? [-1, 1, 2][Math.floor(r() * 3)] : 0;
+  const f = VISAGES[nom.replace("\u00a0", " ")]; if (f) { const k = COUPES[f.coupe], b = (f.barbe[0] || "") + "", d = +b[1] || 0; return { ...k, face: f, sk: f.sk, hc: f.hc, bc: f.cb, me: f.tx === "r" ? undefined : f.me, ba: !d ? "" : "bljt".includes(b[0]) ? d > 3 ? "b" : "s" : b[0] === "M" ? "f" : b[0], pointe: f.me, ta: tatoue }; }
+  return { ...k, sk, hc: c === "x" ? sk : g[0], bc: sombre, me: "xr".includes(c) ? undefined : c === "e" ? "#5a3d26" : "qv".includes(c) ? mel(g[0], sk, .55) : g[1], ba: ba === "-" ? "" : ba.toLowerCase(), pointe: c === "t" ? "#c79a55" : c === "v" ? "#8f7350" : g[0], ht: +(k.ht * v()).toFixed(2), ep: +(k.ep * v()).toFixed(2), ta: tatoue };
 }
