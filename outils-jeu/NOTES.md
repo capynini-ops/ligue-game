@@ -1,0 +1,78 @@
+# Notes sur Millonarios Gordos
+
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.1.
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `jeu/moteur.js` | Règles, ballon, comportement des joueurs. Ne connaît ni l'affichage ni les clubs. |
+| `jeu/donnees.js` | Effectifs et calendrier. Créé par `outils-jeu/notes.py`, ne pas modifier à la main |
+| `jeu/clubs.js` | Couleurs, stade, musique et visages de chaque club |
+| `jeu/jeu.js` | Clubs (écussons, maillots), menus, saison, sauvegarde, commandes. `VERSION`, en haut, s'affiche sur l'écran titre |
+| `jeu/pixel.js` | Dessin du match |
+| `jeu/musique.js` | Musiques et bruitages 8 bits, calculés par le code |
+| `jeu/index.html` | Écrans et styles |
+| `jeu/logos/` | Écussons des adversaires, 33 x 29 pixels au plus |
+
+`outils-jeu/` n'est pas publié : `vercel.json` ne sert que le dossier `jeu/`.
+
+- `releve-mpg-ea.csv` : relevé brut, notes MPG et EA FC 27 ;
+- `notes.py` : règle de calcul des notes, plafonds, choix des 18 joueurs ; écrit `joueurs.csv` et `jeu/donnees.js` ;
+- `calendrier.csv` : les 56 matchs de la ligue ;
+
+- `simuler.cjs` : simule des matchs entre les vraies équipes pour régler la difficulté ;
+- `stade.py` : dessine le stade et les supporters de l'accueil (Python et Pillow) ; avec `vide`, la version sans nom ni écusson que `clubs.js` recolore ;
+- `logos/*.py` : un script par écusson, redessiné à la main pixel par pixel (Python et Pillow) ;
+- `joueurs-modele.csv` : modèle de fichier pour fournir les joueurs d'une ligue.
+
+## Choix faits avec Axel
+
+- Pixel art uniquement ; musique 8 bits dans l'esprit de Captain Tsubasa ; pas de bruit de foule.
+- Ni fautes ni palmarès.
+- En défense, aucun pressing automatique : le joueur dirige, un bouton tacle (debout si le ballon est à portée, glissé sinon), l'autre change vers le joueur le plus proche.
+- Les coéquipiers ne doivent pas intercepter tout seuls. Ils se placent et marquent, c'est tout.
+- Matchs visés : 3 à 5 buts au total environ, avec des tirs adverses de loin et des gardiens battables.
+- Jeu pensé d'abord pour le téléphone, tenu à la verticale.
+
+## Régler la difficulté
+
+- `NIVEAUX`, en haut de `moteur.js`, contient tous les réglages par niveau, chacun expliqué en commentaire.
+- `adapte()` ajuste les adversaires d'un match à l'autre selon l'écart de buts. Le réglage est sauvegardé par équipe et par niveau dans `E.adv4`. Départ : -1.
+- `reagit()` les ajuste pendant le match, à chaque but.
+- `faim()` rend leur attaque plus tranchante quand ils n'ont pas tiré depuis longtemps.
+- `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
+- `marques()` donne à chaque attaquant dangereux un seul défenseur de l'équipe dirigée.
+- Si le comportement des adversaires change beaucoup, renommer `adv4` (en `adv5`, etc.) pour que l'adaptation reparte de zéro.
+
+Mesure du 24 décembre 2026 (`simuler.cjs normal 24 -1`) : de 5,4 buts par match avec l'Olympique Barcelone à 6,0 avec Valimches CF. Le jeu Nini FC donnait 5,4 à 5,6 avec le même joueur artificiel, pour un vrai match à 5 buts.
+
+Effet des notes extrêmes, mesuré avant les plafonds : un gardien à 92 au lieu de 80 enlève environ 0,3 but ; deux attaquants à 97 en ajoutent 0,3 à 0,7.
+
+Dernière vraie partie d'Axel dans le jeu Nini FC, en Normal avec ces réglages : victoire 3-2, 13 tirs à 15, 12 cadrés à 12, 33 % de possession.
+
+Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` indique une tendance, mais c'est l'écran de fin de ses vraies parties qui tranche. Toujours vérifier aussi quelle version il a testée : la page de test affichait un numéro sur l'écran titre pour cette raison.
+
+## Ce qui dépend de l'équipe choisie
+
+- `dirige(club)` prend une équipe en main : `EFF`, `LOOK`, `SPECIAL`, `ADV`, `CAL` et `KITS` sont recalculés.
+- `E.eq` garde une partie par équipe (saison, onze, dispositif, maillot, adaptation des adversaires). `E.s`, `E.xi`, `E.form`, `E.kit`, `E.am` et `E.adv4` désignent toujours celle de l'équipe dirigée. Clé de sauvegarde : `millonarios-jeu`.
+- `meilleurs(club, dispositif)` choisit le onze des adversaires, et le vôtre au départ. Même règle dans `simuler.cjs`.
+- `tenues(club)` : maillot de domicile d'après `CLUBS`, extérieur aux couleurs inversées. Nini FC garde ses trois maillots.
+- `choixKits()` : votre maillot change si les deux se confondent, puis celui de l'adversaire.
+- `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
+- `STADES` : noms provisoires, sauf le Google Izy Park.
+- Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
+- `TRAITS` : teint, cheveux et barbe, posés de mémoire ; le reste du visage est tiré au sort, toujours le même pour un joueur donné. Les visages de Nini FC sont dans `LOOK_NINI`, sauf celui d'Agoumé, créé automatiquement.
+- `moteur.js` est identique à celui de Nini FC. Son paramètre `nini` désigne l'équipe dirigée.
+
+## Mettre à jour les effectifs
+
+Modifier `releve-mpg-ea.csv`, lancer `python3 outils-jeu/notes.py`, puis vérifier avec `simuler.cjs`. Les parties en cours sont gardées ; un onze qui contient un joueur parti est refait.
+
+## Points d'attention
+
+- Les notes des vrais joueurs changeront la difficulté : si deux clubs ont des niveaux très différents, revérifier avec `simuler.cjs`. Plafonds : 91 pour les joueurs de champ, 86 pour les gardiens.
+- Deux maillots trop proches se confondent sur la pelouse : `choixKits()` règle les conflits à partir de la famille de couleur (`fam`).
+- Le jeu doit être ouvert par un serveur, sinon la musique n'est pas calculée en arrière-plan.
+- L'apparence iPhone et la lecture automatique du son sur iPhone n'ont jamais été vérifiées.

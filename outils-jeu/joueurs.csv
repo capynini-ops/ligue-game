@@ -3,20 +3,18 @@ Nasser Team,1,Vlachodimos,G,62,30,74,80,,Odysseas Vlachodimos,Sevilla,5.4,100,0,
 Nasser Team,13,Dmitrovic,G,62,30,77,79,,Marko Dmitrovic,Espanyol,5.2,41,-1,EA FC 27
 Nasser Team,12,Cabrera,D,47,46,61,78,feuille,Leandro Cabrera,Espanyol,5.1,65,1,EA FC 27
 Nasser Team,3,Paredes,D,68,46,57,83,eclair,Aitor Paredes,Athletic,5.6,53,4,EA FC 27
-Nasser Team,5,Rüdiger,D,79,58,75,87,feuille,Antonio Rüdiger,Real Madrid,6.1,35,4,EA FC 27
-Nasser Team,15,Koski,D,61,29,49,70,eclair,Ville Koski,Alavés,5.1,94,1,EA FC 27
+Nasser Team,5,Rüdiger,D,79,58,75,86,feuille,Antonio Rüdiger,Real Madrid,6.1,35,4,EA FC 27
 Nasser Team,2,Le Normand,D,67,32,61,82,eclair,Robin Le Normand,Atlético,5.3,29,1,EA FC 27
-Nasser Team,4,Llorente,D,93,81,82,81,banane,Marcos Llorente,Atlético,5.4,82,2,EA FC 27
-Nasser Team,10,Rodri,M,68,84,92,91,feuille,Rodri,Barcelona,6.2,65,6,EA FC 27
-Nasser Team,14,Koke,M,52,74,86,78,feuille,Koke,Atlético,5.6,47,2,EA FC 27
-Nasser Team,18,M. Roca,M,58,69,78,79,feuille,Marc Roca,Betis,5.7,82,3,EA FC 27
-Nasser Team,16,Unai López,M,67,72,77,70,feuille,Unai López,Rayo Vallecano,5.3,94,0,EA FC 27
-Nasser Team,8,Tchouaméni,M,76,72,81,85,feuille,Aurélien Tchouaméni,Real Madrid,5.6,59,2,EA FC 27
+Nasser Team,4,Llorente,D,88,81,82,81,banane,Marcos Llorente,Atlético,5.4,82,2,EA FC 27
+Nasser Team,10,Rodri,M,68,84,88,88,feuille,Rodri,Barcelona,6.2,65,6,EA FC 27
+Nasser Team,17,M. Roca,M,58,69,78,79,feuille,Marc Roca,Betis,5.7,82,3,EA FC 27
+Nasser Team,14,Unai López,M,67,72,77,70,feuille,Unai López,Rayo Vallecano,5.3,94,0,EA FC 27
+Nasser Team,8,Tchouaméni,M,76,72,81,84,feuille,Aurélien Tchouaméni,Real Madrid,5.6,59,2,EA FC 27
 Nasser Team,7,Soriano,M,84,75,75,57,banane,Mario Soriano,La Corogne,5.7,88,3,EA FC 27
-Nasser Team,17,Vicente,M,82,74,80,50,banane,Iñigo Vicente,Santander,5.8,94,3,EA FC 27
+Nasser Team,16,Vicente,M,82,74,80,50,banane,Iñigo Vicente,Santander,5.8,94,3,EA FC 27
 Nasser Team,6,Lemar,M,74,76,80,69,feuille,Thomas Lemar,Elche,5.8,29,2,EA FC 27
-Nasser Team,9,Mbappé,A,97,97,86,35,banane,Kylian Mbappé,Real Madrid,6.3,94,6,EA FC 27
-Nasser Team,11,Simeone,A,96,80,79,61,eclair,Giuliano Simeone,Atlético,5.8,82,4,EA FC 27
+Nasser Team,9,Mbappé,A,91,90,85,35,banane,Kylian Mbappé,Real Madrid,6.3,94,6,EA FC 27
+Nasser Team,11,Simeone,A,90,80,79,61,banane,Giuliano Simeone,Atlético,5.8,82,4,EA FC 27
 Nasser Team,19,R. Fernández,A,78,75,66,54,fusee,Roberto Fernández,Espanyol,5.3,100,1,EA FC 27
 Nasser Team,20,Óskarsson,A,72,73,61,29,fusee,Orri Óskarsson,Real Sociedad,4.8,53,-2,EA FC 27
 Nini FC,1,Dimitrievski,G,62,30,74,77,,Stole Dimitrievski,Valencia,5.6,100,1,EA FC 27
@@ -25,152 +23,123 @@ Nini FC,5,Salas,D,69,53,64,78,fusee,Kike Salas,Sevilla,5.3,88,2,EA FC 27
 Nini FC,4,Tárrega,D,61,46,61,76,fusee,César Tárrega,Valencia,5.1,76,1,EA FC 27
 Nini FC,2,Revivo,D,69,48,62,75,eclair,Roy Revivo,Elche,5.3,93,2,estimé
 Nini FC,12,C. Romero,D,84,78,80,80,feuille,Carlos Romero,Villarreal,5.5,59,3,EA FC 27
-Nini FC,3,Pedrosa,D,86,61,69,66,banane,Adrià Pedrosa,Rayo Vallecano,5,67,0,EA FC 27
+Nini FC,3,Pedrosa,D,85,61,69,66,banane,Adrià Pedrosa,Rayo Vallecano,5,67,0,EA FC 27
 Nini FC,21,Agoumé,M,72,63,72,75,banane,Lucien Agoumé,Sevilla,5.4,100,1,EA FC 27
 Nini FC,6,Pepelu,M,64,70,77,73,feuille,Pepelu,Valencia,5.3,88,0,EA FC 27
 Nini FC,7,De Frutos,M,83,82,77,48,banane,Jorge de Frutos,Rayo Vallecano,5.5,82,1,EA FC 27
-Nini FC,17,Buchanan,M,92,72,70,69,eclair,Tajon Buchanan,Villarreal,5.6,59,2,EA FC 27
+Nini FC,17,Buchanan,M,88,72,70,69,eclair,Tajon Buchanan,Villarreal,5.6,59,2,EA FC 27
 Nini FC,10,Berenguer,M,84,81,80,70,feuille,Alex Berenguer,Athletic,5.8,71,3,EA FC 27
-Nini FC,8,Valera,M,88,67,72,66,banane,Germán Valera,Elche,5.2,100,0,EA FC 27
-Nini FC,14,Requena,M,66,61,68,58,banane,Dani Requena,Levante,5.1,63,-1,EA FC 27
+Nini FC,8,Valera,M,86,67,72,66,banane,Germán Valera,Elche,5.2,100,0,EA FC 27
 Nini FC,16,Gómez,M,60,72,79,67,feuille,Moi Gómez,Osasuna,5.5,65,1,EA FC 27
-Nini FC,11,Abde,A,92,78,76,40,banane,Abde Ezzalzouli,Betis,5.7,76,3,EA FC 27
-Nini FC,9,Williams Jr,A,97,81,83,41,eclair,Nico Williams,Athletic,5.9,71,4,EA FC 27
+Nini FC,11,Abde,A,88,78,76,40,banane,Abde Ezzalzouli,Betis,5.7,76,3,EA FC 27
+Nini FC,9,Williams Jr,A,90,81,83,41,eclair,Nico Williams,Athletic,5.9,71,4,EA FC 27
 Nini FC,18,Niño,A,82,70,60,28,fusee,Adrián Niño,Málaga,5.3,53,1,EA FC 27
 Nini FC,20,David,A,81,81,73,40,fusee,Jonathan David,Atlético,5.6,43,2,EA FC 27
-Nini FC,19,Sierra,A,74,65,64,33,banane,Miguel Sierra,Sevilla,5.8,47,3,EA FC 27
-Valimches CF,1,Courtois,G,62,30,80,92,,Thibaut Courtois,Real Madrid,5.7,94,2,EA FC 27
-Valimches CF,13,Lunin,G,62,30,80,82,,Andriy Lunin,Real Madrid,6.5,6,1,EA FC 27
-Valimches CF,15,Castrín,D,67,39,52,75,eclair,Andrés Castrín,Sevilla,5.3,82,2,EA FC 27
+Valimches CF,1,Courtois,G,62,30,80,86,,Thibaut Courtois,Real Madrid,5.7,94,2,EA FC 27
+Valimches CF,13,Lunin,G,62,30,80,81,,Andriy Lunin,Real Madrid,6.5,6,1,EA FC 27
 Valimches CF,4,Rosier,D,82,62,74,77,eclair,Valentin Rosier,Osasuna,5.3,53,2,EA FC 27
 Valimches CF,5,Gayà,D,76,61,74,74,banane,José Gayà,Valencia,5,76,0,EA FC 27
 Valimches CF,2,A. Martínez,D,77,54,71,74,eclair,Arnau Martínez,Valencia,4.8,53,-1,EA FC 27
-Valimches CF,3,Fran García,D,86,49,68,70,eclair,Fran García,Betis,4.9,71,-1,EA FC 27
+Valimches CF,3,Fran García,D,85,49,68,70,eclair,Fran García,Betis,4.9,71,-1,EA FC 27
 Valimches CF,12,Diego Rico,D,66,54,73,72,feuille,Diego Rico,Osasuna,4.4,41,-3,EA FC 27
-Valimches CF,8,F. López,M,87,90,86,69,banane,Fermín López,Barcelona,6.3,76,6,EA FC 27
-Valimches CF,10,Bellingham,M,85,92,89,85,feuille,Jude Bellingham,Real Madrid,6.8,94,6,EA FC 27
-Valimches CF,16,Pépé,M,89,82,77,39,banane,Nicolas Pépé,Villarreal,5.6,41,2,EA FC 27
-Valimches CF,6,Diomande,M,96,80,78,50,eclair,Yan Diomande,Real Madrid,5.7,59,3,EA FC 27
-Valimches CF,7,R. Vargas,M,89,74,75,58,eclair,Rubén Vargas,Sevilla,5.7,41,2,EA FC 27
+Valimches CF,8,F. López,M,86,87,85,69,banane,Fermín López,Barcelona,6.3,76,6,EA FC 27
+Valimches CF,10,Bellingham,M,84,88,86,84,banane,Jude Bellingham,Real Madrid,6.8,94,6,EA FC 27
+Valimches CF,16,Pépé,M,86,82,77,39,banane,Nicolas Pépé,Villarreal,5.6,41,2,EA FC 27
+Valimches CF,6,Diomande,M,90,80,78,50,banane,Yan Diomande,Real Madrid,5.7,59,3,EA FC 27
+Valimches CF,7,R. Vargas,M,86,74,75,58,banane,Rubén Vargas,Sevilla,5.7,41,2,EA FC 27
 Valimches CF,14,Guerra,M,73,72,74,73,banane,Javi Guerra,Valencia,5.1,100,-1,EA FC 27
-Valimches CF,17,Oroz,M,68,74,77,66,feuille,Aimar Oroz,Osasuna,5.4,41,1,EA FC 27
 Valimches CF,29,Budimir,A,65,83,63,36,fusee,Ante Budimir,Osasuna,5.2,88,0,EA FC 27
-Valimches CF,19,Mikautadze,A,85,82,76,43,banane,Georges Mikautadze,Villarreal,5.5,65,2,EA FC 27
-Valimches CF,9,Alvarez,A,88,88,84,60,banane,Julián Alvarez,Atlético,5.8,29,2,EA FC 27
-Valimches CF,11,Aubameyang,A,85,84,74,39,fusee,Pierre-Emerick Aubameyang,La Corogne,5.7,65,3,EA FC 27
+Valimches CF,19,Mikautadze,A,84,82,76,43,banane,Georges Mikautadze,Villarreal,5.5,65,2,EA FC 27
+Valimches CF,9,Alvarez,A,86,86,84,60,banane,Julián Alvarez,Atlético,5.8,29,2,EA FC 27
+Valimches CF,11,Aubameyang,A,84,84,74,39,fusee,Pierre-Emerick Aubameyang,La Corogne,5.7,65,3,EA FC 27
 Valimches CF,20,Danjuma,A,81,73,69,42,banane,Arnaut Danjuma,Valencia,4.9,76,-2,EA FC 27
-Atlético Jaireone,1,Valles,G,62,30,79,81,,Álvaro Valles,Betis,5.7,100,2,EA FC 27
-Atlético Jaireone,13,Parreño,G,62,30,64,67,,Germán Parreño,La Corogne,,0,0,EA FC 27
-Atlético Jaireone,25,Primo,G,62,30,55,61,,Álex Primo,Levante,,0,0,EA FC 27
-Atlético Jaireone,4,Huijsen,D,76,59,76,86,feuille,Dean Huijsen,Real Madrid,5.7,82,4,EA FC 27
+Atlético Jaireone,1,Valles,G,62,30,79,80,,Álvaro Valles,Betis,5.7,100,2,EA FC 27
+Atlético Jaireone,13,Parreño,G,62,30,64,72,,Germán Parreño,La Corogne,,0,0,EA FC 27
+Atlético Jaireone,4,Huijsen,D,76,59,76,85,feuille,Dean Huijsen,Real Madrid,5.7,82,4,EA FC 27
 Atlético Jaireone,15,Natan,D,68,35,61,81,eclair,Natan,Betis,5.4,82,2,EA FC 27
-Atlético Jaireone,5,Grimaldo,D,78,82,92,77,feuille,Alejandro Grimaldo,Atlético,5.9,82,5,EA FC 27
-Atlético Jaireone,2,Ratiu,D,94,67,74,74,eclair,Andrei Ratiu,Rayo Vallecano,5,76,0,EA FC 27
-Atlético Jaireone,3,Berchiche,D,79,70,77,79,banane,Yuri Berchiche,Athletic,5.4,88,2,EA FC 27
+Atlético Jaireone,5,Grimaldo,D,78,82,88,77,feuille,Alejandro Grimaldo,Atlético,5.9,82,5,EA FC 27
+Atlético Jaireone,3,Ratiu,D,89,67,74,74,eclair,Andrei Ratiu,Rayo Vallecano,5,76,0,EA FC 27
+Atlético Jaireone,2,Berchiche,D,79,70,77,79,banane,Yuri Berchiche,Athletic,5.4,88,2,EA FC 27
 Atlético Jaireone,12,El Hilali,D,84,43,67,74,eclair,Omar El Hilali,Espanyol,5.4,88,2,EA FC 27
-Atlético Jaireone,22,Loureiro,D,71,50,56,72,eclair,Miguel Loureiro,La Corogne,4.9,59,-1,EA FC 27
 Atlético Jaireone,6,P. Gueye,M,74,75,77,80,banane,Pape Gueye,Villarreal,5.6,76,2,EA FC 27
 Atlético Jaireone,8,Fofana,M,78,72,79,81,feuille,Youssouf Fofana,Sevilla,5.7,93,3,EA FC 27
-Atlético Jaireone,10,Valverde,M,92,86,85,83,banane,Federico Valverde,Real Madrid,5.6,88,2,EA FC 27
+Atlético Jaireone,10,Valverde,M,88,85,84,83,banane,Federico Valverde,Real Madrid,5.6,88,2,EA FC 27
 Atlético Jaireone,14,Cardoso,M,75,68,76,80,banane,Johnny Cardoso,Atlético,5.4,41,1,EA FC 27
-Atlético Jaireone,18,O. Vargas,M,73,54,67,67,banane,Obed Vargas,Atlético,,0,0,EA FC 27
 Atlético Jaireone,7,Canales,M,78,77,81,64,feuille,Sergio Canales,Santander,5.5,94,1,EA FC 27
-Atlético Jaireone,17,Riquelme,M,81,73,74,51,banane,Rodrigo Riquelme,Betis,5.5,41,1,EA FC 27
-Atlético Jaireone,21,P. García,M,79,70,66,43,banane,Pablo García,Santander,5.3,18,0,EA FC 27
 Atlético Jaireone,16,Ruibal,M,80,76,73,69,banane,Aitor Ruibal,Betis,5.3,12,0,EA FC 27
-Atlético Jaireone,27,A. Ortiz,M,77,67,64,30,banane,Arnau Ortiz,Atlético,4.7,12,-1,EA FC 27
-Atlético Jaireone,20,Espí,A,77,77,60,38,fusee,Carlos Espí,Real Madrid,4.9,0,0,EA FC 27
 Atlético Jaireone,11,G. Jesus,A,78,79,74,39,fusee,Gabriel Jesus,Barcelona,5.3,21,0,EA FC 27
 Atlético Jaireone,9,Guedes,A,81,82,77,37,banane,Gonçalo Guedes,Real Sociedad,5.2,59,0,EA FC 27
-Atlético Jaireone,30,Jutglà,A,71,72,62,25,fusee,Ferran Jutglà,Celta,4.6,59,-4,EA FC 27
-Atlético Jaireone,29,Satriano,A,73,75,65,44,fusee,Martín Satriano,Getafe,5,88,-1,EA FC 27
-Atlético Jaireone,31,Fer Niño,A,72,70,56,32,fusee,Fer Niño,Elche,4.8,88,-2,EA FC 27
-Atlético Jaireone,33,Mariano,A,63,68,59,42,fusee,Mariano Díaz,Alavés,5,35,-1,EA FC 27
-Atlético Jaireone,32,Ünal,A,49,74,64,36,fusee,Enes Ünal,Getafe,4.6,71,-4,EA FC 27
-Atlético Jaireone,19,Brugué,A,87,71,65,44,eclair,Roger Brugué,Levante,5.3,88,1,EA FC 27
-FC Catalonia,1,Remiro,G,62,30,79,81,,Álex Remiro,Real Sociedad,5.2,94,-1,EA FC 27
+Atlético Jaireone,20,Satriano,A,73,75,65,44,fusee,Martín Satriano,Getafe,5,88,-1,EA FC 27
+Atlético Jaireone,19,Brugué,A,86,71,65,44,eclair,Roger Brugué,Levante,5.3,88,1,EA FC 27
+FC Catalonia,1,Remiro,G,62,30,79,80,,Álex Remiro,Real Sociedad,5.2,94,-1,EA FC 27
 FC Catalonia,13,Livakovic,G,62,30,70,80,,Dominik Livakovic,Barcelona,5.8,7,0,EA FC 27
 FC Catalonia,2,G. Martín,D,77,56,78,83,feuille,Gerard Martín,Barcelona,5.5,76,3,EA FC 27
-FC Catalonia,12,Konaté,D,79,36,67,86,eclair,Ibrahima Konaté,Real Madrid,5.4,82,2,EA FC 27
-FC Catalonia,15,Vivian,D,79,53,64,85,eclair,Dani Vivian,Athletic,6.1,24,3,EA FC 27
-FC Catalonia,5,Cancelo,D,85,73,85,78,feuille,João Cancelo,Barcelona,5.2,47,1,EA FC 27
-FC Catalonia,4,Cucurella,D,77,66,81,86,feuille,Marc Cucurella,Real Madrid,5.3,65,2,EA FC 27
-FC Catalonia,22,Mojica,D,85,64,73,69,eclair,Johan Mojica,Getafe,4.9,88,-1,EA FC 27
-FC Catalonia,3,Balde,D,90,52,75,77,eclair,Alejandro Balde,Barcelona,5.1,0,0,EA FC 27
-FC Catalonia,17,Blanco,M,49,59,74,76,feuille,Antonio Blanco,Alavés,5.3,88,0,EA FC 27
-FC Catalonia,10,De Jong,M,77,70,85,77,feuille,Frenkie de Jong,Barcelona,5.4,18,0,EA FC 27
-FC Catalonia,16,Casadó,M,57,62,70,74,feuille,Marc Casadó,La Corogne,4.9,35,-2,EA FC 27
+FC Catalonia,3,Konaté,D,79,36,67,85,eclair,Ibrahima Konaté,Real Madrid,5.4,82,2,EA FC 27
+FC Catalonia,15,Vivian,D,79,53,64,84,eclair,Dani Vivian,Athletic,6.1,24,3,EA FC 27
+FC Catalonia,5,Cancelo,D,84,73,84,78,feuille,João Cancelo,Barcelona,5.2,47,1,EA FC 27
+FC Catalonia,4,Cucurella,D,77,66,81,85,feuille,Marc Cucurella,Real Madrid,5.3,65,2,EA FC 27
+FC Catalonia,22,Mojica,D,84,64,73,69,eclair,Johan Mojica,Getafe,4.9,88,-1,EA FC 27
+FC Catalonia,12,Balde,D,87,52,75,77,eclair,Alejandro Balde,Barcelona,5.1,0,0,EA FC 27
+FC Catalonia,10,De Jong,M,77,70,84,77,feuille,Frenkie de Jong,Barcelona,5.4,18,0,EA FC 27
 FC Catalonia,7,Lee Kang-In,M,73,77,82,53,feuille,Lee Kang-In,Atlético,5.5,82,1,EA FC 27
-FC Catalonia,6,Olmo,M,77,82,85,54,feuille,Dani Olmo,Barcelona,6,35,3,EA FC 27
+FC Catalonia,6,Olmo,M,77,82,84,54,feuille,Dani Olmo,Barcelona,6,35,3,EA FC 27
 FC Catalonia,8,Soler,M,72,78,82,73,feuille,Carlos Soler,Real Sociedad,5.6,71,2,EA FC 27
 FC Catalonia,14,Kubo,M,84,74,75,42,banane,Takefusa Kubo,Real Sociedad,5.1,47,-1,EA FC 27
-FC Catalonia,9,Yamal,A,92,90,93,44,feuille,Lamine Yamal,Barcelona,7.1,82,6,EA FC 27
-FC Catalonia,19,Oyarzabal,A,72,87,82,46,fusee,Mikel Oyarzabal,Real Sociedad,5.4,76,1,EA FC 27
-FC Catalonia,11,Vinícius Jr,A,95,87,82,33,banane,Vinícius Júnior,Real Madrid,5.5,59,2,EA FC 27
+FC Catalonia,9,Yamal,A,88,87,88,44,banane,Lamine Yamal,Barcelona,7.1,82,6,EA FC 27
+FC Catalonia,19,Oyarzabal,A,72,86,82,46,fusee,Mikel Oyarzabal,Real Sociedad,5.4,76,1,EA FC 27
+FC Catalonia,11,Vinícius Jr,A,90,86,82,33,banane,Vinícius Júnior,Real Madrid,5.5,59,2,EA FC 27
 FC Catalonia,20,Etta Eyong,A,76,73,60,44,fusee,Karl Etta Eyong,Levante,4.7,12,-1,EA FC 27
-Olympique Barcelone,1,Joan García,G,62,30,82,90,,Joan García,Barcelona,5.7,94,2,EA FC 27
-Olympique Barcelone,13,Unai Simón,G,62,30,77,86,,Unai Simón,Athletic,5.6,100,1,EA FC 27
-Olympique Barcelone,3,Laporte,D,55,54,78,87,feuille,Aymeric Laporte,Athletic,5.3,82,2,EA FC 27
-Olympique Barcelone,5,Cubarsí,D,81,47,72,88,eclair,Pau Cubarsí,Barcelona,5.5,76,3,EA FC 27
+Olympique Barcelone,1,Joan García,G,62,30,82,85,,Joan García,Barcelona,5.7,94,2,EA FC 27
+Olympique Barcelone,13,Unai Simón,G,62,30,77,83,,Unai Simón,Athletic,5.6,100,1,EA FC 27
+Olympique Barcelone,3,Laporte,D,55,54,78,86,feuille,Aymeric Laporte,Athletic,5.3,82,2,EA FC 27
+Olympique Barcelone,5,Cubarsí,D,81,47,72,86,eclair,Pau Cubarsí,Barcelona,5.5,76,3,EA FC 27
 Olympique Barcelone,15,Pacheco,D,49,23,52,75,feuille,Jon Pacheco,Real Sociedad,5.5,0,0,EA FC 27
-Olympique Barcelone,4,Eric García,D,81,60,79,88,feuille,Eric García,Barcelona,5.4,71,2,EA FC 27
+Olympique Barcelone,4,Eric García,D,81,60,79,86,feuille,Eric García,Barcelona,5.4,71,2,EA FC 27
 Olympique Barcelone,2,Cardona,D,84,58,77,77,eclair,Sergi Cardona,Villarreal,5.3,47,2,EA FC 27
 Olympique Barcelone,12,Bellerín,D,77,53,69,71,eclair,Héctor Bellerín,Betis,4.8,76,-1,EA FC 27
-Olympique Barcelone,10,Fornals,M,69,78,86,77,feuille,Pablo Fornals,Betis,5.8,71,3,EA FC 27
+Olympique Barcelone,10,Fornals,M,69,78,85,77,feuille,Pablo Fornals,Betis,5.8,71,3,EA FC 27
 Olympique Barcelone,14,Turrientes,M,63,65,72,71,feuille,Beñat Turrientes,Real Sociedad,4.9,41,-2,EA FC 27
-Olympique Barcelone,6,Moleiro,M,87,77,78,52,banane,Alberto Moleiro,Villarreal,5.5,76,1,EA FC 27
+Olympique Barcelone,6,Moleiro,M,86,77,78,52,banane,Alberto Moleiro,Villarreal,5.5,76,1,EA FC 27
 Olympique Barcelone,7,Rubén García,M,74,76,80,48,feuille,Rubén García,Osasuna,5.4,71,1,EA FC 27
 Olympique Barcelone,8,Expósito,M,67,76,82,75,feuille,Edu Expósito,Espanyol,5.6,82,2,EA FC 27
 Olympique Barcelone,16,Zaragoza,M,82,72,72,30,banane,Bryan Zaragoza,Espanyol,5.3,57,0,EA FC 27
 Olympique Barcelone,20,Camello,A,76,74,68,38,fusee,Sergio Camello,Rayo Vallecano,5.2,88,0,EA FC 27
-Olympique Barcelone,9,Gordon,A,95,82,81,54,banane,Anthony Gordon,Barcelona,5.8,71,4,EA FC 27
+Olympique Barcelone,9,Gordon,A,90,82,81,54,banane,Anthony Gordon,Barcelona,5.8,71,4,EA FC 27
 Olympique Barcelone,11,G. Moreno,A,75,81,76,47,fusee,Gerard Moreno,Villarreal,4.9,29,-1,EA FC 27
 Olympique Barcelone,19,B. Iglesias,A,62,83,71,40,fusee,Borja Iglesias,Celta,4.4,0,0,EA FC 27
-Savidan FC,13,Fortuño,G,62,30,70,71,,Ángel Fortuño,Espanyol,6.6,59,6,EA FC 27
+Savidan FC,13,Fortuño,G,62,30,70,72,,Ángel Fortuño,Espanyol,6.6,59,6,EA FC 27
 Savidan FC,1,Herrera,G,62,30,73,78,,Sergio Herrera,Osasuna,5.1,65,-2,EA FC 27
-Savidan FC,15,Drkusic,D,73,34,52,71,eclair,Vanja Drkusic,Espanyol,5.5,41,2,EA FC 27
 Savidan FC,12,Copete,D,56,35,58,77,feuille,Copete,Valencia,5.6,29,2,EA FC 27
 Savidan FC,2,Quagliata,D,81,53,66,66,eclair,Giacomo Quagliata,La Corogne,5,94,0,EA FC 27
 Savidan FC,5,J. Iglesias,D,84,40,63,74,eclair,Juan Iglesias,Sevilla,5.1,100,1,EA FC 27
 Savidan FC,3,Sangaré,D,82,43,60,65,eclair,Buba Sangaré,Elche,4.8,88,-1,EA FC 27
 Savidan FC,4,Aramburu,D,75,54,70,76,banane,Jon Aramburu,Real Sociedad,4.9,71,-1,EA FC 27
-Savidan FC,8,Güler,M,83,85,91,61,feuille,Arda Güler,Real Madrid,6.6,88,6,EA FC 27
-Savidan FC,10,Baena,M,83,80,88,71,feuille,Álex Baena,Atlético,6.1,65,5,EA FC 27
-Savidan FC,7,Isco,M,61,82,89,63,feuille,Isco,Betis,6,76,4,EA FC 27
-Savidan FC,6,Antony,M,87,83,81,50,banane,Antony,Betis,5.6,59,2,EA FC 27
-Savidan FC,16,Á. García,M,87,76,77,50,banane,Álvaro García,Rayo Vallecano,5.1,82,-1,EA FC 27
-Savidan FC,14,Á. Pérez,M,91,66,66,70,eclair,Ángel Pérez,Alavés,5.8,88,3,EA FC 27
-Savidan FC,17,Bernardo,M,50,77,84,71,feuille,Bernardo Silva,Real Madrid,5.2,47,0,EA FC 27
-Savidan FC,30,Zabiri,A,74,68,55,28,fusee,Yassir Zabiri,Santander,5.6,82,2,EA FC 27
+Savidan FC,8,Güler,M,83,84,88,61,feuille,Arda Güler,Real Madrid,6.6,88,6,EA FC 27
+Savidan FC,10,Baena,M,83,80,86,71,feuille,Álex Baena,Atlético,6.1,65,5,EA FC 27
+Savidan FC,7,Isco,M,61,82,86,63,feuille,Isco,Betis,6,76,4,EA FC 27
+Savidan FC,6,Antony,M,86,83,81,50,banane,Antony,Betis,5.6,59,2,EA FC 27
+Savidan FC,16,Á. García,M,86,76,77,50,banane,Álvaro García,Rayo Vallecano,5.1,82,-1,EA FC 27
+Savidan FC,14,Á. Pérez,M,88,66,66,70,eclair,Ángel Pérez,Alavés,5.8,88,3,EA FC 27
+Savidan FC,29,Zabiri,A,74,68,55,28,fusee,Yassir Zabiri,Santander,5.6,82,2,EA FC 27
 Savidan FC,11,I. Romero,A,84,73,65,44,eclair,Iván Romero,Levante,5.2,88,0,EA FC 27
 Savidan FC,19,Is. Romero,A,82,72,68,26,banane,Isaac Romero,Sevilla,5.2,29,0,EA FC 27
 Savidan FC,9,Cucho,A,81,78,75,45,banane,Cucho Hernández,Betis,5.2,65,0,EA FC 27
 Savidan FC,20,Boyé,A,68,75,66,53,fusee,Lucas Boyé,Alavés,5.1,82,-1,EA FC 27
-Savidan FC,32,Ratkov,A,61,67,50,29,fusee,Petar Ratkov,Levante,4.8,36,-2,EA FC 27
-Savidan FC,29,Moro,A,83,65,69,26,eclair,Raúl Moro,Osasuna,4.9,41,-1,EA FC 27
-Savidan FC,31,Luque,A,75,60,58,35,eclair,Iker Luque,Santander,5,57,-1,EA FC 27
-Kakao FC,1,Gulácsi,G,62,30,72,82,,Péter Gulácsi,Villarreal,5.6,65,1,EA FC 27
+Kakao FC,1,Gulácsi,G,62,30,72,81,,Péter Gulácsi,Villarreal,5.6,65,1,EA FC 27
 Kakao FC,13,Luiz Júnior,G,62,30,67,75,,Luiz Júnior,Villarreal,4.7,35,-3,EA FC 27
 Kakao FC,2,Pubill,D,80,57,72,82,eclair,Marc Pubill,Atlético,5.1,65,1,EA FC 27
-Kakao FC,5,Hancko,D,79,69,76,85,banane,Dávid Hancko,Atlético,5.4,88,2,EA FC 27
-Kakao FC,22,Logan Costa,D,60,44,63,81,feuille,Logan Costa,Villarreal,5.9,41,4,EA FC 27
-Kakao FC,3,C. Romero,D,69,53,67,88,banane,Cristian Romero,Atlético,6.2,44,5,EA FC 27
-Kakao FC,15,Suazo,D,75,60,71,71,banane,Gabriel Suazo,Sevilla,5.1,100,1,EA FC 27
+Kakao FC,5,Hancko,D,79,69,76,84,banane,Dávid Hancko,Atlético,5.4,88,2,EA FC 27
+Kakao FC,3,C. Romero,D,69,53,67,86,banane,Cristian Romero,Atlético,6.2,44,5,EA FC 27
+Kakao FC,12,Suazo,D,75,60,71,71,banane,Gabriel Suazo,Sevilla,5.1,100,1,EA FC 27
 Kakao FC,4,Koundé,D,83,54,75,84,eclair,Jules Koundé,Barcelona,5.3,35,1,EA FC 27
-Kakao FC,12,Mendy,D,80,62,74,78,banane,Ferland Mendy,Real Madrid,5,0,0,EA FC 27
-Kakao FC,23,Espart,D,81,50,68,68,eclair,Xavi Espart,Barcelona,5.7,47,4,EA FC 27
-Kakao FC,10,Pedri,M,81,80,94,82,feuille,Pedri,Barcelona,6.1,71,5,EA FC 27
-Kakao FC,17,G. Rodríguez,M,44,64,73,80,feuille,Guido Rodríguez,Valencia,5.6,76,2,EA FC 27
+Kakao FC,10,Pedri,M,81,80,89,82,feuille,Pedri,Barcelona,6.1,71,5,EA FC 27
 Kakao FC,8,Camavinga,M,80,68,81,79,feuille,Eduardo Camavinga,Real Madrid,5.4,35,1,EA FC 27
-Kakao FC,14,Gavi,M,76,66,78,68,feuille,Gavi,Barcelona,5.3,18,0,EA FC 27
 Kakao FC,7,Sucic,M,79,76,77,70,banane,Luka Sucic,Real Sociedad,5.6,82,2,EA FC 27
-Kakao FC,16,F. Correia,M,88,73,73,46,eclair,Félix Correia,Sevilla,5.9,93,4,EA FC 27
+Kakao FC,14,F. Correia,M,86,73,73,46,banane,Félix Correia,Sevilla,5.9,93,4,EA FC 27
 Kakao FC,6,Sancet,M,76,81,81,70,banane,Oihan Sancet,Athletic,5.5,65,1,EA FC 27
-Kakao FC,9,Raphinha,A,97,92,91,60,banane,Raphinha,Barcelona,6.9,82,6,EA FC 27
+Kakao FC,9,Raphinha,A,90,88,88,60,banane,Raphinha,Barcelona,6.9,82,6,EA FC 27
 Kakao FC,30,T. Martínez,A,75,80,62,31,fusee,Toni Martínez,Alavés,5.2,71,0,EA FC 27
-Kakao FC,11,Adeyemi,A,96,81,73,37,eclair,Karim Adeyemi,Barcelona,5.4,47,1,EA FC 27
-Kakao FC,32,Nsongo,A,70,67,55,28,fusee,Bil Nsongo,La Corogne,5.1,88,-1,EA FC 27
-Kakao FC,19,I. Williams,A,91,78,73,46,eclair,Iñaki Williams,Athletic,5,94,-1,EA FC 27
-Kakao FC,31,Sadiq,A,78,74,60,34,fusee,Umar Sadiq,Valencia,4.7,41,-2,EA FC 27
+Kakao FC,11,Adeyemi,A,90,81,73,37,eclair,Karim Adeyemi,Barcelona,5.4,47,1,EA FC 27
+Kakao FC,20,I. Williams,A,88,78,73,46,banane,Iñaki Williams,Athletic,5,94,-1,EA FC 27
 Kakao FC,29,Lookman,A,84,81,71,30,fusee,Ademola Lookman,Atlético,4.9,53,-2,EA FC 27
-Kakao FC,20,Rodrygo,A,87,77,79,33,banane,Rodrygo,Real Madrid,,0,0,EA FC 27
+Kakao FC,19,Rodrygo,A,86,77,79,33,banane,Rodrygo,Real Madrid,,0,0,EA FC 27

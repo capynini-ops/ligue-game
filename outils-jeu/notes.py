@@ -5,9 +5,14 @@ Règle, la même pour les 8 équipes :
   note du jeu = note EA FC 27 + ajustement MPG
   ajustement  = 6 x (note moyenne MPG du joueur - moyenne de son poste en Liga), limité à +/- 6,
                 puis réduit en proportion si le joueur a débuté moins de la moitié des matchs.
+Plafonds, pour qu'aucun joueur ne soit imbattable :
+  joueurs de champ : au-delà de 84, chaque point compte pour moitié (maximum 91) ;
+  gardiens : arrêts entre 72 et 86, chaque point compte pour moitié au-delà de 80.
+Effectifs : 18 joueurs au plus par équipe, les meilleurs d'après la note du jeu, les buts et le temps de jeu réels,
+  avec assez de monde à chaque poste.
 Gardiens : EA ne donne pas les mêmes critères. Réflexes -> défense, jeu au pied -> passe ;
 vitesse (62) et tir (30) sont identiques pour tous, comme dans Nini FC, le jeu."""
-import csv, os
+import csv, json, os
 ICI = os.path.dirname(os.path.abspath(__file__))
 # moyennes MPG par poste, joueurs de Liga ayant débuté au moins 25 % des matchs, relevé du 24 décembre 2026
 MOY = {"G": 5.378, "D": 5.012, "M": 5.277, "A": 5.190}
@@ -25,6 +30,8 @@ COURTS = {"Jorge de Frutos": "De Frutos", "Nico Williams": "Williams Jr", "Abde 
           "Logan Costa": "Logan Costa", "Guido Rodríguez": "G. Rodríguez", "Félix Correia": "F. Correia", "Toni Martínez": "T. Martínez", "Arnau Martínez": "A. Martínez", "Iñaki Williams": "I. Williams", "Marc Roca": "M. Roca", "Roberto Fernández": "R. Fernández", "Dani Olmo": "Olmo"}
 NUMEROS = {"G": [1, 13, 25, 26], "D": [4, 5, 2, 3, 12, 15, 22, 23, 24], "M": [10, 8, 6, 7, 14, 16, 17, 18, 21, 27, 28], "A": [9, 11, 19, 20, 29, 30, 31, 32, 33, 34]}
 borne = lambda v, a, b: max(a, min(b, v))
+doux = lambda v, seuil, haut: min(haut, round(seuil + (v - seuil) / 2)) if v > seuil else v
+MINI, TAILLE = {"G": 2, "D": 5, "M": 5, "A": 4}, 18
 
 def tir_special(vit, tir, pas):
     """Le point fort du joueur, comparé au niveau courant de la ligue."""
@@ -38,16 +45,34 @@ for j in L:
     est = j["nom"] in ESTIMES; j["source"] = "estimé" if est else "EA FC 27"
     a, b, c, d = ESTIMES[j["nom"]] if est else [int(j[f"ea_{i}"]) for i in (1, 2, 3, 4)]
     n = [62, 30, c + aj, d + aj] if p == "G" else [a + aj, b + aj, c + aj, d + aj]
-    j["n"] = [borne(v, 20, 97) for v in n]; j["niveau"] = {"G": j["n"][3], "D": (j["n"][3] * 2 + j["n"][0] + j["n"][2]) / 4, "M": sum(j["n"]) / 4, "A": (j["n"][0] + j["n"][1] * 2 + j["n"][2]) / 4}[p]
+    j["n"] = [62, 30, n[2], max(72, doux(n[3], 80, 86))] if p == "G" else [max(20, doux(v, 84, 91)) for v in n]; j["niveau"] = {"G": j["n"][3], "D": (j["n"][3] * 2 + j["n"][0] + j["n"][2]) / 4, "M": sum(j["n"]) / 4, "A": (j["n"][0] + j["n"][1] * 2 + j["n"][2]) / 4}[p]
     j["special"] = "" if p == "G" else tir_special(*j["n"][:3])
     if j["equipe"] == "Nini FC" and j["nom"] in NINI:
         j["num"], j["special"] = NINI[j["nom"]]; pris.setdefault("Nini FC", set()).add(j["num"])
+# les 18 meilleurs : le minimum par poste, puis les plus forts
+moy = {p: (lambda v: sum(v) / len(v))([j["niveau"] for j in L if j["poste"] == p]) for p in "GDMA"}; garde = []
+# la saison réelle compte aussi : un buteur ou un titulaire passe devant un remplaçant mieux noté
+valeur = lambda j: j["niveau"] - moy[j["poste"]] + .5 * int(j["buts"]) + (int(j["titularisations_pct"]) - 50) / 20
+for e in dict.fromkeys(j["equipe"] for j in L):
+    q = sorted((j for j in L if j["equipe"] == e), key=lambda j: -valeur(j)); pris_e = [j for p in "GDMA" for j in [k for k in q if k["poste"] == p][:MINI[p]]]
+    pris_e += [j for j in q if j not in pris_e and j["poste"] != "G"][:TAILLE - len(pris_e)]; garde += pris_e; sortis = [j["nom"] for j in q if j not in pris_e]
+    if __name__ == "__main__": print(f"{e} : {len(pris_e)} gardés, {len(sortis)} écartés", ", ".join(sortis))
+L = [j for j in L if j in garde]
 for j in sorted(L, key=lambda j: -j["niveau"]):
     if "num" not in j:
         s = pris.setdefault(j["equipe"], set()); j["num"] = next(x for x in NUMEROS[j["poste"]] + list(range(35, 60)) if x not in s); s.add(j["num"])
 with open(os.path.join(ICI, "joueurs.csv"), "w", newline="", encoding="utf8") as f:
     w = csv.writer(f, lineterminator="\n"); w.writerow("equipe,numero,nom,poste,vitesse,tir,passe,defense,tir_special,nom_complet,club,note_mpg,titularisations_pct,ajustement,source".split(","))
     for j in L: w.writerow([j["equipe"], j["num"], COURTS.get(j["nom"], j["nom"].split()[-1]), j["poste"], *j["n"], j["special"], j["nom"], j["club"], j["note_mpg"], j["titularisations_pct"], j["aj"], j["source"]])
+# le même contenu pour le jeu
+eq = {}
+for j in L: eq.setdefault(j["equipe"], []).append([j["num"], COURTS.get(j["nom"], j["nom"].split()[-1]), j["poste"], *j["n"], j["special"]])
+cal = {}
+for c in csv.DictReader(open(os.path.join(ICI, "calendrier.csv"), encoding="utf8")): cal.setdefault(int(c["journee"]), [c["date"].rsplit(" ", 1)[0], []])[1].append([c["domicile"], c["exterieur"]])
+with open(os.path.join(ICI, "../jeu/donnees.js"), "w", encoding="utf8") as f:
+    f.write("/* Effectifs et calendrier de la ligue. Fichier créé par outils-jeu/notes.py : modifier les CSV, pas ce fichier. */\n/* numéro, nom, poste, vitesse, tir, passe, défense (réflexes pour les gardiens), tir spécial */\nconst EQUIPES = {\n")
+    f.write(",\n".join(f"  {json.dumps(e, ensure_ascii=False)}: [\n" + ",\n".join("    " + json.dumps(x, ensure_ascii=False) for x in l) + "\n  ]" for e, l in eq.items()))
+    f.write("\n};\n/* date, matchs (domicile, extérieur) */\nconst CALENDRIER = [\n" + ",\n".join("  " + json.dumps(cal[k], ensure_ascii=False) for k in sorted(cal)) + "\n];\nif (typeof module !== \"undefined\") module.exports = { EQUIPES, CALENDRIER };\n")
 if __name__ == "__main__":
     from collections import Counter
     print(len(L), "joueurs ; tirs spéciaux", dict(Counter(j["special"] for j in L if j["special"])))
