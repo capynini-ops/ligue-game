@@ -6,6 +6,9 @@ const hyp = Math.hypot;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75;
 
+/* Points de jauge pour le tir spécial (100 pour le remplir) : passe réussie, ballon repris, tir cadré arrêté, arrêt de votre gardien, but.
+   La jauge adverse suit les mêmes points, multipliés par rival selon le niveau. */
+const JAUGE = { passe: 1.9, ballon: 3.4, cadre: 6, arret: 4.5, but: 8, rival: { facile: .45, normal: .72, expert: .95 } };
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
 
 const FORMATIONS = {
@@ -38,7 +41,7 @@ class Match {
     this.B = { x: CX, y: H / 2, z: 0, vx: 0, vy: 0, vz: 0, o: null, last: null, prev: null, to: null, shot: false, tried: new Set(), np: null, npt: 0, rot: 0 };
     this.score = [0, 0]; this.tirAdv = 0; this.st = { tirs: [0, 0], cadres: [0, 0], poss: [1, 1] };
     this.buts = []; this.clock = 0; this.half = 1; this.T = 0;
-    this.in = { x: 0, y: 0 }; this.charge = 0; this.buf = 0; this.ctrl = this.P[5]; this.swT = 0; this.first = 0; this.prot = 0; this.abri = 0; /* court répit du porteur adverse après une récupération ou un tacle évité */ this.corner = null; this.jauge = 0; this.cine = 0;
+    this.in = { x: 0, y: 0 }; this.charge = 0; this.buf = 0; this.ctrl = this.P[5]; this.swT = 0; this.first = 0; this.prot = 0; this.abri = 0; /* court répit du porteur adverse après une récupération ou un tacle évité */ this.corner = null; this.jauge = 0; this.jaugeA = 0; this.rival = JAUGE.rival[niveau]; this.plonge = 0; this.cine = 0;
     this.kickoff(0);
   }
   /* pendant le match, une équipe menée pousse : chaque but d'écart rend les adversaires un peu plus vifs, ou un peu moins s'ils mènent */
@@ -60,18 +63,21 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   }
 
   /* ---------- Commandes du joueur ---------- */
-  /* ---------- Tir spécial de Nini FC : la jauge se remplit avec les passes, les ballons repris et les tirs cadrés ---------- */
+  /* ---------- Tirs spéciaux : chaque équipe a sa jauge, remplie par les passes, les ballons repris et les tirs cadrés ---------- */
   plus(n) { if (this.auto || this.jauge >= 100) return; this.jauge = Math.min(100, this.jauge + n); if (this.jauge >= 100) this.on("pret"); }
+  plusA(n) { if (this.auto || this.jaugeA >= 100) return; this.jaugeA = Math.min(100, this.jaugeA + n * this.rival); if (this.jaugeA >= 100) this.on("pretA"); }
+  /* l'adversaire déclenche le sien ; pendant l'arrêt sur image, votre direction choisit le côté où plonge le gardien */
+  specialA(p) { this.jaugeA = 0; this.cine = 2; this.charge = 0; this.tireur = p; this.on("special", p); }
   peutSpecial() { const o = this.B.o; return this.jauge >= 100 && this.state === "play" && !this.cine && o && o.t === 0 && o.role !== "G" && this.corner === null && o.y < H * .56; }
   special() { if (!this.peutSpecial()) return; this.jauge = 0; this.cine = 1.15; this.charge = 0; this.tireur = this.B.o; this.on("special", this.tireur); }
   tirSpecial() {
-    const p = this.tireur, B = this.B, k = this.P.find(q => q.t && q.role === "G"), jx = this.in.x, c = Math.abs(jx) > .28 ? Math.sign(jx) : k.x > CX ? -1 : 1, tx = CX + c * rnd(34, 46), d = hyp(tx - B.x, B.y), g = p.special || "fusee";
-    p.fx = (tx - B.x) / d; p.fy = -B.y / d; p.s.tir++; this.st.tirs[0]++; this.kick(p, p.fx * 500, p.fy * 500, 0, { shot: true });
-    B.sp = { g, x0: B.x, y0: B.y, x1: tx, y1: -10, t: 0, T: Math.max(.28, d / { fusee: 640, eclair: 470, banane: 430, feuille: 350 }[g]), c: B.x > CX ? 1 : -1 };
+    const p = this.tireur, B = this.B, gy = this.goalY(p.t), D = Math.abs(gy - B.y), k = this.P.find(q => q.t !== p.t && q.role === "G"), jx = this.in.x, voulu = Math.abs(jx) > .28 ? Math.sign(jx) : 0, c = p.t ? rnd() < .5 ? -1 : 1 : voulu || (k.x > CX ? -1 : 1), tx = CX + c * rnd(34, 46), d = hyp(tx - B.x, D), g = p.special || "fusee";
+    this.plonge = p.t ? voulu : 0; p.fx = (tx - B.x) / d; p.fy = (gy - B.y) / d; p.s.tir++; this.st.tirs[p.t]++; if (p.t) this.tirAdv = this.T; this.kick(p, p.fx * 500, p.fy * 500, 0, { shot: true });
+    B.sp = { g, x0: B.x, y0: B.y, x1: tx, y1: gy + (p.t ? 10 : -10), D, t: 0, T: Math.max(.28, d / { fusee: 640, eclair: 470, banane: 430, feuille: 350 }[g]), c: B.x > CX ? 1 : -1 };
   }
   volSpecial(dt) { /* trajectoire écrite d'avance ; la vitesse est déduite, donc le gardien se laisse tromper */
-    const B = this.B, S = B.sp, x = B.x, y = B.y; S.t += dt; const u = Math.min(1, S.t / S.T), v = Math.min(1, u * (S.y0 + 10) / S.y0), pi = Math.PI, l = S.g === "eclair" ? 26 * Math.sin(v * pi * 4) * (1 - v * .6) : S.g === "banane" ? Math.min(62, S.y0 * .26) * S.c * Math.sin(v * pi) : 0;
-    B.x = S.x0 + (S.x1 - S.x0) * u + l; B.y = S.y0 + (S.y1 - S.y0) * u; B.z = S.g === "feuille" ? 14 * v + Math.min(78, S.y0 * .4) * Math.sin(v * pi) ** .8 : 6 + 10 * Math.sin(u * pi); B.vx = (B.x - x) / dt; B.vy = (B.y - y) / dt; B.vz = 0; B.rot += 18 * dt; if (u >= 1) B.sp = null;
+    const B = this.B, S = B.sp, x = B.x, y = B.y; S.t += dt; const u = Math.min(1, S.t / S.T), v = Math.min(1, u * (S.D + 10) / S.D), pi = Math.PI, l = S.g === "eclair" ? 26 * Math.sin(v * pi * 4) * (1 - v * .6) : S.g === "banane" ? Math.min(62, S.D * .26) * S.c * Math.sin(v * pi) : 0;
+    B.x = S.x0 + (S.x1 - S.x0) * u + l; B.y = S.y0 + (S.y1 - S.y0) * u; B.z = S.g === "feuille" ? 14 * v + Math.min(78, S.D * .4) * Math.sin(v * pi) ** .8 : 6 + 10 * Math.sin(u * pi); B.vx = (B.x - x) / dt; B.vy = (B.y - y) / dt; B.vz = 0; B.rot += 18 * dt; if (u >= 1) B.sp = null;
   }
   owns() { return this.B.o && this.B.o.t === 0; }
   shootDown() {
@@ -226,6 +232,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     const q = d < 120 ? .7 : d < 210 && side < 135 ? (lib ? (this.score[1] > this.score[0] ? .08 : .16) + .5 * faim : .05 + .25 * faim) : d < 350 && side < 165 ? (lib ? .02 + .22 * faim : .01 + .05 * faim) * lv.l : 0;
     /* juste après leur coup d'envoi, ils construisent : pas de frappe de loin pendant quelques secondes */
     if (rnd() < q && !(d > 210 && this.T - this.engage < ATTENTE)) { this.shootAI(p); return true; }
+    if (this.jaugeA >= 100 && this.corner === null && d < 235 && d > 60 && side < 140 && rnd() < .4) { this.specialA(p); return true; }
     let m = null, bs = -1e9;
     /* arrivé au bout du terrain sur un côté : centre immédiat vers le partenaire le mieux placé devant le but */
     if (Math.abs(gy - p.y) < 45 && side > 60) {
@@ -282,6 +289,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   keeper(p, dt) {
     const B = this.B, gy = this.goalY(1 - p.t), dir = p.t ? 1 : -1; /* dir : vers le champ pour l'équipe 1 */
     if (B.shot && !B.o && B.vy * (p.t ? -1 : 1) > 60) {
+      if (B.sp && !p.t && this.plonge) { if (!p.dive) { p.dive = .5; p.sx = this.plonge; } return [CX + this.plonge * 40, p.y, 210]; } /* le côté que vous avez choisi */
       p.re = (p.re || 0) + dt; const T = (p.y - B.y) / B.vy; if (T < 0) return [p.x, p.y, 60];
       const px = B.x + B.vx * T; if (p.re < (p.t ? .2 : .16) - p.def * .001) return [p.x, p.y, 60];
       if (Math.abs(px - p.x) > 12 && T < .45 && !p.dive && Math.abs(px - CX) < GW + 14) { p.dive = .5; p.sx = Math.sign(px - p.x); this.on("plongeon", p); }
@@ -364,7 +372,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     if (this.state === "play") { this.duel(dt); this.moveBall(dt); this.touch(dt); }
   }
   go(p, x, y, v, hard) { const dx = x - p.x, dy = y - p.y, d = hyp(dx, dy); if (d < 2) return [[0, 0], v]; return [[dx / d, dy / d], hard ? v : Math.min(v, d * 4.5)]; }
-  give(p) { const B = this.B, perdu = p.t && B.last && B.last.t === 0; if (p.t && B.last && B.last.t === 0) this.calmeT = this.T + this.lv.p; if (B.last && B.last !== p) B.prev = B.last.t === p.t ? B.last : null; if (!p.t && B.last && B.last !== p) this.plus(B.last.t ? 2.2 : 1.2); Object.assign(B, { o: p, sh: null, sp: null, last: p, to: null, shot: false, z: 0, vz: 0 }); p.hold = 0; p.dt = rnd(.1, .25) * (p.t ? this.lv.d : 1); this.abri = perdu ? .5 : 0; if (perdu) this.relais(); if (!p.t && !this.auto) { this.ctrl = p; } }
+  give(p) { const B = this.B, perdu = p.t && B.last && B.last.t === 0; if (p.t && B.last && B.last.t === 0) this.calmeT = this.T + this.lv.p; if (B.last && B.last !== p) B.prev = B.last.t === p.t ? B.last : null; if (B.last && B.last !== p) p.t ? this.plusA(B.last.t ? JAUGE.passe : JAUGE.ballon) : this.plus(B.last.t ? JAUGE.ballon : JAUGE.passe); Object.assign(B, { o: p, sh: null, sp: null, last: p, to: null, shot: false, z: 0, vz: 0 }); p.hold = 0; p.dt = rnd(.1, .25) * (p.t ? this.lv.d : 1); this.abri = perdu ? .5 : 0; if (perdu) this.relais(); if (!p.t && !this.auto) { this.ctrl = p; } }
 
   /* distance de jeu : le ballon dessiné sur le côté reste prenable devant les pieds du porteur */
   portee(p) { const B = this.B, o = B.o, d = hyp(p.x - B.x, p.y - B.y); return o && o.role !== "G" ? Math.min(d, hyp(p.x - o.x - o.fx * 8.5, p.y - o.y - o.fy * 8.5)) : d; }
@@ -401,15 +409,15 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
         if (B.last.t === p.t && !B.shot && B.to !== p && sp > 90) continue;
         B.tried.add(p);
         if (B.shot) {
-          if (B.sp ? rnd() > .4 : rnd() > (p.t ? cl(.84 + .025 * this.k, .7, .92) : cl(.92 - .03 * this.k, .7, .95)) + p.def * .0007 - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
-          this.st.cadres[B.last.t]++; p.s.arr++; this.plus(B.last.t ? 5 : 4); const sh = B.last; this.on("arret", { p, sh });
+          if (B.sp ? rnd() > (p.t ? .62 : this.plonge ? .8 : .4) : rnd() > (p.t ? cl(.92 + .025 * this.k, .79, .96) : cl(.96 - .03 * this.k, .77, .975)) + p.def * .0007 - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
+          this.st.cadres[B.last.t]++; p.s.arr++; if (B.last.t) { this.plus(JAUGE.arret); this.plusA(JAUGE.cadre); } else { this.plus(JAUGE.cadre); this.plusA(JAUGE.arret); } const sh = B.last; this.on("arret", { p, sh });
           if (sp > 400 && rnd() < .62) {
             const wide = Math.abs(B.x - CX) > 36 && rnd() < .65, s = Math.sign(wide ? B.x - CX : B.x - p.x) || 1, away = p.t ? 1 : -1;
             Object.assign(B, { vx: s * (wide ? 290 : rnd(90, 190)), vy: away * (wide ? -120 : rnd(40, 130)), vz: rnd(20, 90), shot: false, last: p, prev: null, to: null, np: p, npt: .5 }); this.relais(); return; }
         }
         this.give(p); return;
       }
-      if (B.tried.has(p)) continue; if (B.sp) { if (p.t && d < 11 && B.z < 30) { B.tried.add(p); p.stun = .7; } continue; } /* rien n'arrête un tir spécial, sauf le gardien */
+      if (B.tried.has(p)) continue; if (B.sp) { if (p.t !== B.last.t && d < 11 && B.z < 30) { B.tried.add(p); p.stun = .7; } continue; } /* rien n'arrête un tir spécial, sauf le gardien */
       const dg = Math.abs(p.y - this.goalY(p.t));
       /* reprise de volée ou de la tête */
       if (d < 16 && B.z < 34 && dg < 190 && p.t === B.last.t && p !== B.last) {
@@ -471,7 +479,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   }
   goal(t) {
     const B = this.B, viaTir = B.shot || B.sh, last = B.o ? B.o : B.last && B.last.t !== t && B.sh && B.sh.t === t ? B.sh : B.last; let own = last && last.t !== t, sc = own ? last : B.o || last, as = !own && B.prev && B.prev !== sc && B.prev.t === t ? B.prev : null;
-    this.score[t]++; this.reagit(); B.sp = null; this.state = "goal"; this.goalBy = t; this.tm = 3.4; this.corner = null; this.charge = 0; B.o = null; B.vy = B.vy || (t ? 80 : -80); B.shot = false;
+    this.score[t]++; if (!t) this.plus(JAUGE.but); this.reagit(); B.sp = null; this.state = "goal"; this.goalBy = t; this.tm = 3.4; this.corner = null; this.charge = 0; B.o = null; B.vy = B.vy || (t ? 80 : -80); B.shot = false;
     if (!own) { sc.s.but++; if (as) as.s.pd++; if (!viaTir) this.st.tirs[t]++; } this.st.cadres[t]++;
     this.scorer = own ? null : sc; const b = { t, nom: sc.nom, n: sc.n, own, pd: as && as.nom, m: Math.min(90, Math.floor(this.clock) + 1) }; this.buts.push(b); this.on("but", b);
   }

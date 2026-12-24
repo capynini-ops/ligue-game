@@ -18,10 +18,11 @@ const val = p => p.pos === "G" ? p.def * 2 + p.pas * .2 : p.vit + p.pas + (p.pos
 const onze = Object.fromEntries(Object.entries(EQUIPES).map(([c, l]) => { const s = l.map(([n, nom, pos, vit, tir, pas, def, special]) => ({ n, nom, pos, vit, tir, pas, def, special })).sort((a, b) => val(b) - val(a)), t = (p, k) => s.filter(x => x.pos === p).slice(0, k); return [c, [...t("G", 1), ...t("D", 2), ...t("M", 2), ...t("A", 2)]]; }));
 
 function match(style, R, K, S, nous, eux) {
+  const vus = [0, 0]; let cote = 0, encours = -1;
   const b = { facile: -5, normal: 0, expert: 5 }[niveau];
   const m = new Match({
     nini: onze[nous].map(p => ({ ...p })), adv: onze[eux].map(p => ({ ...p, vit: Math.min(95, p.vit + b), tir: Math.min(95, p.tir + b), pas: Math.min(95, p.pas + b), def: Math.min(95, p.def + b) })), niveau, forme: +reglage, mi: DUREE * RYTHME,
-    on: (e, p) => { if (e === "frappe" && p.t && hyp(CX - p.x, H - p.y) > 185) S.loin++; }
+    on: (e, p) => { if (e === "special") { S.sp[p.t]++; vus[p.t]++; cote = rnd() < .5 ? -1 : 1; } if (e === "but" && encours === p.t) S.spb[p.t]++; if (e === "special") encours = p.t; else if (e === "but" || e === "arret" || e === "dehors" || e === "poteau") encours = -1; if (e === "frappe" && p.t && hyp(CX - p.x, H - p.y) > 185) S.loin++; }
   });
   const kick = m.kick; m.kick = function (p, a, c, d, o) { if (p.t && p.role !== "G" && !(o && o.shot)) { S.passes++; if (o && o.to && o.to.y < p.y - 12) S.arriere++; } kick.call(this, p, a, c, d, o); };
   let rf = 0, w = 0, ch = 0, px = 0, py = 0, kx = 0, ky = 0; const dt = 1 / 60;
@@ -52,17 +53,18 @@ function match(style, R, K, S, nous, eux) {
       }
       m.in = { x: kx, y: ky };
     }
+    if (m.cine && m.tireur.t) m.in = { x: cote, y: 0 }; /* plongeon au hasard */
     m.step(dt); if (m.state === "half") m.second();
   }
-  const [a, c] = m.score; S.r[a > c ? 0 : a < c ? 2 : 1]++;
+  S.zero += !vus[0]; const [a, c] = m.score; S.r[a > c ? 0 : a < c ? 2 : 1]++;
   for (const t of [0, 1]) { S.buts[t] += m.score[t]; S.tirs[t] += m.st.tirs[t]; S.cadres[t] += m.st.cadres[t]; S.poss[t] += m.st.poss[t]; }
 }
 
 const [nom, style, R, K] = PROFILS[+profil], clubs = Object.keys(EQUIPES);
 console.log(`Niveau ${niveau}, ${N} matchs contre chacun des sept adversaires, réglage de départ ${reglage}, profil « ${nom} ». Dans chaque paire : nous - eux.`);
 for (const c of clubs) {
-  if (qui !== "toutes" && c !== qui) continue; const S = { buts: [0, 0], tirs: [0, 0], cadres: [0, 0], poss: [0, 0], r: [0, 0, 0], loin: 0, passes: 0, arriere: 0 }, T = 7 * N, d = [];
+  if (qui !== "toutes" && c !== qui) continue; const S = { buts: [0, 0], tirs: [0, 0], cadres: [0, 0], poss: [0, 0], r: [0, 0, 0], loin: 0, passes: 0, arriere: 0, sp: [0, 0], spb: [0, 0], zero: 0 }, T = 7 * N, d = [];
   for (const e of clubs) if (e !== c) { const a = S.buts[0] + S.buts[1]; for (let i = 0; i < N; i++) match(style, R, K, S, c, e); d.push(`${e.split(" ").pop()} ${((S.buts[0] + S.buts[1] - a) / N).toFixed(1)}`); }
   const p = l => l.map(x => (x / T).toFixed(1)).join(" - ");
-  console.log(c.padEnd(20), "total", ((S.buts[0] + S.buts[1]) / T).toFixed(1), "| buts", p(S.buts), "| tirs", p(S.tirs), "| V/N/D", S.r.map(x => Math.round(100 * x / T) + "%").join(" "), "| total par adversaire :", d.join(", "));
+  console.log(c.padEnd(20), "total", ((S.buts[0] + S.buts[1]) / T).toFixed(1), "| buts", p(S.buts), "| tirs", p(S.tirs), "| V/N/D", S.r.map(x => Math.round(100 * x / T) + "%").join(" "), "| tirs spéciaux", p(S.sp), "dont marqués", p(S.spb), "| matchs sans", Math.round(100 * S.zero / T) + "%", "| total par adversaire :", d.join(", "));
 }

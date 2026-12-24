@@ -288,12 +288,16 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 #bS{width:76px;height:76px;left:2px;top:-14px;background:var(--or)!important;color:var(--navy)!important;text-shadow:none!important;font-size:18px!important}
 #cut{position:absolute;left:0;right:0;top:30%;height:132px;display:flex;align-items:end;justify-content:center;gap:18px;overflow:hidden;pointer-events:none;color:#fff;background:repeating-linear-gradient(var(--b0b1f4d,#0b1f4d) 0 4px,var(--b2350d8,#2350d8) 4px 12px,var(--b173474,#173474) 12px 16px,var(--b2350d8,#2350d8) 16px 28px);box-shadow:0 -6px #ffd23d,0 6px #ffd23d;font:400 30px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif}
 #cut img{height:140px;width:130px;image-rendering:pixelated;margin-bottom:-8px}#cut div{align-self:center;text-shadow:3px 0 var(--b0b1f4d,#0b1f4d),-3px 0 var(--b0b1f4d,#0b1f4d),0 3px var(--b0b1f4d,#0b1f4d),0 -3px var(--b0b1f4d,#0b1f4d),3px 3px var(--b0b1f4d,#0b1f4d),-3px 3px var(--b0b1f4d,#0b1f4d),3px -3px var(--b0b1f4d,#0b1f4d),-3px -3px var(--b0b1f4d,#0b1f4d)}#cut span{display:block}#cut b{display:block;font-weight:400;font-size:62px;line-height:.85;color:#ffd23d;margin-top:6px}
+#cut.adv{height:200px;flex-wrap:wrap;gap:0 18px;box-shadow:0 -6px #ff6b57,0 6px #ff6b57}#cut.adv b{color:#fff}
+#cut p{width:100%;height:62px;margin:0;display:flex;align-items:center;justify-content:center;gap:16px;background:#050f2a;font-size:29px;line-height:1;text-shadow:none;align-self:end}
+#cut p i{width:30px;height:36px;background:#51618f;clip-path:polygon(0 0,40% 0,40% 14%,70% 14%,70% 36%,100% 36%,100% 64%,70% 64%,70% 86%,40% 86%,40% 100%,0 100%)}#cut p i:first-child{transform:scaleX(-1)}
+#cut[data-c=g] p i:first-child,#cut[data-c=d] p i:last-child{background:#ffd23d}
 #cut:not([hidden]){animation:cut .25s steps(5)}@keyframes cut{from{transform:translateX(-100%)}}
 /* habillage du match en pixel */
 .pix .sc,.pix .pad button,.pix #com,.pix #goal,.pix #goal b,.pix #goal span,.pix #keys{font-family:"Jersey 10","Barlow Condensed",Impact,sans-serif;font-weight:400;-webkit-font-smoothing:none}
 .pix .sc{border-radius:0;overflow:visible;font-size:29px;box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);margin:3px}.pix .sc b{font-weight:400;font-size:32px}
 .pix #pause{border-radius:0;background:var(--b050f2a,#050f2a);box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);width:38px;height:38px;margin:3px}
-.pix #jg{left:13px;top:58px;background:var(--b050f2a,#050f2a)}.pix #com{border-radius:0;font-size:24px;line-height:1;padding:4px 10px 6px;left:13px;top:76px;background:rgba(var(--voile,5,15,42),.85)}
+.pix #jg{left:13px;top:58px;background:var(--b050f2a,#050f2a)}.pix #ja{position:absolute;left:13px;top:71px;width:190px;padding:0 3px 3px;background:var(--b050f2a,#050f2a);pointer-events:none}.pix #ja i{display:block;height:4px;width:0;background:#ff6b57}.pix #ja.plein{animation:bat .5s steps(2) infinite}.pix #com{border-radius:0;font-size:24px;line-height:1;padding:4px 10px 6px;left:13px;top:84px;max-width:260px;background:rgba(var(--voile,5,15,42),.85)}
 .pix .pad button{border-radius:0;border:0;font-size:30px;text-shadow:0 3px rgba(var(--voile,5,15,42),.6);box-shadow:0 -4px var(--bd3e1ff,#d3e1ff),0 4px var(--bd3e1ff,#d3e1ff),-4px 0 var(--bd3e1ff,#d3e1ff),4px 0 var(--bd3e1ff,#d3e1ff),inset 0 -6px rgba(var(--voile,5,15,42),.35)}
 .pix .pad{width:200px}.pix #bT{width:92px;height:92px;right:4px;top:4px}.pix #bP{width:84px;height:74px;left:0;bottom:4px;font-size:26px!important}.pix #bS{width:84px;height:62px;left:0;top:-6px;font-size:26px!important}
 .pix #goal{box-shadow:0 -6px #ffd23d,0 6px #ffd23d}.pix #goal b{font-weight:400;font-size:clamp(86px,26vw,150px);line-height:.75;padding-bottom:12px;color:#ffd23d;text-shadow:0 6px var(--b0b1f4d,#0b1f4d)}.pix #goal span{font-size:26px}.pix #goal.adv{box-shadow:0 -6px var(--b51618f,#51618f),0 6px var(--b51618f,#51618f)}.pix #goal.adv b{font-size:52px;color:#fff}
@@ -323,7 +327,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 <section id="match" class="pix" aria-label="Match" hidden>
   <canvas id="cv" role="img" ></canvas>
   <div class="hud"><div class="sc"><i id="c0"></i><span id="hN"></span><b id="hS">0 - 0</b><span id="hA"></span><i id="c1"></i><em id="hT">0'</em></div><button id="pause" type="button" aria-label="Pause"></button></div>
-  <div id="jg" aria-hidden="true"></div>
+  <div id="jg" aria-hidden="true"></div><div id="ja" aria-hidden="true"><i></i></div>
   <div id="com" role="status"></div>
   <div id="keys">Flèches ou ZQSD, Espace : tir ou tacle, X : passe ou changer, C : tir spécial</div>
   <div class="pad"><button id="bS" type="button" hidden>Spécial</button><button id="bT" type="button">Tir</button><button id="bP" type="button">Passe</button></div>

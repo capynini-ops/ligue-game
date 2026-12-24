@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs, stades et visages dans clubs.js. */
-const VERSION = "0.3"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "0.4"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -225,10 +225,13 @@ const fin = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 /* ---------- Déroulement ---------- */
 let comT = 0, spec = false; const nomC = t => t ? info.adv : E.club;
-const dit = t => { $("com").textContent = t; $("com").style.opacity = 1; comT = 2.4; };
+const dit = t => { $("com").textContent = t.replace(/ de (?=[AEIOUYÁÉÍÓÚÀÂÊÎÔÛ])/g, " d'"); $("com").style.opacity = 1; comT = 2.4; };
 function evt(e, p) {
   if (e === "passe") Son.effet("passe", .55); if (e === "pret") { Son.effet("pret", .9); dit("Tir spécial prêt"); }
-  if (e === "special") { spec = true; Son.effet("special"); Son.baisse(true); $("cut").innerHTML = `${vignette(p.n, kits[0], true)}<div><span>${p.nom}</span><b>${TIRS[p.special] || "Fusée"}</b></div>`; $("cut").hidden = false; }
+  if (e === "pretA") { Son.effet("perte", .9); dit("Tir spécial adverse prêt : récupérez le ballon"); }
+  if (e === "special") { spec = true; Son.effet("special"); Son.baisse(true); const c = $("cut"), a = !!p.t, T = !a ? {} : info.adv === "Nini FC" ? Object.fromEntries(Object.keys(BLEUS).map(h => [h, h])) : Theme.de(info.adv);
+    for (const h of ["#0b1f4d", "#2350d8", "#173474"]) a ? c.style.setProperty("--b" + h.slice(1), T[h]) : c.style.removeProperty("--b" + h.slice(1)); /* couleurs de l'équipe qui tire */
+    c.className = a ? "adv" : ""; c.innerHTML = `${vignette(p.n, kits[p.t], true, a ? info.adv : E.club)}<div><span>${p.nom}</span><b>${TIRS[p.special] || "Fusée"}</b></div>${a ? '<p><i></i><span>Choisissez votre côté</span><i></i></p>' : ""}`; c.hidden = false; }
   if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`Tir ${TIRS[p.special] || "Fusée"} de ${p.nom}`); }
   else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(`Frappe de ${p.nom}`); }
   if (e === "reprise") dit(`Reprise de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
@@ -250,9 +253,9 @@ function boucle(n) {
   if (!M) { loopOn = false; return; } requestAnimationFrame(boucle); let dt = Math.min(.05, (n - avant) / 1000 || 0); avant = n;
   if (!pauseOn) {
     lire(); acc += dt * ryt * (M.state === "goal" && M.tm > 2.8 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
-    if (M.state !== "goal") $("goal").hidden = true; if (!M.cine) $("cut").hidden = true;
+    if (M.state !== "goal") $("goal").hidden = true; if (!M.cine) $("cut").hidden = true; else if (M.tireur.t) $("cut").dataset.c = Math.abs(M.in.x) > .28 ? M.in.x > 0 ? "d" : "g" : "";
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" ? .12 : .8));
-    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("bS").hidden = !M.peutSpecial(); }
+    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; $("bS").hidden = !M.peutSpecial(); }
     const at = M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
@@ -293,7 +296,8 @@ function aide(deb) {
   <div><b>Passe</b><span>Le ballon part vers le partenaire entouré en pointillés.</span></div>
   <div><b>Tacle</b><span>Un appui, un tacle. Bouton jaune : tacle debout, peu risqué. Bouton bleu : tacle glissé, qui va loin mais laisse votre joueur au sol s'il rate. Par derrière, ça marche moins bien.</span></div>
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
-  <div><b>Spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris et les tirs cadrés. Pleine, un bouton apparaît dans le camp adverse.</span></div>
+  <div><b>Spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse.</span></div>
+  <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon. Si le tir part, poussez la direction à gauche ou à droite : votre gardien plonge de ce côté.</span></div>
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
 }
 function pause() {
