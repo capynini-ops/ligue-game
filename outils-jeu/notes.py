@@ -1,0 +1,57 @@
+"""Calcule les notes du jeu (joueurs.csv) à partir du relevé MPG et EA FC 27 (releve-mpg-ea.csv).
+Usage : python3 outils-jeu/notes.py
+
+Règle, la même pour les 8 équipes :
+  note du jeu = note EA FC 27 + ajustement MPG
+  ajustement  = 6 x (note moyenne MPG du joueur - moyenne de son poste en Liga), limité à +/- 6,
+                puis réduit en proportion si le joueur a débuté moins de la moitié des matchs.
+Gardiens : EA ne donne pas les mêmes critères. Réflexes -> défense, jeu au pied -> passe ;
+vitesse (62) et tir (30) sont identiques pour tous, comme dans Nini FC, le jeu."""
+import csv, os
+ICI = os.path.dirname(os.path.abspath(__file__))
+# moyennes MPG par poste, joueurs de Liga ayant débuté au moins 25 % des matchs, relevé du 24 décembre 2026
+MOY = {"G": 5.378, "D": 5.012, "M": 5.277, "A": 5.190}
+# absents d'EA FC 27 : moyenne des cinq défenseurs d'Elche présents dans le jeu
+ESTIMES = {"Roy Revivo": (67, 46, 60, 73)}
+# Nini FC garde ses numéros et ses tirs spéciaux
+NINI = {"Stole Dimitrievski": (1, ""), "Roy Revivo": (2, "eclair"), "Adrià Pedrosa": (3, "banane"), "César Tárrega": (4, "fusee"), "Kike Salas": (5, "fusee"), "Carlos Romero": (12, "feuille"), "Marc Bartra": (15, "fusee"),
+        "Alex Berenguer": (10, "feuille"), "Jorge de Frutos": (7, "banane"), "Germán Valera": (8, "banane"), "Pepelu": (6, "feuille"), "Tajon Buchanan": (17, "eclair"), "Moi Gómez": (16, "feuille"), "Dani Requena": (14, "banane"),
+        "Nico Williams": (9, "eclair"), "Abde Ezzalzouli": (11, "banane"), "Adrián Niño": (18, "fusee"), "Jonathan David": (20, "fusee")}
+COURTS = {"Jorge de Frutos": "De Frutos", "Nico Williams": "Williams Jr", "Abde Ezzalzouli": "Abde", "Carlos Romero": "C. Romero", "Cristian Romero": "C. Romero", "Iván Romero": "I. Romero", "Isaac Romero": "Is. Romero", "Robin Le Normand": "Le Normand",
+          "Unai López": "Unai López", "Andrés Castrín": "Castrín", "Fran García": "Fran García", "Diego Rico": "Diego Rico", "Fermín López": "F. López", "Rubén Vargas": "R. Vargas", "Obed Vargas": "O. Vargas", "Pape Gueye": "P. Gueye",
+          "Omar El Hilali": "El Hilali", "Pablo García": "P. García", "Arnau Ortiz": "A. Ortiz", "Gabriel Jesus": "G. Jesus", "Fer Niño": "Fer Niño", "Mariano Díaz": "Mariano", "Gerard Martín": "G. Martín", "Antonio Blanco": "Blanco", "Frenkie de Jong": "De Jong",
+          "Lee Kang-In": "Lee Kang-In", "Lamine Yamal": "Yamal", "Vinícius Júnior": "Vinícius Jr", "Karl Etta Eyong": "Etta Eyong", "Joan García": "Joan García", "Eric García": "Eric García", "Rubén García": "Rubén García", "Álvaro García": "Á. García",
+          "Gerard Moreno": "G. Moreno", "Unai Simón": "Unai Simón", "Bernardo Silva": "Bernardo", "Juan Iglesias": "J. Iglesias", "Borja Iglesias": "B. Iglesias", "Ángel Pérez": "Á. Pérez", "Cucho Hernández": "Cucho", "Luiz Júnior": "Luiz Júnior",
+          "Logan Costa": "Logan Costa", "Guido Rodríguez": "G. Rodríguez", "Félix Correia": "F. Correia", "Toni Martínez": "T. Martínez", "Arnau Martínez": "A. Martínez", "Iñaki Williams": "I. Williams", "Marc Roca": "M. Roca", "Roberto Fernández": "R. Fernández", "Dani Olmo": "Olmo"}
+NUMEROS = {"G": [1, 13, 25, 26], "D": [4, 5, 2, 3, 12, 15, 22, 23, 24], "M": [10, 8, 6, 7, 14, 16, 17, 18, 21, 27, 28], "A": [9, 11, 19, 20, 29, 30, 31, 32, 33, 34]}
+borne = lambda v, a, b: max(a, min(b, v))
+
+def tir_special(vit, tir, pas):
+    """Le point fort du joueur, comparé au niveau courant de la ligue."""
+    return max((("eclair", (vit - 77) / 10), ("fusee", (tir - 69) / 11), ("feuille", (pas - 72) / 8), ("banane", ((vit - 77) / 10 + (tir - 69) / 11 + (pas - 72) / 8) / 3 + .45)), key=lambda x: x[1])[0]
+
+L = list(csv.DictReader(open(os.path.join(ICI, "releve-mpg-ea.csv"), encoding="utf8"))); pris = {}
+for j in L:
+    p = j["poste"] = j["poste_mpg"][0]; titu = int(j["titularisations_pct"])
+    brut = 6 * (float(j["note_mpg"]) - MOY[p]) if j["note_mpg"] else 0
+    aj = j["aj"] = round(borne(brut, -6, 6) * min(1, titu / 50))
+    est = j["nom"] in ESTIMES; j["source"] = "estimé" if est else "EA FC 27"
+    a, b, c, d = ESTIMES[j["nom"]] if est else [int(j[f"ea_{i}"]) for i in (1, 2, 3, 4)]
+    n = [62, 30, c + aj, d + aj] if p == "G" else [a + aj, b + aj, c + aj, d + aj]
+    j["n"] = [borne(v, 20, 97) for v in n]; j["niveau"] = {"G": j["n"][3], "D": (j["n"][3] * 2 + j["n"][0] + j["n"][2]) / 4, "M": sum(j["n"]) / 4, "A": (j["n"][0] + j["n"][1] * 2 + j["n"][2]) / 4}[p]
+    j["special"] = "" if p == "G" else tir_special(*j["n"][:3])
+    if j["equipe"] == "Nini FC" and j["nom"] in NINI:
+        j["num"], j["special"] = NINI[j["nom"]]; pris.setdefault("Nini FC", set()).add(j["num"])
+for j in sorted(L, key=lambda j: -j["niveau"]):
+    if "num" not in j:
+        s = pris.setdefault(j["equipe"], set()); j["num"] = next(x for x in NUMEROS[j["poste"]] + list(range(35, 60)) if x not in s); s.add(j["num"])
+with open(os.path.join(ICI, "joueurs.csv"), "w", newline="", encoding="utf8") as f:
+    w = csv.writer(f, lineterminator="\n"); w.writerow("equipe,numero,nom,poste,vitesse,tir,passe,defense,tir_special,nom_complet,club,note_mpg,titularisations_pct,ajustement,source".split(","))
+    for j in L: w.writerow([j["equipe"], j["num"], COURTS.get(j["nom"], j["nom"].split()[-1]), j["poste"], *j["n"], j["special"], j["nom"], j["club"], j["note_mpg"], j["titularisations_pct"], j["aj"], j["source"]])
+if __name__ == "__main__":
+    from collections import Counter
+    print(len(L), "joueurs ; tirs spéciaux", dict(Counter(j["special"] for j in L if j["special"])))
+    for e in dict.fromkeys(j["equipe"] for j in L):
+        q = [j for j in L if j["equipe"] == e]; t = lambda p, k: sorted((j for j in q if j["poste"] == p), key=lambda j: -j["niveau"])[:k]; x = t("G", 1) + t("D", 2) + t("M", 2) + t("A", 2)
+        noms = [COURTS.get(j["nom"], j["nom"].split()[-1]) for j in q]; assert len(set(noms)) == len(noms), (e, Counter(noms).most_common(2))
+        print(f"{e:20}", len(q), "type 2-2-2 :", *[round(sum(j["n"][i] for j in x[1:]) / 6) for i in range(4)], "| gardien", x[0]["n"][3], "|", ", ".join(COURTS.get(j["nom"], j["nom"].split()[-1]) for j in x))
