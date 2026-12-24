@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "0.9"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.0"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -222,14 +222,15 @@ function joueur(c, p, k, look) {
 /* ---------- Stade ---------- */
 let M = null, ctx = $("cv").getContext("2d"), V = {}, info, looks, kits, cam = { x: CX, y: H / 2 }, exc = 0, conf = [], trace = [], joy = null, pauseOn = false, vise = null, viseT = 0;
 const MT = 210, MB = 260;
-/* place des drapeaux dans les tribunes ; pixel.js les dessine */
+/* place des drapeaux dans les tribunes ; pixel.js les dessine. Tout le stade porte ceux du club qui reçoit, sauf le coin de vos supporters en déplacement */
 let drap = [];
 function poseDrapeaux(parc) {
-  drap = []; const X = V.mx, pose = (x, y, w) => { if (info.dom || parc(x, y)) drap.push({ x, y, w, k: drap.length % 3, ph: rnd(6), v: rnd(.85, 1.2) }); };
-  if (info.dom) for (let i = 0; i < 7; i++) pose(-52 + i * 84, -66 - (i % 2) * 8, 42); else for (let i = 0; i < 4; i++) pose(312 + i * 44, -66 - (i % 2) * 26, 38);
-  for (let x = -X + 20; x < W + X - 30; x += 96) pose(x, -150, 40);
-  for (let y = -10, i = 0; y < H + 30; y += 82, i++) { pose(-90, y + 12, 36); pose(W + 56, y + 40, 36); for (let q = 150; q < X - 30; q += 88) { pose(-q - 10, y + (i % 2) * 34, 44); pose(W + q - 34, y + 30 - (i % 2) * 30, 44); } }
-  for (let i = 0; i < 6; i++) pose(-40 + i * 92, H + 118 + (i % 2) * 14, 42); for (let x = -X + 20; x < W + X - 30; x += 110) pose(x, H + 200, 42);
+  drap = []; const X = V.mx, pose = (x, y) => drap.push({ x, y, nous: info.dom || parc(x, y), k: drap.length % 3, ph: rnd(6), v: rnd(.85, 1.2) });
+  /* derrière le but, au premier rang seulement : le nom du club formé par le public reste lisible au-dessus */
+  for (let i = 0; i < 6; i++) pose(-40 + i * 97, -63);
+  for (let x = -X + 20; x < W + X - 30; x += 96) if (x < -60 || x > W + 14) pose(x, -150);
+  for (let y = -10, i = 0; y < H + 30; y += 82, i++) { pose(-98, y + 12); pose(W + 56, y + 40); for (let q = 150; q < X - 30; q += 88) { pose(-q - 10, y + (i % 2) * 34); pose(W + q - 34, y + 30 - (i % 2) * 30); } }
+  for (let i = 0; i < 6; i++) pose(-40 + i * 92, H + 122 + (i % 2) * 14); for (let x = -X + 20; x < W + X - 30; x += 110) pose(x, H + 206);
   drap.sort((a, b) => a.y - b.y);
 }
 function taille() {
@@ -371,13 +372,14 @@ addEventListener("resize", () => { if (M) taille(); });
 
 /* ---------- Stade de l'accueil ---------- */
 /* décor fixe, foule en calques (neuf groupes, puis quatre supporters au premier plan) et lumières redessinées huit fois par seconde */
+let Intro = null; /* créée plus bas ; les images du stade peuvent être prêtes avant elle */
 const Scene = {
   fond: null, foule: null, t: 0, id: 0, saut: [], feu: [], vue: true,
   LAMPES: [[122, 48], [154, 41], [200, 37], [246, 41], [278, 48]],
   feuilles: Array.from({ length: 9 }, (_, i) => ({ x: i % 2 ? rnd(50, 135) : rnd(270, 350), y: rnd(0, 150), v: rnd(.35, .8), p: rnd(6) })),
   etoiles: Array.from({ length: 16 }, () => [Math.floor(rnd(105, 295)), Math.floor(rnd(2, 30)), rnd(6)]),
   /* recompose le stade et les tribunes aux couleurs du club */
-  habille(club) { if (!Decor.pret()) return; [this.fond, this.foule] = Decor.compose(club, () => Theme.club === (club || "ligue") && this.habille(club)); this.dessine(); if (Intro.etat < 2 && (calme || !Intro.touche)) Intro.stade(calme ? 9 : -1); },
+  habille(club) { if (!Decor.pret()) return; [this.fond, this.foule] = Decor.compose(club, () => Theme.club === (club || "ligue") && this.habille(club)); this.dessine(); if (Intro && Intro.etat < 2 && (calme || !Intro.touche)) Intro.stade(calme ? 9 : -1); },
   dessine() {
     const c = $("scn").getContext("2d"), t = this.t; if (!this.fond) return; c.clearRect(0, 0, 400, 212); c.drawImage(this.fond, 0, 0); const pt = (x, y, k, w = 1, h = 1) => { c.fillStyle = k; c.fillRect(Math.round(x), Math.round(y), w, h); };
     if (!calme) {
@@ -403,7 +405,7 @@ const Scene = {
     for (const f of this.feuilles) { f.y += f.v; if (f.y > 190) { f.y = -4; f.p = rnd(6); } pt(f.x + Math.sin(t * 1.6 + f.p) * 5, f.y, f.p > 3 ? "#ffd23d" : "#e0a648", Math.sin(t * 4 + f.p) > 0 ? 2 : 1, 1); }
   },
   tic() {
-    if (E.fixe || document.hidden || Intro.etat === 2 && ($("accueil").hidden || !this.vue)) return; this.t += .125;
+    if (E.fixe || document.hidden || !Intro || Intro.etat === 2 && ($("accueil").hidden || !this.vue)) return; this.t += .125;
     if (Math.random() < .07) this.saut[Math.floor(rnd(13))] = this.t + .7; if (Math.random() < .12) this.feu.push([Math.floor(rnd(108, 292)), Math.floor(rnd(150, 172)), this.t + .2]); this.dessine();
   }
 };
@@ -530,7 +532,7 @@ $("ver").textContent = `Version ${VERSION}`; Theme.met(E.club); if (E.club) diri
 /* ---------- Écran titre ----------
    Les navigateurs demandent un toucher avant de jouer du son. Ce toucher lance le chant : ses cinq coups de tambour allument
    les projecteurs, puis le jeu s'ouvre sur le choix de l'équipe, ou sur l'accueil si une équipe est déjà choisie. */
-const Intro = {
+Intro = {
   COUPS: E.club === "Nini FC" ? [.4, .8, 1.2, 1.4, 1.6] : [.48, .97, 1.21, 1.45, 1.69], /* sur les temps du chant */ ORDRE: [1, 3, 0, 4, 2], el: $("intro"), c: $("ic").getContext("2d", { willReadFrequently: true }), touche: 0, base: 0, ne: performance.now(), der: 0, etat: 0,
   taille() {
     const s = this.s = +getComputedStyle($("accueil")).getPropertyValue("--s") || 2, w = this.w = Math.ceil(innerWidth / s), h = this.h = Math.ceil(innerHeight / s), cv = $("ic"), x0 = this.x0 = Math.round(w / 2 - 200), y0 = this.y0 = Math.round((h - 212) * (h > 260 ? .4 : .5));

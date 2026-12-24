@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.9.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 1.0.
 
 ## Les fichiers
 
@@ -43,7 +43,7 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `reagit()` les ajuste pendant le match, à chaque but.
 - `faim()` rend leur attaque plus tranchante quand ils n'ont pas tiré depuis longtemps.
 - `JAUGE` : points de chaque action. Avec 1,2 par passe et 2,2 par ballon repris, le jeu d'origine donnait 0,8 tir spécial par match, jamais deux, et aucun dans 11 à 23 % des matchs. Maintenant : 1,4 par match, et 1 % de matchs sans. `rival` règle la jauge adverse : 0 tir en Facile, 0,6 en Normal, 1 en Expert.
-- Tir spécial adverse : `specialA()`. L'issue est tirée au sort au départ du tir, avec la même chance d'arrêt pour les deux gardiens (`ARRET`, 25 %), quelles que soient leurs notes. Axel n'a pas voulu d'un choix de côté pour le plongeon (essayé en 0.4, retiré).
+- Tir spécial adverse : `peutSpecialA()` et `specialA()`. Il part dès que la jauge est pleine et qu'un adversaire a le ballon dans la zone où vous pourriez tirer le vôtre, avec `REACTION` (0,8 s) pour laisser une chance de le tacler. Jauge pleine, ils ne gâchent plus l'occasion avec une frappe normale. En Normal, 97 % des tirs prêts sont utilisés (65 % avant la 1.0), après 2,4 s d'attente médiane (14,9 avant). L'issue est tirée au sort au départ du tir, avec la même chance d'arrêt pour les deux gardiens (`ARRET`, 25 %), quelles que soient leurs notes. Axel n'a pas voulu d'un choix de côté pour le plongeon (essayé en 0.4, retiré).
 - `GANT` : poids de la note du gardien sur les frappes normales. Avant, elle ne comptait presque pas. Mesuré sur 616 matchs : Courtois (86) arrête 55 % des tirs cadrés contre vous et 76 % pour vous, Dimitrievski (77) 46 % et 71 %. 5,7 buts par match.
 - Bilan de la difficulté prévu avec Axel en fin de saison.
 - `ELAN` (donnees.js) : la jauge va 4 % plus vite par point de moyenne en dessous de la ligue, 4 % moins vite au-dessus. De +13 % pour Savidan FC à -8 % pour Valimches CF, qu'on dirige l'équipe ou qu'on l'affronte.
@@ -51,6 +51,8 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
 - `marques()` donne à chaque attaquant dangereux un seul défenseur de l'équipe dirigée.
 - Si le comportement des adversaires change beaucoup, renommer `adv4` (en `adv5`, etc.) pour que l'adaptation reparte de zéro.
+
+Version 1.0, 448 matchs simulés en Normal : 3,7 buts à 2,4. Distances des 10 tirs adverses par match (1 m = 6,9 unités) : moins de 14 m, 33 % ; 14 à 22 m, 23 % ; 22 à 31 m, 22 % ; 31 à 39 m, 7 % ; 39 à 51 m, 15 %. Même répartition aux trois niveaux.
 
 Version 0.5, `simuler.cjs normal 24 -1` : de 5,5 à 5,8 buts par match, 5,7 en moyenne ; de 69 à 80 % de victoires selon l'équipe ; de 1,1 (Valimches CF) à 1,6 (Savidan FC) tirs spéciaux par match.
 
@@ -72,6 +74,7 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `tenues(club)` : maillots de domicile et extérieur, d'après `CLUBS` (`x` pour l'extérieur). Nini FC a les siens dans `KITS`, sans third, retiré à la demande d'Axel. Chaque extérieur a sa couleur et son motif, dessiné par `maillot()` : éclats, bande, chevron, damier, quartiers, cerceaux, fines rayures, bande centrale.
 - `choixKits()` : votre maillot change si les deux se confondent, puis celui de l'adversaire. `GROUPES` dit quelles familles se confondent ; les deux maillots d'un club doivent être dans deux groupes différents. `gants()` choisit ensuite des gardiens qui ne ressemblent à aucun des deux maillots.
 - `Theme` (clubs.js) : chaque bleu d'origine a son équivalent par club. En CSS, `var(--b2350d8,#2350d8)` ; en JavaScript, `bleu("#2350d8")`. Nini FC garde les couleurs d'origine.
+- `Px.drapeaux(club)` (pixel.js) : trois drapeaux aux couleurs du club, avec son écusson sans réduction. Le stade porte ceux du club qui reçoit ; le coin des visiteurs garde ceux de l'équipe dirigée. Le nom formé par le public se lit au-dessus du premier rang.
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
 - `VISAGES` (visages.js) : 138 joueurs dessinés un par un, case par case, d'après leur portrait EA FC 27 regardé en grand (ceux du site pour Nini FC) (contour des cheveux, ligne de front, tempes, sourcils, barbe, couleurs). Le format est décrit en tête du fichier. Les photos ne sont ni copiées ni utilisées dans le jeu.
@@ -86,5 +89,6 @@ Modifier `releve-mpg-ea.csv`, lancer `python3 outils-jeu/notes.py`, puis vérifi
 
 - Les notes des vrais joueurs changeront la difficulté : si deux clubs ont des niveaux très différents, revérifier avec `simuler.cjs`. Plafonds : 91 pour les joueurs de champ, 86 pour les gardiens.
 - Deux maillots trop proches se confondent sur la pelouse : `choixKits()` règle les conflits à partir de la famille de couleur (`fam`).
+- Les images du stade peuvent être prêtes avant la fin de `jeu.js` : rien d'appelé par `Scene.habille()` ne doit dépendre d'un objet créé plus bas (bug corrigé en 1.0, le jeu restait bloqué au chargement).
 - Le jeu doit être ouvert par un serveur, sinon la musique n'est pas calculée en arrière-plan.
 - L'apparence iPhone et la lecture automatique du son sur iPhone n'ont jamais été vérifiées.

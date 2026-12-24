@@ -35,7 +35,7 @@ const Px = {
     /* public : têtes et épaules sur deux calques qui sautent en décalé */
     const parc = (u, v) => !info.dom && (u > 300 && v < -62 || u > W && v < 150); poseDrapeaux(parc);
     /* couleurs portées dans les tribunes : N pour vos supporters, tons pour le public du stade */
-    const porte = c => c === "Nini FC" ? ["#10286a", "#0b1f4d", "#1a3a94", "#2350d8", "#16307a", "#dfe7ff"] : (([a, z]) => [a, z, a, mel(a, "#000000", .16), a, z])(CLUBS[c].c), N = porte(E.club), tons = info.dom ? [...N, "#23305c"] : [cc[0], cc[1], cc[0], cc[1], "#23305c", "#3a4257", "#c9cede"], [, tq] = this.neuve(440, 110); { const t = sans(hote.toUpperCase()), z = Math.min(12, Math.floor(430 / this.large(t))); this.texte(tq, t, 220 - this.large(t) * z / 2, 100 - 7 * z, "#fff", z); } const tf = tq.getImageData(0, 0, 440, 110).data;
+    const porte = c => c === "Nini FC" ? ["#10286a", "#0b1f4d", "#1a3a94", "#2350d8", "#16307a", "#dfe7ff"] : (([a, z]) => [a, z, a, mel(a, "#000000", .16), a, z])(CLUBS[c].c), N = porte(E.club), tons = info.dom ? [...N, "#23305c"] : [cc[0], cc[1], cc[0], cc[1], "#23305c", "#3a4257", "#c9cede"], [, tq] = this.neuve(440, 110); { const n = sans(hote.toUpperCase()), t = n.length < 10 ? n : n.split(" ").filter(m => !["FC", "CF", "TEAM"].includes(m)).pop(), z = Math.min(9, Math.floor(340 / this.large(t))); /* au-dessus des drapeaux du premier rang */ this.texte(tq, t, 220 - this.large(t) * z / 2, 62 - 7 * z, "#fff", z); } const tf = tq.getImageData(0, 0, 440, 110).data;
     this.foule = [this.neuve(w, h), this.neuve(w, h)]; const cx = 6, cy = 7;
     for (let q = 3, l = 0; q < f.height; q += cy, l++) for (let u = l % 2 ? 3 : 0; u < f.width; u += cx) {
       const wx = u / K - X, wy = q / K - MT; if (wx > -55 && wx < W + 50 && wy > -68 && wy < H + 66 || rnd() < .04) continue; const zone = wy < -62 && wy > -182 && wx > -10 && wx < W + 10, i = Math.floor(wx + 4), v = Math.floor(wy + 180), blanc = i >= 0 && i < 440 && v >= 0 && v < 110 && tf[(v * 440 + i) * 4 + 3] > 120, g = this.foule[rnd() < .5 ? 0 : 1][1], r = (a, b, l, m, col) => { g.fillStyle = col; g.fillRect(a, b, l, m); };
@@ -45,10 +45,26 @@ const Px = {
   },
   /* écusson miniature 9 x 12, comme sur les bannières de l'accueil */
   ecu(c, x, y, col) { c.fillStyle = col; for (let i = 0; i < 9; i++) { const h = Math.round(Math.abs(i - 4) * .5), b = 11 - Math.round(Math.abs(i - 4) * .75); c.fillRect(x + i, y + h, 1, 1); c.fillRect(x + i, y + b, 1, 1); if (i === 0 || i === 8) c.fillRect(x + i, y + h, 1, b - h); if (i === 2 || i === 4 || i === 6) c.fillRect(x + i, y + h + 2, 1, b - h - 3); } },
+  /* drapeaux d'un club : trois modèles à ses couleurs, avec son vrai écusson cerné d'un liseré */
+  DL: 41, DH: 35,
+  drapeaux(club) {
+    const { DL, DH } = this, u = CLUBS[club], [a, z] = u.c, b = u.k === "uni" ? u.m.col : z, src = Decor.logo(u.l, () => { if (M && [info.adv, E.club].includes(club)) this.objets(); });
+    const clair = h => parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5), 16) * .11 > 150;
+    return [[a, b], [z, clair(a) || u.k !== "uni" ? a : b], [a, z, 1]].map(([f, g, moitie], i) => {
+      const [o, c] = this.neuve(DL, DH), r = (x, y, l, h, k) => { c.fillStyle = k; c.fillRect(x, y, l, h); }; r(0, 0, DL, DH, f);
+      if (moitie) { if (u.k === "raies" || club === "Nini FC") for (let x = 6; x < DL; x += 12) r(x, 0, 6, DH, g); else r(DL >> 1, 0, DL, DH, g); } else if (i) { r(0, 0, 3, DH, g); r(DL - 3, 0, 3, DH, g); } else { r(0, 0, DL, 2, g); r(0, DH - 2, DL, 2, g); }
+      if (src) {
+        const [e, q] = this.neuve(DL, DH), x = DL - src.width >> 1, y = DH - src.height >> 1, teinte = k => { q.clearRect(0, 0, DL, DH); q.globalCompositeOperation = "source-over"; q.drawImage(src, x, y); q.globalCompositeOperation = "source-in"; q.fillStyle = k; q.fillRect(0, 0, DL, DH); q.globalCompositeOperation = "source-over"; };
+        if (club === "Nini FC") { teinte("#0b1f4d"); for (const [s, t] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(e, s, t); }
+        else { teinte(moitie || !clair(f) ? "#ffffff" : "#17161c"); for (const [s, t] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(e, s, t); }
+        c.drawImage(src, x, y);
+      }
+      return o;
+    });
+  },
   /* drapeaux, filets, anneaux, ballon */
   objets() {
-    const K = this.K, im = this.im = {}; const mien = E.club, dc = CLUBS[mien].c, lis = h => parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .59 + parseInt(h.slice(5), 16) * .11 > 150 ? "#17161c" : "#ffffff";
-    im.drap = (mien === "Nini FC" ? [["#0b1f4d", "#2350d8", "#ffffff"], ["#ffffff", "#2350d8", "#0b1f4d"], ["#2350d8", "#0b1f4d", "#ffffff"]] : [[dc[0], dc[1], lis(dc[0])], [dc[1], dc[0], lis(dc[1])], [dc[0], dc[1], lis(dc[0])]]).map(([f, b, e], i) => { const [o, c] = this.neuve(27, 18); c.fillStyle = f; c.fillRect(0, 0, 27, 18); c.fillStyle = b; if (i === 0) { c.fillRect(0, 0, 27, 2); c.fillRect(0, 16, 27, 2); } else { c.fillRect(0, 0, i === 2 ? 5 : 2, 18); c.fillRect(i === 2 ? 22 : 25, 0, 5, 18); } if (mien === "Nini FC") this.ecu(c, 9, 3, e); else { const t = CLUBS[mien].s[0]; this.texte(c, t, 14 - (this.large(t) >> 1), 6, e); } return o; });
+    const K = this.K, im = this.im = {}; im.drap = [info.dom ? E.club : info.adv, E.club].map(c => this.drapeaux(c));
     const gw = Math.round(2 * GW * K), filet = (h, a) => { const [o, c] = this.neuve(gw, h); for (let y = 0; y < h; y++) for (let x = 0; x < gw; x++) if ((x + y) % 5 === 0 || (x - y + 500) % 5 === 0) { c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(x, y, 1, 1); } return o; };
     const hh = Math.round((GH + 14) * K), [o, c] = this.neuve(gw, hh); c.fillStyle = "rgba(10,26,66,.4)"; c.fillRect(0, 0, gw, hh); c.drawImage(filet(hh, .42), 0, 0); im.haut = o; im.bas = filet(Math.round((GH + 22) * K), .4);
     const anneau = (col, tiret) => { const rx = Math.round(13 * K), ry = Math.max(3, Math.round(6 * K)), [o, c] = this.neuve(rx * 2 + 2, ry * 2 + 2); c.fillStyle = col; const n = 72; for (let i = 0; i < n; i++) if (!tiret || i % 12 < 7) c.fillRect(Math.round(rx + Math.cos(i / n * 6.283) * rx), Math.round(ry + Math.sin(i / n * 6.283) * ry), tiret ? 1 : 2, 1); return o; }; im.moi = anneau("#ffd23d"); im.vise = anneau("#ffffff", true);
@@ -84,7 +100,7 @@ function dessinePx(dt) {
   const t = performance.now() / 1000, dx = -Math.round(mx * K) - x0, dy = -Math.round(MT * K) - y0; c.drawImage(Px.fond, dx, dy); Px.foule.forEach((f, i) => c.drawImage(f[0], dx, dy - Math.round(calme ? 0 : Math.abs(Math.sin(t * 7 + i * 1.6)) * exc * 4)));
   if (exc > .5 && !calme) for (let i = 0; i < 5; i++) { const a = X(rnd(-mx, W + mx)), b = Y(rnd() < .6 ? rnd(-MT, -70) : rnd(H + 70, H + MB)); p(a - 1, b, 3, 1, "#fff"); p(a, b - 1, 1, 3, "#fff"); }
   /* drapeaux, qui ondulent colonne par colonne */
-  const tf = calme ? 0 : t, m = 1 + exc * 1.3; for (const f of drap) { const a = X(f.x), b = Y(f.y); if (a > LW + 4 || a < -34 || b < 0 || b - 32 > LH) continue; p(a, b - 30, 1, 30, "#d5dae8"); for (let i = 0; i < 27; i += 3) { const u = tf * 5.5 * f.v + f.ph - i * .24, o = Math.round(Math.sin(u) * i / 27 * 2.4 * m); c.drawImage(im.drap[f.k], i, 0, 3, 18, a + 1 + i, b - 30 + o, 3, 18); if (Math.cos(u) > .3) p(a + 1 + i, b - 30 + o, 3, 18, "rgba(5,15,42,.16)"); } }
+  const tf = calme ? 0 : t, m = 1 + exc * 1.3, { DL, DH } = Px, mat = DH + 9; for (const f of drap) { const a = X(f.x), b = Y(f.y), im1 = im.drap[f.nous ? 1 : 0][f.k]; if (a > LW + 4 || a < -DL - 8 || b < 0 || b - mat - 4 > LH) continue; p(a, b - mat, 1, mat, "#d5dae8"); for (let i = 0; i < DL; i += 3) { const l = Math.min(3, DL - i), u = tf * 5.5 * f.v + f.ph - i * .17, o = Math.round(Math.sin(u) * i / DL * 2.6 * m); c.drawImage(im1, i, 0, l, DH, a + 1 + i, b - mat + o, l, DH); if (Math.cos(u) > .3) p(a + 1 + i, b - mat + o, l, DH, "rgba(5,15,42,.12)"); } }
   for (const [a, b] of [[0, 0], [W, 0], [0, H], [W, H]]) { const u = X(a), v = Y(b); p(u, v - 14, 1, 15, "#f2f5ff"); const col = info.dom ? E.club === "Nini FC" ? "#2350d8" : CLUBS[E.club].c[0] : CLUBS[info.adv].c[1], o = Math.sin(tf * 5 + a) > 0 ? 1 : 0; for (let i = 0; i < 6; i++) p(u + 1 + i, v - 14 + Math.floor(i / 2) + (i > 2 ? o : 0), 1, 6 - i, col); }
   /* cages */
   const gl = X(CX - GW), gr = X(CX + GW), ph = Math.round(GH * K), pot = (b, q) => { p(gl - 1, b - ph, 2, ph + 1, q); p(gr - 1, b - ph, 2, ph + 1, q); p(gl - 1, b - ph - 1, gr - gl + 2, 2, "#fff"); }, zero = Y(0), bas = Y(H); c.drawImage(im.haut, gl, zero - im.haut.height); pot(bas, "#dfe6f5");

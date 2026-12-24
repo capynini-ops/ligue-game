@@ -12,6 +12,7 @@ const JAUGE = { passe: 1.9, ballon: 3.4, cadre: 6, arret: 4.5, but: 8, rival: { 
 const ARRET = .25; /* chance qu'un tir spécial soit arrêté, la même pour les deux gardiens */
 /* poids de la note du gardien sur les frappes normales, par point au-dessus ou en dessous de 80 : vitesse vers le ballon, ballons gardés */
 const GANT = { v: 8, a: .012 };
+const REACTION = .8; /* secondes entre la jauge adverse pleine et leur tir spécial, au plus tôt */
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
 
 const FORMATIONS = {
@@ -68,8 +69,9 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   /* ---------- Commandes du joueur ---------- */
   /* ---------- Tirs spéciaux : chaque équipe a sa jauge, remplie par les passes, les ballons repris et les tirs cadrés ---------- */
   plus(n) { if (this.auto || this.jauge >= 100) return; this.jauge = Math.min(100, this.jauge + n * this.elan[0]); if (this.jauge >= 100) this.on("pret"); }
-  plusA(n) { if (this.auto || this.jaugeA >= 100) return; this.jaugeA = Math.min(100, this.jaugeA + n * this.rival * this.elan[1]); if (this.jaugeA >= 100) this.on("pretA"); }
-  /* l'adversaire déclenche le sien */
+  plusA(n) { if (this.auto || this.jaugeA >= 100) return; this.jaugeA = Math.min(100, this.jaugeA + n * this.rival * this.elan[1]); if (this.jaugeA >= 100) { this.armeA = this.T; this.on("pretA"); } }
+  /* l'adversaire déclenche le sien dès qu'il le peut, dans la même zone que vous ; REACTION laisse un instant pour lui prendre le ballon */
+  peutSpecialA(p, d) { return this.jaugeA >= 100 && this.corner === null && this.prog(1, p.y) > .44 && this.T - this.armeA > REACTION && !(d > 210 && this.T - this.engage < ATTENTE); }
   specialA(p) { this.jaugeA = 0; this.cine = 1.15; this.charge = 0; this.tireur = p; this.on("special", p); }
   peutSpecial() { const o = this.B.o; return this.jauge >= 100 && this.state === "play" && !this.cine && o && o.t === 0 && o.role !== "G" && this.corner === null && o.y < H * .56; }
   special() { if (!this.peutSpecial()) return; this.jauge = 0; this.cine = 1.15; this.charge = 0; this.tireur = this.B.o; this.on("special", this.tireur); }
@@ -228,14 +230,13 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
       m = Math.min(m, hyp(p.x + ux * k - q.x - q.vx * t * .5, p.y + uy * k - q.y - q.vy * t * .5) - t * 58);
     } return m;
   }
-  /* attaque adverse : tirer dès que c'est possible, sinon jouer vers l'avant vers un joueur libre, sinon provoquer balle au pied */
+  /* attaque adverse : tir spécial dès qu'il est prêt, sinon tirer dès que c'est possible, sinon jouer vers l'avant vers un joueur libre, sinon provoquer balle au pied */
   attaque(p, lv, d, dir, gy) {
     const faim = this.faim(), side = Math.abs(p.x - CX), lib = this.lane(p, CX, gy, 1) > 9, pr = this.open(p), a = this.prog(1, p.y);
-    p.dt = rnd(.1, .2) * lv.d;
+    p.dt = rnd(.1, .2) * lv.d; if (this.peutSpecialA(p, d)) { this.specialA(p); return true; }
     const q = d < 120 ? .7 : d < 210 && side < 135 ? (lib ? (this.score[1] > this.score[0] ? .08 : .16) + .5 * faim : .05 + .25 * faim) : d < 350 && side < 165 ? (lib ? .02 + .22 * faim : .01 + .05 * faim) * lv.l : 0;
     /* juste après leur coup d'envoi, ils construisent : pas de frappe de loin pendant quelques secondes */
-    if (rnd() < q && !(d > 210 && this.T - this.engage < ATTENTE)) { this.shootAI(p); return true; }
-    if (this.jaugeA >= 100 && this.corner === null && d < 235 && d > 60 && side < 140 && rnd() < .4) { this.specialA(p); return true; }
+    if (this.jaugeA < 100 && rnd() < q && !(d > 210 && this.T - this.engage < ATTENTE)) { this.shootAI(p); return true; }
     let m = null, bs = -1e9;
     /* arrivé au bout du terrain sur un côté : centre immédiat vers le partenaire le mieux placé devant le but */
     if (Math.abs(gy - p.y) < 45 && side > 60) {
