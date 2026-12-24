@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs, stades et visages dans clubs.js. */
-const VERSION = "0.2"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "0.3"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -500,7 +500,7 @@ function regarde(c) {
   const v = [par("A", p => (p.vit + p.tir) / 2), par("M", p => (p.vit + p.tir + p.pas + p.def) / 4), par("D", p => (p.def * 2 + p.vit) / 3), par("G", p => p.def)];
   titre($("eqN"), c, 300); $("eqS").textContent = stade(c); $("eqK").innerHTML = Object.entries(t).map(([n, k]) => `<figure>${vignette(star.n, k, false, c)}<figcaption>${{ domicile: "Domicile", exterieur: "Extérieur" }[n]}</figcaption></figure>`).join("");
   $("eqP").innerHTML = PTS.map((n, i) => `<div><span>${n}</span><i>${Array.from({ length: 10 }, (_, q) => `<u class="${q < Math.round((v[i] - 50) / 4) ? "o" : ""}"></u>`).join("")}</i><b>${v[i]}</b></div>`).join("");
-  $("eqJ").innerHTML = [["G", "Gardiens"], ["D", "Défenseurs"], ["M", "Milieux"], ["A", "Attaquants"]].map(([p, n]) => `<h3>${n}</h3><table class="ef"><thead><tr><th>Joueur</th>${p === "G" ? "<th colspan=3>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${S.filter(x => x.pos === p).sort((a, z) => val(z) - val(a)).map(x => `<tr><td><span>${vignette(x.n, p === "G" ? KITS.gardien : t.domicile, true, c)}${x.nom}</span></td>${(p === "G" ? [x.def, x.pas] : [x.vit, x.tir, x.pas, x.def]).map((n, i) => `<td${p === "G" && !i ? " colspan=3" : ""} class="${n >= 80 ? "fort" : ""}">${n}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
+  $("eqJ").innerHTML = [["G", "Gardiens"], ["D", "Défenseurs"], ["M", "Milieux"], ["A", "Attaquants"]].map(([p, n]) => `<h3>${n}</h3><table class="ef"><thead><tr><th>Joueur</th>${p === "G" ? "<th colspan=3 class=\"ar\">Arrêts</th><th class=\"pa\">Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${S.filter(x => x.pos === p).sort((a, z) => val(z) - val(a)).map(x => `<tr><td><span>${vignette(x.n, p === "G" ? KITS.gardien : t.domicile, true, c)}${x.nom}</span></td>${(p === "G" ? [x.def, x.pas] : [x.vit, x.tir, x.pas, x.def]).map((n, i) => `<td${p === "G" && !i ? " colspan=3" : ""} class="${n >= 80 ? "fort" : ""}">${n}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("");
   $("eqO").textContent = d && d.s.jour > 1 ? d.s.jour > 14 ? `Retrouver ${c}` : `Reprendre à la journée ${d.s.jour}` : `Jouer avec ${c}`; $("eqO").classList.toggle("long", c.length > 12);
 }
 $("eqL").onclick = e => { const x = e.target.closest("button"); if (x) regarde(x.dataset.c); };

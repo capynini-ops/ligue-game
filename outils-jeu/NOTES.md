@@ -1,6 +1,6 @@
 # Notes sur Millonarios Gordos
 
-Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.2.
+Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit son équipe parmi les huit de la ligue MPG. État au 24 décembre 2026, version 0.3.
 
 ## Les fichiers
 
@@ -41,6 +41,7 @@ Tiré de « Nini FC, le jeu » (dépôt nini-fc) : même jeu, mais on choisit so
 - `adapte()` ajuste les adversaires d'un match à l'autre selon l'écart de buts. Le réglage est sauvegardé par équipe et par niveau dans `E.adv4`. Départ : -1.
 - `reagit()` les ajuste pendant le match, à chaque but.
 - `faim()` rend leur attaque plus tranchante quand ils n'ont pas tiré depuis longtemps.
+- `ATTENTE` : après leur coup d'envoi, les adversaires ne frappent pas de loin pendant 6 secondes. Sans cela, `faim()` était souvent au maximum à ce moment et un engagement sur deux finissait en tir de 300 unités en moins de 5 secondes. Avec : 6 %, et 5,2 buts par match au lieu de 5,7 (320 matchs simulés, toutes équipes).
 - `attaque()` décide pour le porteur adverse : tirer, sinon passer vers l'avant à un joueur libre, sinon conduire le ballon.
 - `marques()` donne à chaque attaquant dangereux un seul défenseur de l'équipe dirigée.
 - Si le comportement des adversaires change beaucoup, renommer `adv4` (en `adv5`, etc.) pour que l'adaptation reparte de zéro.
@@ -66,7 +67,7 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 - `STADES` : noms provisoires, sauf le Google Izy Park.
 - Musique d'accueil : « Vamos » pour Nini FC, « Soirée » pour les autres.
 - `TRAITS` : teint, cheveux et barbe, posés de mémoire ; le reste du visage est tiré au sort, toujours le même pour un joueur donné. Les visages de Nini FC sont dans `LOOK_NINI`, sauf celui d'Agoumé, créé automatiquement.
-- `moteur.js` est identique à celui de Nini FC. Son paramètre `nini` désigne l'équipe dirigée.
+- `moteur.js` vient de Nini FC, avec une seule différence : `ATTENTE`. Son paramètre `nini` désigne l'équipe dirigée.
 
 ## Mettre à jour les effectifs
 

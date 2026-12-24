@@ -6,6 +6,8 @@ const hyp = Math.hypot;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75;
 
+const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
+
 const FORMATIONS = {
   "2-2-2": [["D", -.42, .19], ["D", .42, .19], ["M", -.5, .47], ["M", .5, .47], ["A", -.3, .75], ["A", .3, .75]],
   "2-3-1": [["D", -.42, .19], ["D", .42, .19], ["M", -.68, .5], ["M", 0, .42], ["M", .68, .5], ["A", 0, .76]],
@@ -47,7 +49,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   goalY(t) { return t ? H : 0; } /* but visé par l'équipe t */
 
   kickoff(t) {
-    this.state = "kickoff"; this.tm = 1.1; this.koT = t; this.corner = null; this.charge = 0; this.buf = 0;
+    this.state = "kickoff"; this.tm = 1.1; this.koT = t; this.engage = t ? this.T : -99; this.corner = null; this.charge = 0; this.buf = 0;
     Object.assign(this.B, { x: CX, y: H / 2, z: 0, vx: 0, vy: 0, vz: 0, o: null, to: null, shot: false, last: null, prev: null });
     for (const p of this.P) {
       p.x = CX + p.bx * W * .44; p.y = this.yOf(p.t, p.i ? Math.min(.45, p.by * .6 + .03) : .02);
@@ -222,7 +224,8 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     const faim = this.faim(), side = Math.abs(p.x - CX), lib = this.lane(p, CX, gy, 1) > 9, pr = this.open(p), a = this.prog(1, p.y);
     p.dt = rnd(.1, .2) * lv.d;
     const q = d < 120 ? .7 : d < 210 && side < 135 ? (lib ? (this.score[1] > this.score[0] ? .08 : .16) + .5 * faim : .05 + .25 * faim) : d < 350 && side < 165 ? (lib ? .02 + .22 * faim : .01 + .05 * faim) * lv.l : 0;
-    if (rnd() < q) { this.shootAI(p); return true; }
+    /* juste après leur coup d'envoi, ils construisent : pas de frappe de loin pendant quelques secondes */
+    if (rnd() < q && !(d > 210 && this.T - this.engage < ATTENTE)) { this.shootAI(p); return true; }
     let m = null, bs = -1e9;
     /* arrivé au bout du terrain sur un côté : centre immédiat vers le partenaire le mieux placé devant le but */
     if (Math.abs(gy - p.y) < 45 && side > 60) {
