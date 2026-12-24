@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.2"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.3"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -299,7 +299,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour) {
   info = { adv: nom, dom, jour }; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], forme: (E.adv4[E.niv] || [-1])[0], on: evt });
+  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);

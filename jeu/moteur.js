@@ -25,15 +25,15 @@ const FORMATIONS = {
 };
 /* Niveau : vitesse, délai de décision, erreur, réussite des duels, r réussite de vos tacles, g fréquence des tacles,
    c vitesse de conduite, p temps de pose après une récupération, f envie de tirer, l goût pour les frappes de loin,
-   m écart de buts visé pour Nini FC */
+   m écart de buts visé pour Nini FC, x réglage le plus haut que les adversaires peuvent atteindre en progressant */
 const NIVEAUX = {
-  facile: { v: .87, d: 1.75, e: 1.75, t: .65, r: .72, g: .45, c: .755, p: .7, f: .85, l: .6, m: 3 },
-  normal: { v: .905, d: 1.5, e: 1.5, t: .8, r: .62, g: .7, c: .785, p: .5, f: .9, l: 1, m: 1 },
-  expert: { v: .945, d: 1.2, e: 1.3, t: 1, r: .52, g: 1.2, c: .82, p: .35, f: .9, l: 1, m: 0 }
+  facile: { v: .87, d: 1.75, e: 1.75, t: .65, r: .72, g: .45, c: .755, p: .7, f: .85, l: .6, m: 3, x: 5 },
+  normal: { v: .905, d: 1.5, e: 1.5, t: .8, r: .62, g: .7, c: .785, p: .5, f: .9, l: 1, m: 1, x: 3 },
+  expert: { v: .945, d: 1.2, e: 1.3, t: 1, r: .52, g: 1.2, c: .82, p: .35, f: .9, l: 1, m: 0, x: 5 }
 };
 /* Les adversaires s'adaptent d'un match à l'autre. adapte() reçoit leur réglage actuel (0 au départ), l'écart de buts et le nombre
    de matchs déjà joués à ce niveau : au-dessus de l'écart visé (m), ils montent ; en dessous, ils baissent. Les trois premiers matchs comptent double. */
-const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, 5); };
+const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, NIVEAUX[niveau].x); };
 
 class Match {
   constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], on = () => {} }) {
