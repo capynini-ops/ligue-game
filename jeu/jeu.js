@@ -182,6 +182,7 @@ function tete(c, p, l, x, y) {
   const fx = x + p.fx * 2.4, poil = melange(l.bc || l.hc, l.sk, l.ba === "s" ? .72 : .18);
   if (l.ba === "b" || l.ba === "s") { c.save(); c.beginPath(); c.arc(x, y, r - .05, 0, 7); c.clip(); c.fillStyle = poil; c.beginPath(); c.moveTo(x - r, y + .8); c.quadraticCurveTo(fx - 3, y + 2.6, fx - 1.8, y + 2.2); c.lineTo(fx + 1.8, y + 2.2); c.quadraticCurveTo(fx + 3, y + 2.6, x + r, y + .8); c.lineTo(x + r, y + 8); c.lineTo(x - r, y + 8); c.fill(); c.restore(); }
   if (l.ba === "f") { c.fillStyle = melange(l.hc, l.sk, .3); c.fillRect(fx - 2, y + 1.9, 4, .9); }
+  if (l.ba === "c") { c.fillStyle = melange(l.hc, l.sk, .5); c.fillRect(fx - 1.7, y + 2, 3.4, .7); c.fillStyle = melange(l.hc, l.sk, .25); c.beginPath(); c.ellipse(fx, y + 5.4, 1.5, .9, 0, 0, 7); c.fill(); }
   if (l.ba === "m") { c.fillStyle = poil; c.beginPath(); c.roundRect(fx - 2.1, y + 1.9, 4.2, 1, .5); c.fill(); c.beginPath(); c.ellipse(fx, y + 5, 1.8, 1.5, 0, 0, 7); c.fill(); }
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
   for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1 - (l.sg || 0) / 2, y - 2.1, 2.2 + (l.sg || 0), .6 + (l.sg || 0)); }
