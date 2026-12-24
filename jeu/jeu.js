@@ -15,7 +15,7 @@ let EFF = [], LOOK = {}, SPECIAL = {};
 /* Visages de Nini FC, d'après les portraits du site. sk peau, hc cheveux, ep épaisseur, ht hauteur sur le dessus, bo boucles,
    nu longueur dans la nuque, fa côtés dégradés, me mèches, ba barbe (b pleine, m moustache et bouc, s de trois jours),
    ta bras tatoué (1 gauche, 2 les deux, -1 droit), bandeau, capitaine ;
-   pour les autres clubs : bc couleur de la barbe et des sourcils, fr frange, rd raie au milieu, fh front haut, sg sourcils plus épais, locks tresses par côté, lg leur longueur en plus et pointe leur couleur au bout */
+   pour les autres clubs : bc couleur de la barbe et des sourcils, fr frange, rd raie au milieu, fh front haut, sg sourcils plus épais, cs couleur des côtés, locks tresses par côté, lg leur longueur en plus et pointe leur couleur au bout */
 const LOOK_NINI = {
   1: { sk: "#eebd9b", hc: "#1f1713", ep: .7, ht: .6, nu: 2.5, me: "#4a3a30", ba: "s" },
   13: { sk: "#efc09c", hc: "#2c1a12", ep: 1.2, ht: 2.2, bo: 2.1, me: "#54341f" },
@@ -156,7 +156,7 @@ function tete(c, p, l, x, y) {
   /* dégradé des côtés */
   c.save(); c.beginPath(); const L = 30;
   if (dos) c.rect(x - L, y - L, 2 * L, L + 3.6); else if (cote) { c.rect(x - L, y - L, 2 * L, L - 1.8); c.rect(s > 0 ? x - L : x + 1.8, y - L, L - 1.8, L + 2.2); } else { c.rect(x - L, y - L, 2 * L, L - 2.4); c.rect(x - L, y - L, L - r + 1.5, L + 1); c.rect(x + r - 1.5, y - L, L, L + 1); }
-  c.clip(); if (l.fa) { c.fillStyle = melange(l.hc, l.sk, .38); rond(x, y - .2, r + .15); } c.restore();
+  c.clip(); if (l.fa) { c.fillStyle = melange(l.cs || l.hc, l.sk, l.cs ? .2 : .38); rond(x, y - .2, r + .15); } c.restore();
   /* masse des cheveux */
   c.save(); c.beginPath(); const bas = l.fa ? -1.6 : 3.4 + nu;
   if (dos) c.rect(x - L, y - L, 2 * L, L + bas); else if (cote) { c.rect(x - L, y - L, 2 * L, L - 2.2); c.rect(s > 0 ? x - L : x + 2, y - L, L - 2, L + (l.fa ? -1.6 : 2 + nu * .8)); } else { c.rect(x - L, y - L, 2 * L, L - 2.6); if (!l.fa) { c.rect(x - L, y - L, L - r + 1, L + .6 + nu * .6); c.rect(x + r - 1, y - L, L, L + .6 + nu * .6); } }
