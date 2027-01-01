@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.7.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.8"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -195,12 +195,36 @@ function tete(c, p, l, x, y) {
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
   for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1 - (l.sg || 0) / 2, y - 2.1, 2.2 + (l.sg || 0), .6 + (l.sg || 0)); }
 }
-/* joueur battu : tete (debout, tête baissée), mains (visage dans les mains), genoux, assis (tête sur les genoux), quatre (à quatre pattes, de profil) */
-function triste(c, p, k, l) {
-  const peau = l.sk, gant = k === KITS.gardien || k === KITS.gardienAdv, pied = p.t ? "#1b1b1b" : "#e9f0ff", baisse = { ...p, fx: 0, fy: -1, ph: 0 };
+/* célébrations attribuées aux joueurs connus pour la leur */
+const SIGNATURES = { "Mbappé": "croises", "Bellingham": "ouverts", "Vinícius Jr": "danse", "Williams Jr": "danse", "Yamal": "danse", "Aubameyang": "salto", "G. Jesus": "telephone" };
+const signe = p => ({ ...p, cel: SIGNATURES[p.nom.replace("\u00a0", " ")] || null });
+/* outils communs aux poses dessinées à la main */
+function outils(c, p, k, l) {
+  const peau = l.sk, gant = k === KITS.gardien || k === KITS.gardienAdv, pied = p.t ? "#1b1b1b" : "#e9f0ff", manche = k.k === "manches" ? k.b : k.a;
   const trait = (col, w, ...q) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.beginPath(); q.forEach((a, i) => i ? c.lineTo(...a) : c.moveTo(...a)); c.stroke(); };
   const torse = (y, h = 15) => { c.save(); c.beginPath(); c.roundRect(-7.2, y, 14.4, h, 4); c.clip(); c.translate(0, y); maillot(c, k, 14.4, 15); c.fillStyle = "rgba(0,0,0,.13)"; c.fillRect(3.6, 0, 4, h); c.restore(); }, short = (y, h = 6.5) => { c.fillStyle = k.sh; c.beginPath(); c.roundRect(-6.4, y, 12.8, h, 2); c.fill(); };
-  const manche = k.k === "manches" ? k.b : k.a, main = (x, y) => { c.fillStyle = gant ? "#1c2233" : peau; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }, bras = (q, a, b, d) => { trait(gant ? manche : peau, 2.9, a, b, d); trait(manche, 4.2, a, [a[0] + (b[0] - a[0]) * .6, a[1] + (b[1] - a[1]) * .6]); main(...d); };
+  const main = (x, y) => { c.fillStyle = gant ? "#1c2233" : peau; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }, bras = (q, a, b, d) => { trait(gant ? manche : peau, 2.9, a, b, d); trait(manche, 4.2, a, [a[0] + (b[0] - a[0]) * .6, a[1] + (b[1] - a[1]) * .6]); main(...d); };
+  const jambe = (q, h, g, f) => { trait(peau, 3.4, h, g); trait(k.so, 3.4, g, [f[0], f[1] - 1.8]); trait(pied, 3, f, [f[0] + q * .6, f[1] + .8]); };
+  return { peau, gant, pied, manche, trait, torse, short, main, bras, jambe };
+}
+/* joueur qui célèbre : p.pose donne la célébration, avec le numéro de l'image pour celles qui bougent */
+function celebre(c, p, k, l) {
+  const { peau, pied, trait, torse, short, bras, jambe } = outils(c, p, k, l), o = p.pose.replace(/-?\d+$/, ""), i = +(p.pose.match(/-?\d+$/) || [0])[0], face = { ...p, fx: 0, fy: 1, ph: 0 }, debout = e => { for (const q of [-1, 1]) jambe(q, [q * 3, -12], [q * (3 + e * .5), -7], [q * (3 + e), -1]); short(-16); };
+  c.save(); c.translate(p.x, p.y);
+  if (o === "glisse") { for (const q of [-1, 1]) { trait(pied, 3, [q * 7, -.8], [q * 8.4, -.4]); } short(-9.5, 6); for (const q of [-1, 1]) trait(peau, 4, [q * 4.4, -4.6], [q * 5, -1.4]); torse(-22.5, 14.5); for (const q of [-1, 1]) bras(q, [q * 6.8, -19], [q * 12, -20], [q * 16, -26.5]); tete(c, face, l, 0, -28.5); }
+  if (o === "salto") { c.translate(0, -19); c.rotate(i * Math.PI / 4); c.translate(0, 19); for (const q of [-1, 1]) { trait(peau, 3.6, [q * 3.4, -14], [q * 5.6, -9.5]); trait(k.so, 3.4, [q * 5.6, -9.5], [q * 3.6, -5.5]); trait(pied, 3, [q * 3.6, -4.6], [q * 4, -4]); } short(-17); torse(-29); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 9, -18], [q * 6, -11.5]); tete(c, face, l, 0, -35); }
+  if (o === "avion") { const h = i >= 10 ? 1 : 0, j = i % 10, s = h ? 1 : -1, w = [0, 1, 0, -1][j]; for (const q of [-1, 1]) { const m = w * q; jambe(q, [q * 3, -12], [q * 3.2, -7 - Math.max(0, m) * 1.5], [q * 3.2, -1 - Math.max(0, m) * 4]); } short(-16); for (const q of [-1, 1]) bras(q, [q * 6.6, -25.5], [q * 12, -25.5 + q * s * 2.4], [q * 17.4, -25.5 + q * s * 4.6]); torse(-29); tete(c, face, l, s * .8, -35); }
+  if (o === "plante") { debout(3.4); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 11, -19.5], [q * 13.6, -12.5]); torse(-29); tete(c, face, l, 0, -35.6); }
+  if (o === "ouverts") { debout(1.6); for (const q of [-1, 1]) bras(q, [q * 6.6, -25.8], [q * 12, -26.5], [q * 17.6, -29]); torse(-29); tete(c, face, l, 0, -35.4); }
+  if (o === "croises") { debout(1.8); torse(-29); const f = melange(peau, "#3a1408", .2); trait(k.k === "manches" ? k.b : k.a, 4.2, [-7, -25], [-8.6, -21]); trait(k.k === "manches" ? k.b : k.a, 4.2, [7, -25], [8.6, -21]); trait(f, 3.2, [-8, -19.8], [5.4, -22.6]); trait(peau, 3.2, [8, -19.8], [-5.4, -22.4]); tete(c, face, l, 0, -35); }
+  if (o === "telephone") { debout(.8); torse(-29); bras(-1, [-6.8, -25], [-10.8, -19], [-6.4, -15.4]); tete(c, face, l, 1, -35); bras(1, [6.8, -25], [13, -26.5], [8.8, -33]); trait("#14203f", 2, [8.6, -36.4], [7.4, -30.6]); }
+  if (o === "danse") { const s = i ? 1 : -1; jambe(-1, [-3 + s, -12], [-4.4 + s, -7 - (i ? 1.4 : 0)], [-4.6, i ? -3.4 : -1]); jambe(1, [3 + s, -12], [4.4 + s, -7 - (i ? 0 : 1.4)], [4.6, i ? -1 : -3.4]); c.translate(s * 1.5, 0); short(-16); torse(-29); c.translate(-s * .6, 0); bras(s, [s * 6.8, -25], [s * 11.4, -28], [s * 9.4, -35]); bras(-s, [-s * 6.8, -25], [-s * 11, -20.5], [-s * 7, -16.5]); tete(c, face, l, -s * .8, -35); }
+  if (o === "berceau") { const s = i ? 1 : -1; debout(1); torse(-29); c.translate(s * 2, 0); for (const q of [-1, 1]) trait(k.k === "manches" ? k.b : k.a, 4.2, [q * 6.6 - s * 1.6, -25], [q * 8.6, -20.5 + q * s]); trait(melange(peau, "#3a1408", .2), 3.3, [-8.4, -19 - s], [6, -17.4 + s]); trait(peau, 3.3, [8.4, -19 + s], [-6, -16.4 - s]); c.translate(-s * 2, 0); tete(c, face, l, s * .8, -34.4); }
+  c.restore();
+}
+/* joueur battu : tete (debout, tête baissée), mains (visage dans les mains), genoux, assis (tête sur les genoux), quatre (à quatre pattes, de profil) */
+function triste(c, p, k, l) {
+  const { peau, gant, pied, manche, trait, torse, short, main, bras } = outils(c, p, k, l), baisse = { ...p, fx: 0, fy: -1, ph: 0 };
   /* tête penchée en avant : on voit surtout les cheveux, et un peu de visage dessous */
   const penche = (x, y) => { c.fillStyle = peau; c.beginPath(); c.ellipse(x, y + 3.4, 5, 4.4, 0, 0, 7); c.fill(); c.save(); c.beginPath(); c.rect(x - 20, y - 24, 40, 27); c.clip(); tete(c, baisse, { ...l, nu: 0, locks: 0 }, x, y); c.restore(); };
   c.save(); c.translate(p.x, p.y); const o = p.peine;
@@ -219,7 +243,7 @@ function triste(c, p, k, l) {
   c.restore();
 }
 function joueur(c, p, k, look) {
-  if (p.peine) return triste(c, p, k, look);
+  if (p.peine) return triste(c, p, k, look); if (p.pose) return celebre(c, p, k, look);
   const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16, leve = p.joy; /* bras levés, à l'arrêt comme en courant */
   c.save(); c.translate(p.x, p.y);
   if (sol) { const a = p.dive > 0 ? p.sx * 1.35 : (p.sx || .01) > 0 ? -1.05 : 1.05; c.translate(p.dive > 0 ? p.sx * 5 : 0, -5); c.rotate(a); c.translate(0, 8); }
@@ -310,8 +334,8 @@ let ryt = .75, loopOn = false, avant = 0, acc = 0;
 function boucle(n) {
   if (!M) { loopOn = false; return; } requestAnimationFrame(boucle); let dt = Math.min(.05, (n - avant) / 1000 || 0); avant = n;
   if (!pauseOn) {
-    lire(); acc += dt * (M.state === "fete" ? 1 : ryt) * (M.state === "goal" && M.tm > 2.8 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
-    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (M.state === "goal" && M.tm < 2.75) $("goal").classList.add("haut"); $("bT").parentNode.style.opacity = M.state === "goal" ? 0 : 1; if (!M.cine) $("cut").hidden = true;
+    lire(); acc += dt * (M.state === "fete" ? 1 : ryt) * (M.state === "goal" && M.tm > JOIE - .6 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
+    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (M.state === "goal" && M.tm < JOIE - .65) $("goal").classList.add("haut"); $("bT").parentNode.style.opacity = M.state === "goal" ? 0 : 1; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" || M.state === "fete" ? .12 : .8));
     comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; { const ok = M.peutSpecial(), b = $("bS"), n = ok ? TIRS[M.B.o.special] || TIRS.fusee : ""; b.hidden = !ok; if (ok && b.textContent !== n) { b.textContent = n; b.setAttribute("aria-label", `Tir spécial : ${n}`); b.classList.toggle("long", n.length > 8); } } }
     const at = M.tab || M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
@@ -321,7 +345,7 @@ function boucle(n) {
 function alea(g) { let s = [...g].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); return () => (s = s * 1664525 + 1013904223 >>> 0) / 4294967296; }
 function equipeAdv(nom, form) { /* leur meilleur onze, avec leurs vraies notes ; le niveau choisi les décale un peu */
   const d = { facile: -5, normal: 0, expert: 5 }[E.niv], l = meilleurs(nom, form), v = x => Math.min(95, x + d); looks[1] = l.map(p => visages(nom)[p.n]);
-  return l.map(p => ({ ...p, vit: v(p.vit), tir: v(p.tir), pas: v(p.pas), def: v(p.def) }));
+  return l.map(signe).map(p => ({ ...p, vit: v(p.vit), tir: v(p.tir), pas: v(p.pas), def: v(p.def) }));
 }
 /* maillots de gardien : le premier de la liste qui ne ressemble à aucun des deux maillots, jaune et orange le plus souvent */
 const GANTS = { jaune: { a: "#ffd91f", b: "#e8c000", col: "#0b1f4d", num: "#0b1f4d" }, orange: { a: "#ff7a1a", b: "#d95f06", col: "#222", num: "#fff" }, turquoise: { a: "#35c6cc", b: "#22a3aa", col: "#0b1f4d", num: "#0b1f4d" }, noir: { a: "#26242e", b: "#17161c", col: "#222", num: "#fff" }, gris: { a: "#a3a9b8", b: "#868da0", col: "#222", num: "#17161c" }, fuchsia: { a: "#f0439a", b: "#c92a7b", col: "#222", num: "#fff" } };
@@ -339,7 +363,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour, coupe) {
   info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
+  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
