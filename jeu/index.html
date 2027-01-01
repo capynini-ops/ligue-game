@@ -159,6 +159,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 @media(min-width:2200px) and (min-height:1250px){#accueil{--s:6}}
 </style>
 <button id="intro" type="button"><canvas id="ic" aria-hidden="true"></canvas><span class="it ligue"><span>Millonarios<br>Gordos</span><small>Le jeu</small></span><b id="iv">Touchez pour commencer</b><em id="ver"></em></button>
+<button class="chg" id="introEq" type="button" hidden>Changer d'équipe</button>
 <section id="accueil">
   <figure id="sc"><canvas id="scn" width="400" height="212" role="img" aria-label="Un stade en pixel art, un soir de match"></canvas><button id="anim" type="button"></button><button id="son" type="button" aria-haspopup="dialog">Son activé</button></figure>
   <div class="hm">
@@ -255,7 +256,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 
 <section id="compo" class="page" hidden>
   <div class="top"><button type="button" data-go="accueil" aria-label="Retour à l'accueil">‹</button><h2>Composition</h2></div>
-  <div class="eqb"><span id="cpE"></span><button class="chg" type="button" data-go="equipe">Changer d'équipe</button></div>
   <div class="opt"><span id="lbF">Dispositif</span><div class="seg" id="sgF" role="group" aria-labelledby="lbF"></div></div>
   <div class="ter" id="ter"></div>
   <p class="mute" id="cpH">Touchez un joueur pour le remplacer.</p>
@@ -342,7 +342,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .chg{display:block;min-height:44px;padding:8px 16px 11px;font:400 26px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b2350d8,#2350d8);box-shadow:0 -4px var(--b8fb0ff,#8fb0ff),0 4px var(--b8fb0ff,#8fb0ff),-4px 0 var(--b8fb0ff,#8fb0ff),4px 0 var(--b8fb0ff,#8fb0ff),inset 0 -4px var(--b173474,#173474)}
 .chg::before{content:"";display:inline-block;width:22px;height:18px;margin-right:12px;vertical-align:-2px;background:#ffd23d;clip-path:polygon(0 50%,38% 0,38% 36%,62% 36%,62% 0,100% 50%,62% 100%,62% 64%,38% 64%,38% 100%)}
 #accueil .hm>.chg{margin:0 auto 26px}#accueil h1{margin-bottom:20px}
-.eqb{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 4px 22px}.eqb span{display:flex;align-items:center;gap:10px;line-height:.9;min-width:0}.eqb .bl{width:44px;height:39px;flex:none}.eqb .chg{flex:none;font-size:24px;padding-inline:13px}.eqb .chg::before{content:none}
+#introEq{position:fixed;z-index:41;left:50%;bottom:50px;transform:translateX(-50%);white-space:nowrap}#introEq[hidden],#intro.fin+#introEq,#intro[hidden]+#introEq{display:none}
 #equipe #eqH{margin:0 4px 14px}#equipe .top{margin-bottom:10px}#eqL button{box-shadow:0 -3px var(--b51618f,#51618f),0 3px var(--b51618f,#51618f),-3px 0 var(--b51618f,#51618f),3px 0 var(--b51618f,#51618f)}#eqL button[aria-pressed=true]{box-shadow:0 -4px #ffd23d,0 4px #ffd23d,-4px 0 #ffd23d,4px 0 #ffd23d}
 .pix #bS{line-height:.85}.pix #bS.long{font-size:24px!important}
 /* tirs au but */

@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.7"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.7.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -578,7 +578,7 @@ function vignette(n, k, tete, club = E.club) {
 })();
 let place = null;
 function compo() {
-  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; $("cpE").innerHTML = blason(E.club) + E.club; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
+  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
   $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode !== "saison" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode !== "saison" ? "" : jauge(forme(n))}</button>`; }).join("");
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }
@@ -624,8 +624,8 @@ $("ver").textContent = `Version ${VERSION}`; Theme.met(E.club); if (E.club) diri
 Intro = {
   COUPS: E.club === "Nini FC" ? [.4, .8, 1.2, 1.4, 1.6] : [.48, .97, 1.21, 1.45, 1.69], /* sur les temps du chant */ ORDRE: [1, 3, 0, 4, 2], el: $("intro"), c: $("ic").getContext("2d", { willReadFrequently: true }), touche: 0, base: 0, ne: performance.now(), der: 0, etat: 0,
   taille() {
-    const s = this.s = +getComputedStyle($("accueil")).getPropertyValue("--s") || 2, w = this.w = Math.ceil(innerWidth / s), h = this.h = Math.ceil(innerHeight / s), cv = $("ic"), x0 = this.x0 = Math.round(w / 2 - 200), y0 = this.y0 = Math.round((h - 212) * (h > 260 ? .4 : .5));
-    cv.width = w; cv.height = h; cv.style.width = w * s + "px"; cv.style.height = h * s + "px"; const t = Math.min((y0 + 156) * s, innerHeight - 262); this.el.querySelector(".it").style.top = t + "px"; $("iv").style.top = Math.min(t + 222, innerHeight - 58) + "px";
+    const s = this.s = +getComputedStyle($("accueil")).getPropertyValue("--s") || 2, w = this.w = Math.ceil(innerWidth / s), h = this.h = Math.ceil(innerHeight / s), cv = $("ic"), x0 = this.x0 = Math.round(w / 2 - 200), eq = E.club ? 1 : 0, y0 = this.y0 = Math.round((h - 212) * (eq ? .16 : h > 260 ? .4 : .5)); /* eq : place pour le bouton « Changer d'équipe » */
+    cv.width = w; cv.height = h; cv.style.width = w * s + "px"; cv.style.height = h * s + "px"; const t = Math.min((y0 + 156) * s, innerHeight - 262 - eq * 104); this.el.querySelector(".it").style.top = t + "px"; $("iv").style.top = Math.min(t + 222, innerHeight - 58 - eq * 88) + "px";
     this.lum = Scene.LAMPES.map(([a, b]) => { const l = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y - y0 - b, d = Math.hypot(x - x0 - a, v * .8); l[y * w + x] = d < 9 ? 1 : v > -6 ? .62 * Math.exp(-d / 62) : .3 * Math.exp(-d / 18); } return l; }); this.der = 0;
   },
   /* secondes écoulées depuis le début du chant ; sans musique, depuis le toucher */
@@ -654,11 +654,12 @@ Intro = {
     this.der = n; const u = (n - this.depart) / 140; if (u >= 1) this.el.classList.add("fin"); if (u >= 2) return this.fin(); if (u < 1) this.stade(9); this.volet(u);
   },
   sort(n) { this.etat = 1; this.depart = n; },
-  fin() { this.etat = 2; this.el.hidden = true; for (const s of ["accueil", "equipe"]) $(s).inert = false; if (E.club) $("jouer").focus({ preventScroll: true }); else { regarde(vue); $("eqL").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); } },
+  fin() { this.etat = 2; this.el.hidden = true; for (const s of ["accueil", "equipe"]) $(s).inert = false; if (!$("accueil").hidden) $("jouer").focus({ preventScroll: true }); else { regarde(vue); $("eqL").querySelector("[aria-pressed=true]").focus({ preventScroll: true }); } },
   ouvre() {
     if (!fin) $("iv").textContent = "Touchez pour commencer"; else $("iv").textContent = "Cliquez pour commencer"; for (const s of ["accueil", "equipe"]) $(s).inert = true; this.taille(); addEventListener("resize", () => this.etat < 2 && this.taille());
     this.el.onclick = () => { const n = performance.now(); if (calme) return this.fin(); if (this.touche || this.el.classList.contains("go")) { if (!this.etat) this.sort(n); return; } this.touche = n; };
-    addEventListener("keydown", e => { if (this.etat < 2 && document.activeElement !== this.el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this.el.click(); } });
+    addEventListener("keydown", e => { if (this.etat < 2 && document.activeElement !== this.el && document.activeElement !== $("introEq") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this.el.click(); } });
+    $("introEq").hidden = !E.club; $("introEq").onclick = () => { va("equipe"); this.el.click(); }; /* le jeu s'ouvre alors sur le choix de l'équipe */
     if (calme) { this.stade(9); } else requestAnimationFrame(x => this.image(x));
   }
 };
