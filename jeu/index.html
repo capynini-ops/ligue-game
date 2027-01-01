@@ -305,6 +305,13 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 #cut{position:absolute;left:0;right:0;top:30%;height:132px;display:flex;align-items:end;justify-content:center;gap:18px;overflow:hidden;pointer-events:none;color:#fff;background:repeating-linear-gradient(var(--b0b1f4d,#0b1f4d) 0 4px,var(--b2350d8,#2350d8) 4px 12px,var(--b173474,#173474) 12px 16px,var(--b2350d8,#2350d8) 16px 28px);box-shadow:0 -6px #ffd23d,0 6px #ffd23d;font:400 30px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif}
 #cut img{height:140px;width:130px;image-rendering:pixelated;margin-bottom:-8px}#cut div{align-self:center;text-shadow:3px 0 var(--b0b1f4d,#0b1f4d),-3px 0 var(--b0b1f4d,#0b1f4d),0 3px var(--b0b1f4d,#0b1f4d),0 -3px var(--b0b1f4d,#0b1f4d),3px 3px var(--b0b1f4d,#0b1f4d),-3px 3px var(--b0b1f4d,#0b1f4d),3px -3px var(--b0b1f4d,#0b1f4d),-3px -3px var(--b0b1f4d,#0b1f4d)}#cut span{display:block}#cut b{display:block;font-weight:400;font-size:62px;line-height:.85;color:#ffd23d;margin-top:6px}
 #cut.adv{box-shadow:0 -6px #ff6b57,0 6px #ff6b57}#cut.adv b{color:#fff}
+/* bandeau illustré (affiches.js) : la scène, le portrait à gauche, le nom du tir en bas */
+#cut[class*="t-"]{display:block;top:24%;height:230px;--c1:#5c0d0c;--c4:#ffd23d;background:var(--c1);box-shadow:0 -6px var(--c4),0 6px var(--c4)}
+#cut.t-eclair{--c1:#12144a;--c4:#ffe02e}#cut.t-feuille{--c1:#0f356c;--c4:#dcfbff}#cut.t-banane{--c1:#2a0d5e;--c4:#ff86e4}
+#cut #affiche{position:absolute;top:0;left:50%;height:230px;transform:translateX(-50%);image-rendering:pixelated}
+#cut[class*="t-"] img{position:absolute;left:calc(50% - 193px);bottom:78px;margin:0}
+#cut[class*="t-"] div{position:absolute;left:0;right:0;bottom:0;height:78px;padding-top:7px;box-sizing:border-box;text-align:center;background:var(--c1);box-shadow:0 -4px var(--c4)}
+#cut[class*="t-"] span{font-size:25px;line-height:22px}#cut[class*="t-"] b{font-size:56px;line-height:40px;margin:0;color:var(--c4)}
 #cut:not([hidden]){animation:cut .25s steps(5)}@keyframes cut{from{transform:translateX(-100%)}}
 /* habillage du match en pixel */
 .pix .sc,.pix .pad button,.pix #com,.pix #goal,.pix #goal b,.pix #goal span,.pix #keys{font-family:"Jersey 10","Barlow Condensed",Impact,sans-serif;font-weight:400;-webkit-font-smoothing:none}
@@ -344,7 +351,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 #accueil .hm>.chg{margin:0 auto 26px}#accueil h1{margin-bottom:20px}
 #introEq{position:fixed;z-index:41;left:50%;bottom:50px;transform:translateX(-50%);white-space:nowrap}#introEq[hidden],#intro.fin+#introEq,#intro[hidden]+#introEq{display:none}
 #equipe #eqH{margin:0 4px 14px}#equipe .top{margin-bottom:10px}#eqL button{box-shadow:0 -3px var(--b51618f,#51618f),0 3px var(--b51618f,#51618f),-3px 0 var(--b51618f,#51618f),3px 0 var(--b51618f,#51618f)}#eqL button[aria-pressed=true]{box-shadow:0 -4px #ffd23d,0 4px #ffd23d,-4px 0 #ffd23d,4px 0 #ffd23d}
-.pix #bS{line-height:.85}.pix #bS.long{font-size:24px!important}
+.pix #bS{line-height:.85}.pix #bS.long{font-size:21px!important;padding:0}.pix #bS.tres{font-size:19px!important}
 /* tirs au but */
 #btTab{display:block;width:calc(100% - 8px);margin:18px 4px 0;padding:10px 8px 13px;min-height:44px;font:400 26px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b0a1a45,#0a1a45);box-shadow:0 -4px var(--b3f74ff,#3f74ff),0 4px var(--b3f74ff,#3f74ff),-4px 0 var(--b3f74ff,#3f74ff),4px 0 var(--b3f74ff,#3f74ff),inset 0 -4px var(--b071233,#071233)}
 #tab{display:none}#match.tab #jg,#match.tab #ja,#match.tab #bP,#match.tab #bS{display:none}
@@ -373,6 +380,8 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 <script src="clubs.js"></script>
 <script src="visages.js"></script>
 <script src="pixel.js"></script>
+<script src="effets.js"></script>
+<script src="affiches.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

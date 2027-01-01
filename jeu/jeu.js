@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.8"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.9"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -38,7 +38,7 @@ const LOOK_NINI = {
   20: { sk: "#7d4a2d", hc: "#150f0c", ep: 1.8, ht: 1.3, bo: 1.5, me: "#352620" }
 };
 /* tir spécial de chacun ; les trajectoires sont dans moteur.js */
-const TIRS = { fusee: "Fusée", eclair: "Éclair", banane: "Banane", feuille: "Feuille morte" };
+const TIRS = { fusee: "Fire Shot", eclair: "Raiju Shot", banane: "Boomerang Shot", feuille: "Drive Shot" }; /* effets dans effets.js */
 /* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
 const forme = n => E.mode !== "saison" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
 /* couleur de la barre de forme : jaune, orange sous 60, rouge sous 40 */
@@ -298,9 +298,10 @@ function evt(e, p) {
   if (e === "pretA") { Son.effet("perte", .9); dit("Tir spécial adverse prêt : récupérez le ballon"); }
   if (e === "special") { spec = true; Son.effet("special"); Son.baisse(true); const c = $("cut"), a = !!p.t, T = !a ? {} : info.adv === "Nini FC" ? Object.fromEntries(Object.keys(BLEUS).map(h => [h, h])) : Theme.de(info.adv);
     for (const h of ["#0b1f4d", "#2350d8", "#173474"]) a ? c.style.setProperty("--b" + h.slice(1), T[h]) : c.style.removeProperty("--b" + h.slice(1)); /* couleurs de l'équipe qui tire */
-    c.className = a ? "adv" : ""; c.innerHTML = `${vignette(p.n, kits[p.t], true, a ? info.adv : E.club)}<div><span>${p.nom}</span><b>${TIRS[p.special] || "Fusée"}</b></div>`; c.hidden = false; }
-  if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`Tir ${TIRS[p.special] || "Fusée"} de ${p.nom}`); }
+    c.className = `${a ? "adv " : ""}t-${TIRS[p.special] ? p.special : "fusee"}`; c.innerHTML = `<canvas id="affiche" aria-hidden="true"></canvas>${vignette(p.n, kits[p.t], true, a ? info.adv : E.club)}<div><span>${p.nom}</span><b>${TIRS[p.special] || TIRS.fusee}</b></div>`; c.hidden = false; Affiche.ouvre(TIRS[p.special] ? p.special : "fusee"); }
+  if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`${TIRS[p.special] || TIRS.fusee} de ${p.nom}`); Fx.depart(TIRS[p.special] ? p.special : "fusee", M.B.x, M.B.y); }
   else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(`Frappe de ${p.nom}`); }
+  if (["but", "arret", "poteau", "dehors"].includes(e)) Fx.impact(e);
   if (e === "reprise") dit(`Reprise de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
   if (e === "intercept") { Son.effet(p.t ? "perte" : "recup", .9); dit(p.t ? `Passe interceptée par ${p.nom}` : `Interception de ${p.nom}`); }
   if (e === "recup") Son.effet(p.t ? "perte" : "recup", .8); if (e === "recup") dit(p.t ? `${p.nom} vous prend le ballon` : `Ballon récupéré par ${p.nom}`);
@@ -337,7 +338,7 @@ function boucle(n) {
     lire(); acc += dt * (M.state === "fete" ? 1 : ryt) * (M.state === "goal" && M.tm > JOIE - .6 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
     if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (M.state === "goal" && M.tm < JOIE - .65) $("goal").classList.add("haut"); $("bT").parentNode.style.opacity = M.state === "goal" ? 0 : 1; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" || M.state === "fete" ? .12 : .8));
-    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; { const ok = M.peutSpecial(), b = $("bS"), n = ok ? TIRS[M.B.o.special] || TIRS.fusee : ""; b.hidden = !ok; if (ok && b.textContent !== n) { b.textContent = n; b.setAttribute("aria-label", `Tir spécial : ${n}`); b.classList.toggle("long", n.length > 8); } } }
+    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; { const ok = M.peutSpecial(), b = $("bS"), n = ok ? TIRS[M.B.o.special] || TIRS.fusee : ""; b.hidden = !ok; if (ok && b.textContent !== n) { b.textContent = n; b.setAttribute("aria-label", `Tir spécial : ${n}`); b.classList.toggle("long", n.length > 8); b.classList.toggle("tres", n.length > 12); } } }
     const at = M.tab || M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
@@ -364,7 +365,7 @@ function lance(nom, dom, jour, coupe) {
   info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
   M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
-  ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
+  ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; Fx.vide(); exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
 }
@@ -378,7 +379,7 @@ function aide(deb) {
   <div><b>Passe</b><span>Le ballon part vers le partenaire entouré en pointillés.</span></div>
   <div><b>Tacle</b><span>Un appui, un tacle. Bouton jaune : tacle debout, peu risqué. Bouton bleu : tacle glissé, qui va loin mais laisse votre joueur au sol s'il rate. Par derrière, ça marche moins bien.</span></div>
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
-  <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fusée, Éclair, Banane ou Feuille morte.</span></div>
+  <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fire Shot, Raiju Shot, Drive Shot ou Boomerang Shot.</span></div>
   <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Les deux gardiens ont la même chance d'arrêter un tir spécial.</span></div>
   ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
@@ -612,7 +613,7 @@ function dispositif(v) { /* garde les titulaires quand le poste existe encore, c
 }
 $("ter").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; place = +b.dataset.i; for (const x of $("ter").children) x.setAttribute("aria-expanded", x === b); const cur = J(E.xi[place]), g = cur.pos === "G";
-  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(auJour).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}${E.mode !== "saison" ? "" : jauge(forme(p.n))}<small>${SPECIAL[p.n] ? "Tir " + TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
+  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(auJour).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}${E.mode !== "saison" ? "" : jauge(forme(p.n))}<small>${SPECIAL[p.n] ? TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
   $("liste").scrollIntoView({ block: "nearest", behavior: calme ? "auto" : "smooth" });
 };
 $("liste").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n, a = E.xi[place], o = E.xi.indexOf(n); if (o >= 0) E.xi[o] = a; E.xi[place] = n; garde(); compo(); };
