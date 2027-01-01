@@ -28,6 +28,14 @@ COURTS = {"Jorge de Frutos": "De Frutos", "Nico Williams": "Williams Jr", "Abde 
           "Lee Kang-In": "Lee Kang-In", "Lamine Yamal": "Yamal", "Vinícius Júnior": "Vinícius Jr", "Karl Etta Eyong": "Etta Eyong", "Joan García": "Joan García", "Eric García": "Eric García", "Rubén García": "Rubén García", "Álvaro García": "Á. García",
           "Gerard Moreno": "G. Moreno", "Unai Simón": "Unai Simón", "Bernardo Silva": "Bernardo", "Juan Iglesias": "J. Iglesias", "Borja Iglesias": "B. Iglesias", "Ángel Pérez": "Á. Pérez", "Cucho Hernández": "Cucho", "Luiz Júnior": "Luiz Júnior",
           "Logan Costa": "Logan Costa", "Guido Rodríguez": "G. Rodríguez", "Félix Correia": "F. Correia", "Toni Martínez": "T. Martínez", "Arnau Martínez": "A. Martínez", "Iñaki Williams": "I. Williams", "Marc Roca": "M. Roca", "Roberto Fernández": "R. Fernández", "Dani Olmo": "Olmo"}
+# tirs spéciaux choisis à la main (1.10) : les quatre tirs parmi les titulaires de chaque équipe, et au moins deux bons joueurs par tir
+CHOIX = {"Nasser Team": {"Llorente": "eclair", "Rüdiger": "fusee", "Simeone": "fusee", "Soriano": "eclair"},
+         "Valimches CF": {"Bellingham": "feuille", "Alvarez": "fusee", "Diomande": "eclair", "Mikautadze": "fusee", "R. Vargas": "feuille"},
+         "Atlético Jaireone": {"Valverde": "fusee", "Guedes": "eclair", "Grimaldo": "banane"},
+         "FC Catalonia": {"Vinícius Jr": "eclair", "Olmo": "fusee", "Cucurella": "eclair", "Lee Kang-In": "banane", "Mojica": "banane"},
+         "Olympique Barcelone": {"Gordon": "eclair", "Rubén García": "banane"},
+         "Savidan FC": {"Cucho": "fusee"},
+         "Kakao FC": {"Raphinha": "fusee", "Sancet": "fusee", "I. Williams": "eclair", "Sucic": "feuille"}}
 NUMEROS = {"G": [1, 13, 25, 26], "D": [4, 5, 2, 3, 12, 15, 22, 23, 24], "M": [10, 8, 6, 7, 14, 16, 17, 18, 21, 27, 28], "A": [9, 11, 19, 20, 29, 30, 31, 32, 33, 34]}
 borne = lambda v, a, b: max(a, min(b, v))
 doux = lambda v, seuil, haut: min(haut, round(seuil + (v - seuil) / 2)) if v > seuil else v
@@ -46,7 +54,7 @@ for j in L:
     a, b, c, d = ESTIMES[j["nom"]] if est else [int(j[f"ea_{i}"]) for i in (1, 2, 3, 4)]
     n = [62, 30, c + aj, d + aj] if p == "G" else [a + aj, b + aj, c + aj, d + aj]
     j["n"] = [62, 30, n[2], max(72, doux(n[3], 80, 86))] if p == "G" else [max(20, doux(v, 84, 91)) for v in n]; j["niveau"] = {"G": j["n"][3], "D": (j["n"][3] * 2 + j["n"][0] + j["n"][2]) / 4, "M": sum(j["n"]) / 4, "A": (j["n"][0] + j["n"][1] * 2 + j["n"][2]) / 4}[p]
-    j["special"] = "" if p == "G" else tir_special(*j["n"][:3])
+    j["special"] = "" if p == "G" else CHOIX.get(j["equipe"], {}).get(COURTS.get(j["nom"], j["nom"].split()[-1])) or tir_special(*j["n"][:3])
     if j["equipe"] == "Nini FC" and j["nom"] in NINI:
         j["num"], j["special"] = NINI[j["nom"]]; pris.setdefault("Nini FC", set()).add(j["num"])
 # les 18 meilleurs : le minimum par poste, puis les plus forts
