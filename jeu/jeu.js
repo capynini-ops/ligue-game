@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.11"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.12"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -211,6 +211,15 @@ function outils(c, p, k, l) {
 function celebre(c, p, k, l) {
   const { peau, pied, trait, torse, short, bras, jambe } = outils(c, p, k, l), o = p.pose.replace(/-?\d+$/, ""), i = +(p.pose.match(/-?\d+$/) || [0])[0], face = { ...p, fx: 0, fy: 1, ph: 0 }, debout = e => { for (const q of [-1, 1]) jambe(q, [q * 3, -12], [q * (3 + e * .5), -7], [q * (3 + e), -1]); short(-16); };
   c.save(); c.translate(p.x, p.y);
+  /* gestes de première intention : i vaut dizaines = image, 1 = ballon à droite, 2 = joueur adverse (il attaque vers le bas) */
+  if (["volee", "coup", "ciseau", "retourne"].includes(o)) {
+    const f = Math.floor(i / 10), s = i % 10 & 1 ? 1 : -1, bas = i % 10 & 2, vers = { ...p, fx: 0, fy: bas ? 1 : -1, ph: 0 }, dosBut = { ...vers, fy: -vers.fy };
+    const tt = (v, x, y) => { tete(c, v, l, x, y); if (v.fy > 0) { c.fillStyle = "#17110e"; for (const q of [-1, 1]) c.fillRect(x + q * 2.3 - .8, y - 1, 1.6, 2.4); } };
+    if (o === "volee") { jambe(-s, [-s * 3, -12], [-s * 3.4, -7], [-s * 3.6, -1]); if (f) jambe(s, [s * 3, -12], [s * 7, -8.5], [s * 9.5, -4.5]); else jambe(s, [s * 3, -12], [s * 9.5, -11.5], [s * 15.5, -11]); c.translate(0, -14); c.rotate(-s * (f ? .1 : .26)); c.translate(0, 14); short(-16); torse(-29); bras(-s, [-s * 6.8, -25], [-s * 12, -28], [-s * 16.5, -31]); bras(s, [s * 6.8, -25], [s * 11.5, -21], [s * 15, -19]); tt(vers, 0, -35); }
+    if (o === "coup") { const k = f ? 0 : bas ? 3.4 : -3.2; for (const q of [-1, 1]) jambe(q, [q * 3, -12], [q * 4.4, -7.4], f ? [q * 4, -1.4] : [q * 6.4, -4.2]); short(-16); for (const q of [-1, 1]) f ? bras(q, [q * 6.8, -25], [q * 10.6, -19.5], [q * 9.6, -13.5]) : bras(q, [q * 6.8, -25], [q * 12.6, -24.5], [q * 16, -18.5]); torse(-29); tt(vers, f ? 0 : s * 1.6, -35 + k); }
+    if (o === "ciseau") { const b = s * (bas ? -1 : 1); c.translate(0, f === 2 ? -10 : -18); c.rotate(-s * [1.12, 1.35, 1.5][f]); c.translate(0, 18); if (f === 0) { jambe(-b, [-b * 3, -12], [-b * 5.4, -7.5], [-b * 3, -3.4]); jambe(b, [b * 3, -12], [b * 9.4, -12.4], [b * 15.6, -12]); } else if (f === 1) { jambe(-b, [-b * 3, -12], [-b * 7, -8.6], [-b * 9.4, -4]); jambe(b, [b * 3, -12], [b * 7.6, -8], [b * 9.6, -2.6]); } else for (const q of [-1, 1]) jambe(q, [q * 3, -12], [q * 4, -7], [q * 4.6, -1.6]); short(-16); torse(-29); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 12, -27], [q * 15.6, -30]); tt(vers, 0, -35); }
+    if (o === "retourne") { c.translate(0, f === 2 ? -10 : -18); c.rotate(-s * [2.45, 2.15, 1.52][f]); c.translate(0, 18); if (f === 0) { jambe(-s, [-s * 3, -12], [-s * 8.6, -9.4], [-s * 7.4, -3.4]); jambe(s, [s * 3, -12], [s * 3.6, -5], [s * 3, 2.6]); } else if (f === 1) { jambe(s, [s * 3, -12], [s * 7.6, -8.4], [s * 9.4, -3]); jambe(-s, [-s * 3, -12], [-s * 4.4, -6], [-s * 4.6, .4]); } else for (const q of [-1, 1]) jambe(q, [q * 3, -12], [q * 5.4, -7.6], [q * 4.4, -2]); short(-16); torse(-29); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 12.4, -25.5], [q * 17, -27.5]); tt(dosBut, 0, -35); }
+  }
   if (o === "glisse") { for (const q of [-1, 1]) { trait(pied, 3, [q * 7, -.8], [q * 8.4, -.4]); } short(-9.5, 6); for (const q of [-1, 1]) trait(peau, 4, [q * 4.4, -4.6], [q * 5, -1.4]); torse(-22.5, 14.5); for (const q of [-1, 1]) bras(q, [q * 6.8, -19], [q * 12, -20], [q * 16, -26.5]); tete(c, face, l, 0, -28.5); }
   if (o === "salto") { c.translate(0, -19); c.rotate(i * Math.PI / 4); c.translate(0, 19); for (const q of [-1, 1]) { trait(peau, 3.6, [q * 3.4, -14], [q * 5.6, -9.5]); trait(k.so, 3.4, [q * 5.6, -9.5], [q * 3.6, -5.5]); trait(pied, 3, [q * 3.6, -4.6], [q * 4, -4]); } short(-17); torse(-29); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 9, -18], [q * 6, -11.5]); tete(c, face, l, 0, -35); }
   if (o === "avion") { const h = i >= 10 ? 1 : 0, j = i % 10, s = h ? 1 : -1, w = [0, 1, 0, -1][j]; for (const q of [-1, 1]) { const m = w * q; jambe(q, [q * 3, -12], [q * 3.2, -7 - Math.max(0, m) * 1.5], [q * 3.2, -1 - Math.max(0, m) * 4]); } short(-16); for (const q of [-1, 1]) bras(q, [q * 6.6, -25.5], [q * 12, -25.5 + q * s * 2.4], [q * 17.4, -25.5 + q * s * 4.6]); torse(-29); tete(c, face, l, s * .8, -35); }
@@ -291,18 +300,18 @@ function taille() {
 const fin = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 /* ---------- Déroulement ---------- */
-let comT = 0, spec = false; const nomC = t => t ? info.adv : E.club;
+let comT = 0, spec = false, geste = null; /* geste : annonce d'une reprise, affichée au moment de la frappe */ const nomC = t => t ? info.adv : E.club;
 const dit = t => { $("com").textContent = t.replace(/ de (?=[AEIOUYÁÉÍÓÚÀÂÊÎÔÛ])/g, " d'"); $("com").style.opacity = 1; comT = 2.4; };
-function evt(e, p) {
+function evt(e, p, x) {
   if (e === "passe") Son.effet("passe", .55); if (e === "pret") { Son.effet("pret", .9); dit("Tir spécial prêt"); }
   if (e === "pretA") { Son.effet("perte", .9); dit("Tir spécial adverse prêt : récupérez le ballon"); }
   if (e === "special") { spec = true; Son.effet("special"); Son.baisse(true); const c = $("cut"), a = !!p.t, T = !a ? {} : info.adv === "Nini FC" ? Object.fromEntries(Object.keys(BLEUS).map(h => [h, h])) : Theme.de(info.adv);
     for (const h of ["#0b1f4d", "#2350d8", "#173474"]) a ? c.style.setProperty("--b" + h.slice(1), T[h]) : c.style.removeProperty("--b" + h.slice(1)); /* couleurs de l'équipe qui tire */
     c.className = `${a ? "adv " : ""}t-${TIRS[p.special] ? p.special : "fusee"}`; c.innerHTML = `<canvas id="affiche" aria-hidden="true"></canvas>${vignette(p.n, kits[p.t], true, a ? info.adv : E.club)}<div><span>${p.nom}</span><b>${TIRS[p.special] || TIRS.fusee}</b></div>`; c.hidden = false; Affiche.ouvre(TIRS[p.special] ? p.special : "fusee"); }
   if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`${TIRS[p.special] || TIRS.fusee} de ${p.nom}`); Fx.depart(TIRS[p.special] ? p.special : "fusee", M.B.x, M.B.y); }
-  else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(`Frappe de ${p.nom}`); }
+  else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(geste || `Frappe de ${p.nom}`); geste = null; }
   if (["but", "arret", "poteau", "dehors"].includes(e)) Fx.impact(e);
-  if (e === "reprise") dit(`Reprise de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
+  if (e === "reprise") { geste = `${{ volee: "Volée", coup: "Tête", ciseau: "Ciseau", retourne: "Retourné" }[x] || "Reprise"} de ${p.nom}`; if (x === "ciseau" || x === "retourne") exc = Math.max(exc, .6); } if (e === "degagement") dit(`Dégagement de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
   if (e === "intercept") { Son.effet(p.t ? "perte" : "recup", .9); dit(p.t ? `Passe interceptée par ${p.nom}` : `Interception de ${p.nom}`); }
   if (e === "recup") Son.effet(p.t ? "perte" : "recup", .8); if (e === "recup") dit(p.t ? `${p.nom} vous prend le ballon` : `Ballon récupéré par ${p.nom}`);
   if (e === "arret") { Son.effet("arret"); dit(`Arrêt de ${p.p.nom}`); exc = Math.max(exc, .4); }
@@ -339,7 +348,7 @@ function boucle(n) {
     if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (M.state === "goal" && M.tm < JOIE - .65) $("goal").classList.add("haut"); $("bT").parentNode.style.opacity = M.state === "goal" ? 0 : 1; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" || M.state === "fete" ? .12 : .8));
     comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; { const ok = M.peutSpecial(), b = $("bS"), n = ok ? TIRS[M.B.o.special] || TIRS.fusee : ""; b.hidden = !ok; if (ok && b.textContent !== n) { b.textContent = n; b.setAttribute("aria-label", `Tir spécial : ${n}`); b.classList.toggle("long", n.length > 8); b.classList.toggle("tres", n.length > 12); } } }
-    const at = M.tab || M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
+    const at = M.tab || M.owns() || M.peutReprendre(), a = !M.tab && M.doitDegager() ? "Dégager" : at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) { $("bT").textContent = a; $("bT").classList.toggle("long", a.length > 6); } $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
 }
@@ -382,7 +391,8 @@ function aide(deb) {
   <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fire Shot, Raiju Shot, Drive Shot ou Boomerang Shot.</span></div>
   <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Les deux gardiens ont la même chance d'arrêter un tir spécial.</span></div>
   ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
-  <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
+  <div><b>Dégager</b><span>Dans votre camp ou avec le gardien, Tir devient Dégager. Plus l'appui est long, plus le ballon part loin : le cercle montre où il tombe.</span></div>
+  <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle. Ballon en l'air : tête, ciseau ou retourné selon votre position. Ça marche aussi sur un ballon repoussé par le gardien.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
 }
 function pause() {
   if (!M || pauseOn || M.state === "end" || M.state === "fete") return;
