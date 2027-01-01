@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.12"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.12.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -86,6 +86,8 @@ const neuve = () => ({ jour: 1, cl: Object.fromEntries(Object.keys(CLUBS).map(n 
 let E = { club: null, eq: {}, niv: "normal", mi: 90, ry: .75, mode: "saison", mus: true, bru: true, vu: false };
 try { E = { ...E, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
 if (!CLUBS[E.club]) E.club = null;
+/* tirages d'arrêt des tirs spéciaux, gardés d'un match à l'autre : [votre gardien, ceux d'en face] */
+if (!Array.isArray(E.sacs) || E.sacs.length !== 2 || !E.sacs.every(Array.isArray)) E.sacs = [[], []];
 /* E.s, E.xi, etc. désignent toujours la partie de l'équipe dirigée */
 for (const k of ["s", "xi", "form", "kit", "am", "adv4", "cp"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
@@ -310,7 +312,7 @@ function evt(e, p, x) {
     c.className = `${a ? "adv " : ""}t-${TIRS[p.special] ? p.special : "fusee"}`; c.innerHTML = `<canvas id="affiche" aria-hidden="true"></canvas>${vignette(p.n, kits[p.t], true, a ? info.adv : E.club)}<div><span>${p.nom}</span><b>${TIRS[p.special] || TIRS.fusee}</b></div>`; c.hidden = false; Affiche.ouvre(TIRS[p.special] ? p.special : "fusee"); }
   if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`${TIRS[p.special] || TIRS.fusee} de ${p.nom}`); Fx.depart(TIRS[p.special] ? p.special : "fusee", M.B.x, M.B.y); }
   else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(geste || `Frappe de ${p.nom}`); geste = null; }
-  if (["but", "arret", "poteau", "dehors"].includes(e)) Fx.impact(e);
+  if (["but", "arret", "poteau", "dehors"].includes(e)) { Fx.impact(e); garde(); }
   if (e === "reprise") { geste = `${{ volee: "Volée", coup: "Tête", ciseau: "Ciseau", retourne: "Retourné" }[x] || "Reprise"} de ${p.nom}`; if (x === "ciseau" || x === "retourne") exc = Math.max(exc, .6); } if (e === "degagement") dit(`Dégagement de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
   if (e === "intercept") { Son.effet(p.t ? "perte" : "recup", .9); dit(p.t ? `Passe interceptée par ${p.nom}` : `Interception de ${p.nom}`); }
   if (e === "recup") Son.effet(p.t ? "perte" : "recup", .8); if (e === "recup") dit(p.t ? `${p.nom} vous prend le ballon` : `Ballon récupéré par ${p.nom}`);
@@ -373,7 +375,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour, coupe) {
   info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
+  M = new Match({ sacs: E.sacs, nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; Fx.vide(); exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
@@ -389,7 +391,7 @@ function aide(deb) {
   <div><b>Tacle</b><span>Un appui, un tacle. Bouton jaune : tacle debout, peu risqué. Bouton bleu : tacle glissé, qui va loin mais laisse votre joueur au sol s'il rate. Par derrière, ça marche moins bien.</span></div>
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
   <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fire Shot, Raiju Shot, Drive Shot ou Boomerang Shot.</span></div>
-  <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Les deux gardiens ont la même chance d'arrêter un tir spécial.</span></div>
+  <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Il doit être dans votre camp pour le lancer. Chaque gardien arrête un tir spécial sur quatre.</span></div>
   ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
   <div><b>Dégager</b><span>Dans votre camp ou avec le gardien, Tir devient Dégager. Plus l'appui est long, plus le ballon part loin : le cercle montre où il tombe.</span></div>
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle. Ballon en l'air : tête, ciseau ou retourné selon votre position. Ça marche aussi sur un ballon repoussé par le gardien.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });

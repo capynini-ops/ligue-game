@@ -9,7 +9,8 @@ const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 0.75
 /* Points de jauge pour le tir spécial (100 pour le remplir) : passe réussie, ballon repris, tir cadré arrêté, arrêt de votre gardien, but.
    La jauge adverse suit les mêmes points, multipliés par rival selon le niveau. */
 const JAUGE = { passe: 1.9, ballon: 3.4, cadre: 6, arret: 4.5, but: 8, rival: { facile: .45, normal: .72, expert: .95 } };
-const ARRET = .25; /* chance qu'un tir spécial soit arrêté, la même pour les deux gardiens */
+const ARRET = [1, 0, 0, 0]; /* tirs spéciaux : chaque gardien en arrête exactement un sur quatre, dans un ordre tiré au sort (sacs, gardés d'un match à l'autre) */
+const ZONE_A = .52; /* avancée à partir de laquelle l'adversaire peut lancer son tir spécial : il doit avoir passé le milieu de terrain. Vous : .44 */
 /* poids de la note du gardien sur les frappes normales, par point au-dessus ou en dessous de 80 : vitesse vers le ballon, ballons gardés */
 const GANT = { v: 8, a: .012 };
 const BLOQUE = 1; /* secondes sur place avant qu'un porteur adverse cherche une autre solution */
@@ -57,7 +58,8 @@ const NIVEAUX = {
 const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, NIVEAUX[niveau].x); };
 
 class Match {
-  constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], prolonge = false, on = () => {} }) {
+  constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], prolonge = false, sacs = [[], []], on = () => {} }) {
+    this.sacs = sacs; /* tirages d'arrêt restants : [votre gardien, le leur] */
     this.auto = auto; this.on = on; this.mi = mi; this.nv = NIVEAUX[niveau]; this.nvNom = niveau; this.aj = forme; this.score = [0, 0]; this.reagit();
     this.P = [];
     [[nini, formation], [adv, formationAdv]].forEach(([l, f], t) => l.forEach((j, i) => {
@@ -94,18 +96,22 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   plus(n) { if (this.auto || this.jauge >= 100) return; this.jauge = Math.min(100, this.jauge + n * this.elan[0]); if (this.jauge >= 100) this.on("pret"); }
   plusA(n) { if (this.auto || this.jaugeA >= 100) return; this.jaugeA = Math.min(100, this.jaugeA + n * this.rival * this.elan[1]); if (this.jaugeA >= 100) { this.armeA = this.T; this.on("pretA"); } }
   /* l'adversaire déclenche le sien dès qu'il le peut, dans la même zone que vous ; REACTION laisse un instant pour lui prendre le ballon */
-  peutSpecialA(p, d) { return this.jaugeA >= 100 && this.corner === null && this.prog(1, p.y) > .44 && this.T - this.armeA > REACTION && !(d > 210 && this.T - this.engage < ATTENTE); }
+  peutSpecialA(p, d) { return this.jaugeA >= 100 && this.corner === null && this.prog(1, p.y) > ZONE_A && this.T - this.armeA > REACTION && !(d > 210 && this.T - this.engage < ATTENTE); }
   specialA(p) { this.jaugeA = 0; this.cine = 1.15; this.charge = 0; this.tireur = p; this.on("special", p); }
   peutSpecial() { const o = this.B.o; return this.jauge >= 100 && this.state === "play" && !this.cine && o && o.t === 0 && o.role !== "G" && this.corner === null && o.y < H * .56; }
   special() { if (!this.peutSpecial()) return; this.jauge = 0; this.cine = 1.15; this.charge = 0; this.tireur = this.B.o; this.on("special", this.tireur); }
+  tirage(t) { const s = this.sacs[t]; if (!s.length) s.push(...ARRET.map(a => [rnd(), a]).sort((a, b) => a[0] - b[0]).map(a => a[1])); return s.pop() === 1; }
   tirSpecial() {
     const p = this.tireur, B = this.B, gy = this.goalY(p.t), D = Math.abs(gy - B.y), k = this.P.find(q => q.t !== p.t && q.role === "G"), jx = this.in.x, voulu = Math.abs(jx) > .28 ? Math.sign(jx) : 0, c = p.t ? rnd() < .5 ? -1 : 1 : voulu || (k.x > CX ? -1 : 1), tx = CX + c * rnd(34, 46), d = hyp(tx - B.x, D), g = p.special || "fusee";
     p.fx = (tx - B.x) / d; p.fy = (gy - B.y) / d; p.s.tir++; this.st.tirs[p.t]++; if (p.t) this.tirAdv = this.T; this.kick(p, p.fx * 500, p.fy * 500, 0, { shot: true });
-    B.sp = { g, x0: B.x, y0: B.y, x1: tx, y1: gy + (p.t ? 10 : -10), D, arret: rnd() < ARRET, t: 0, T: Math.max(.28, d / { fusee: 640, eclair: 470, banane: 430, feuille: 350 }[g]), c: B.x > CX ? 1 : -1 };
+    B.sp = { g, x0: B.x, y0: B.y, x1: tx, y1: gy + (p.t ? 10 : -10), D, arret: this.tirage(1 - p.t), t: 0, T: Math.max(.28, d / { fusee: 640, eclair: 470, banane: 430, feuille: 350 }[g]), c: B.x > CX ? 1 : -1 };
   }
+  /* côté du ballon quand il sera passé à la part u de sa trajectoire */
+  courbe(S, u) { const v = Math.min(1, u * (S.D + 10) / S.D), pi = Math.PI; return S.x0 + (S.x1 - S.x0) * u + (S.g === "eclair" ? 26 * Math.sin(v * pi * 4) * (1 - v * .6) : S.g === "banane" ? Math.min(62, S.D * .26) * S.c * Math.sin(v * pi) : 0); }
   volSpecial(dt) { /* trajectoire écrite d'avance ; la vitesse est déduite, donc le gardien se laisse tromper */
     const B = this.B, S = B.sp, x = B.x, y = B.y; S.t += dt; const u = Math.min(1, S.t / S.T), v = Math.min(1, u * (S.D + 10) / S.D), pi = Math.PI, l = S.g === "eclair" ? 26 * Math.sin(v * pi * 4) * (1 - v * .6) : S.g === "banane" ? Math.min(62, S.D * .26) * S.c * Math.sin(v * pi) : 0;
     B.x = S.x0 + (S.x1 - S.x0) * u + l; B.y = S.y0 + (S.y1 - S.y0) * u; B.z = S.g === "feuille" ? 14 * v + Math.min(78, S.D * .4) * Math.sin(v * pi) ** .8 : 6 + 10 * Math.sin(u * pi); B.vx = (B.x - x) / dt; B.vy = (B.y - y) / dt; B.vz = 0; B.rot += 18 * dt; if (u >= 1) B.sp = null;
+    if (S.arret && u > .35) { /* arrêt tiré au sort : le gardien se trouve à coup sûr sur la trajectoire */ const k = this.team(1 - B.last.t)[0], uk = cl((k.y - S.y0) / (S.y1 - S.y0), 0, 1), x = cl(this.courbe(S, uk), CX - GW, CX + GW); k.stun = 0; k.x += (x - k.x) * Math.min(1, dt / Math.max(dt, (uk - u) * S.T - dt)); }
   }
   owns() { return this.B.o && this.B.o.t === 0; }
   shootDown() {
