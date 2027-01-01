@@ -17,6 +17,13 @@ const PATIENCE = 4.5; /* secondes balle au pied sur un côté avant de centrer c
 const REACTION = .8; /* secondes entre la jauge adverse pleine et leur tir spécial, au plus tôt */
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
 
+/* Fin de chaque période, en minutes : deux mi-temps, puis deux prolongations de 15 minutes. */
+const FINS = [45, 90, 105, 120];
+/* Temps additionnel : à la fin d'une période, l'action en cours va jusqu'au bout (sortie, ballon perdu, arrêt ou but).
+   calme : secondes après lesquelles on siffle si le ballon est loin du but visé ; max : durée à ne pas dépasser. */
+const ADDITIONNEL = { calme: 14, max: 30 };
+const FETE = 2.8; /* secondes de célébration des vainqueurs */
+
 const FORMATIONS = {
   "2-2-2": [["D", -.42, .19], ["D", .42, .19], ["M", -.5, .47], ["M", .5, .47], ["A", -.3, .75], ["A", .3, .75]],
   "2-3-1": [["D", -.42, .19], ["D", .42, .19], ["M", -.68, .5], ["M", 0, .42], ["M", .68, .5], ["A", 0, .76]],
@@ -36,7 +43,7 @@ const NIVEAUX = {
 const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, NIVEAUX[niveau].x); };
 
 class Match {
-  constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], on = () => {} }) {
+  constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], prolonge = false, on = () => {} }) {
     this.auto = auto; this.on = on; this.mi = mi; this.nv = NIVEAUX[niveau]; this.aj = forme; this.score = [0, 0]; this.reagit();
     this.P = [];
     [[nini, formation], [adv, formationAdv]].forEach(([l, f], t) => l.forEach((j, i) => {
@@ -46,7 +53,7 @@ class Match {
     }));
     this.B = { x: CX, y: H / 2, z: 0, vx: 0, vy: 0, vz: 0, o: null, last: null, prev: null, to: null, shot: false, tried: new Set(), np: null, npt: 0, rot: 0 };
     this.score = [0, 0]; this.tirAdv = 0; this.st = { tirs: [0, 0], cadres: [0, 0], poss: [1, 1] };
-    this.buts = []; this.clock = 0; this.half = 1; this.T = 0;
+    this.buts = []; this.clock = 0; this.half = 1; this.T = 0; this.add = null; this.prolonge = prolonge; /* prolonge : propose des prolongations en cas d'égalité */
     this.in = { x: 0, y: 0 }; this.charge = 0; this.buf = 0; this.ctrl = this.P[5]; this.swT = 0; this.first = 0; this.prot = 0; this.abri = 0; /* court répit du porteur adverse après une récupération ou un tacle évité */ this.corner = null; this.jauge = 0; this.jaugeA = 0; this.elan = elan; this.rival = JAUGE.rival[niveau]; /* elan : vitesse de la jauge de chaque équipe, plus rapide si l'équipe est moins bien notée */ this.cine = 0;
     this.kickoff(0);
   }
@@ -330,12 +337,13 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     this.T += dt; this.swT -= dt; this.first -= dt; if (this.buf > 0) this.buf -= dt; if (this.prot > 0) this.prot -= dt; if (this.abri > 0) this.abri -= dt;
     if (this.charge) this.charge = Math.min(1, this.charge + dt / .75);
     if (this.state === "half" || this.state === "end") return;
-    if (this.state === "goal") { this.tm -= dt; this.moveBall(dt); for (const p of this.P) this.celebrate(p, dt); if (this.tm <= 0) { if (this.clock >= 45 * this.half) this.endHalf(); else this.kickoff(1 - this.goalBy); } return; }
+    if (this.state === "goal") { this.tm -= dt; this.moveBall(dt); for (const p of this.P) this.celebrate(p, dt); if (this.tm <= 0) { if (this.clock >= this.limite()) this.endHalf(); else this.kickoff(1 - this.goalBy); } return; }
+    if (this.state === "fete") { this.tm -= dt; for (const p of this.P) this.fete(p, dt); if (this.tm <= 0) this.termine(); return; }
     if (this.state === "kickoff") { this.tm -= dt; if (this.tm <= 0) { this.state = "play"; this.give(this.taker); this.prot = .9; this.on("sifflet"); } return; }
     this.clock += dt * 45 / this.mi;
-    if (this.state === "out") { this.tm -= dt; if (this.tm <= 0) this.restart(); }
+    if (this.state === "out") { this.tm -= dt; if (this.tm <= 0) { if (this.clock >= this.limite() && this.corner === null) return this.endHalf(); this.restart(); } }
     const B = this.B;
-    if (this.state === "play" && this.clock >= 45 * this.half && !B.shot && this.corner === null) return this.endHalf();
+    if (this.state === "play" && this.clock >= this.limite() && this.additionnel()) return this.endHalf();
     if (B.o) this.st.poss[B.o.t] += dt;
 
     /* chasseurs : par équipe, qui va au ballon */
@@ -395,7 +403,18 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     if (this.state === "play") { this.duel(dt); this.moveBall(dt); this.touch(dt); }
   }
   go(p, x, y, v, hard) { const dx = x - p.x, dy = y - p.y, d = hyp(dx, dy); if (d < 2) return [[0, 0], v]; return [[dx / d, dy / d], hard ? v : Math.min(v, d * 4.5)]; }
-  give(p) { const B = this.B, perdu = p.t && B.last && B.last.t === 0; if (p.t && B.last && B.last.t === 0) this.calmeT = this.T + this.lv.p; if (B.last && B.last !== p) B.prev = B.last.t === p.t ? B.last : null; if (B.last && B.last !== p) p.t ? this.plusA(B.last.t ? JAUGE.passe : JAUGE.ballon) : this.plus(B.last.t ? JAUGE.ballon : JAUGE.passe); Object.assign(B, { o: p, sh: null, sp: null, last: p, to: null, shot: false, z: 0, vz: 0 }); p.hold = 0; p.dt = rnd(.1, .25) * (p.t ? this.lv.d : 1); this.abri = perdu ? .5 : 0; if (perdu) this.relais(); if (!p.t && !this.auto) { this.ctrl = p; } }
+  /* temps additionnel : renvoie vrai quand l'action est terminée */
+  limite() { return FINS[this.half - 1]; }
+  additionnel() {
+    const B = this.B, q = B.o || B.last;
+    if (!this.add) { if (B.o && B.o.role === "G") return true; this.add = { t: q ? q.t : 0, T: this.T, fin: 0 }; this.on("additionnel"); }
+    const a = this.add, d = this.T - a.T; if (a.fin) return this.T >= a.fin;
+    if (B.shot || B.sp || this.charge) return false;
+    return d > ADDITIONNEL.max || d > ADDITIONNEL.calme && this.prog(a.t, B.y) < .6;
+  }
+  acheve(s = .5) { if (this.add && !this.add.fin) this.add.fin = this.T + s; }
+  minute() { const l = this.limite(), m = Math.floor(this.clock); return m < l ? m : this.add || this.clock > l ? `${l}+${m - l + 1}` : l; }
+  give(p) { if (this.add && (p.t !== this.add.t || p.role === "G")) this.acheve(); const B = this.B, perdu = p.t && B.last && B.last.t === 0; if (p.t && B.last && B.last.t === 0) this.calmeT = this.T + this.lv.p; if (B.last && B.last !== p) B.prev = B.last.t === p.t ? B.last : null; if (B.last && B.last !== p) p.t ? this.plusA(B.last.t ? JAUGE.passe : JAUGE.ballon) : this.plus(B.last.t ? JAUGE.ballon : JAUGE.passe); Object.assign(B, { o: p, sh: null, sp: null, last: p, to: null, shot: false, z: 0, vz: 0 }); p.hold = 0; p.dt = rnd(.1, .25) * (p.t ? this.lv.d : 1); this.abri = perdu ? .5 : 0; if (perdu) this.relais(); if (!p.t && !this.auto) { this.ctrl = p; } }
 
   /* distance de jeu : le ballon dessiné sur le côté reste prenable devant les pieds du porteur */
   portee(p) { const B = this.B, o = B.o, d = hyp(p.x - B.x, p.y - B.y); return o && o.role !== "G" ? Math.min(d, hyp(p.x - o.x - o.fx * 8.5, p.y - o.y - o.fy * 8.5)) : d; }
@@ -433,7 +452,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
         B.tried.add(p);
         if (B.shot) {
           if (B.sp ? !B.sp.arret : rnd() > (p.t ? cl(.92 + .025 * this.k, .79, .96) : cl(.96 - .03 * this.k, .77, .975)) + .056 + (p.def - 80) * GANT.a - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
-          this.st.cadres[B.last.t]++; p.s.arr++; if (B.last.t) { this.plus(JAUGE.arret); this.plusA(JAUGE.cadre); } else { this.plus(JAUGE.cadre); this.plusA(JAUGE.arret); } const sh = B.last; this.on("arret", { p, sh });
+          this.st.cadres[B.last.t]++; p.s.arr++; if (B.last.t) { this.plus(JAUGE.arret); this.plusA(JAUGE.cadre); } else { this.plus(JAUGE.cadre); this.plusA(JAUGE.arret); } const sh = B.last; this.on("arret", { p, sh }); this.acheve(.7);
           if (sp > 400 && rnd() < .62) {
             const wide = Math.abs(B.x - CX) > 36 && rnd() < .65, s = Math.sign(wide ? B.x - CX : B.x - p.x) || 1, away = p.t ? 1 : -1;
             Object.assign(B, { vx: s * (wide ? 290 : rnd(90, 190)), vy: away * (wide ? -120 : rnd(40, 130)), vz: rnd(20, 90), shot: false, last: p, prev: null, to: null, np: p, npt: .5 }); this.relais(); return; }
@@ -492,6 +511,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     this.state = "out"; this.tm = type === "corner" ? 1.7 : 1; this.outType = type; this.B.shot = false; this.B.sp = null; this.B.to = null; this.charge = 0; this.buf = 0;
     Object.assign(this.B, { x, y, z: 0, vx: 0, vy: 0, vz: 0, last: this.team(t)[1], prev: null });
     this.taker = type === "six" ? this.team(t)[0] : this.team(t).filter(p => p.role !== "G" && (type !== "corner" || p.role !== "A" || true)).sort((a, b) => hyp(a.x - x, a.y - y) - hyp(b.x - x, b.y - y))[0];
+    if (this.clock >= this.limite()) { this.corner = null; this.tm = .7; return; } /* temps écoulé : le ballon est sorti, l'action est finie */
     this.corner = type === "corner" ? t : null; this.on(type, { t });
   }
   restart() {
@@ -504,15 +524,40 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     const B = this.B, viaTir = B.shot || B.sh, last = B.o ? B.o : B.last && B.last.t !== t && B.sh && B.sh.t === t ? B.sh : B.last; let own = last && last.t !== t, sc = own ? last : B.o || last, as = !own && B.prev && B.prev !== sc && B.prev.t === t ? B.prev : null;
     this.score[t]++; if (!t) this.plus(JAUGE.but); this.reagit(); B.sp = null; this.state = "goal"; this.goalBy = t; this.tm = 3.4; this.corner = null; this.charge = 0; B.o = null; B.vy = B.vy || (t ? 80 : -80); B.shot = false;
     if (!own) { sc.s.but++; if (as) as.s.pd++; if (!viaTir) this.st.tirs[t]++; } this.st.cadres[t]++;
-    this.scorer = own ? null : sc; const b = { t, nom: sc.nom, n: sc.n, own, pd: as && as.nom, m: Math.min(90, Math.floor(this.clock) + 1) }; this.buts.push(b); this.on("but", b);
+    this.scorer = own ? null : sc; const b = { t, nom: sc.nom, n: sc.n, own, pd: as && as.nom, m: this.clock >= this.limite() ? this.minute() : Math.floor(this.clock) + 1 }; this.buts.push(b); this.on("but", b);
   }
   celebrate(p, dt) {
     let tx = 0, ty = 0; if (p.t === this.goalBy && this.scorer && p.role !== "G") { const s = this.scorer, c = p === s ? [s.x > CX ? W - 26 : 26, this.goalY(s.t) + (s.t ? -40 : 40)] : [s.x + (p.i % 3 - 1) * 17, s.y + (p.i > 3 ? 15 : -14)], d = hyp(c[0] - p.x, c[1] - p.y); if (d > 6) { tx = (c[0] - p.x) / d * 105; ty = (c[1] - p.y) / d * 105; } p.joy = 1; }
     p.vx += (tx - p.vx) * dt * 6; p.vy += (ty - p.vy) * dt * 6; p.x += p.vx * dt; p.y += p.vy * dt; const s = hyp(p.vx, p.vy); p.ph += s * dt * .17; p.slide = 0; p.dive = 0; p.stun = 0; p.debout = 0;
     if (s > 16) { p.fx = p.vx / s; p.fy = p.vy / s; } else if (p.joy) { p.fx = 0; p.fy = 1; } if (this.tm <= dt) p.joy = 0;
   }
-  endHalf() { this.charge = 0; if (this.half === 1) { this.clock = 45; this.state = "half"; this.on("mi-temps"); } else { this.clock = 90; this.state = "end"; this.on("fin"); } }
-  second() { this.half = 2; this.clock = 45; this.kickoff(1); }
+  endHalf() {
+    const nul = this.score[0] === this.score[1]; this.charge = 0; this.clock = this.limite(); this.add = null; this.cine = 0;
+    if (this.half % 2) { this.state = "half"; this.on("mi-temps"); return; }
+    if (this.half === 2 && nul && this.prolonge) { this.state = "half"; this.on("egalite"); return; }
+    this.siffle();
+  }
+  /* période suivante : seconde mi-temps ou prolongations */
+  second() { this.half++; this.clock = FINS[this.half - 2]; this.add = null; this.kickoff(this.half % 2 ? 0 : 1); }
+  /* coup de sifflet final : les vainqueurs se rejoignent autour du meilleur d'entre eux, puis le match se termine */
+  siffle() {
+    const B = this.B, [a, b] = this.score; this.gagne = a > b ? 0 : b > a ? 1 : -1; this.cine = 0; Object.assign(B, { o: null, to: null, shot: false, sp: null, vx: 0, vy: 0, z: 0 });
+    for (const p of this.P) { p.joy = 0; p.slide = p.dive = p.stun = p.debout = 0; }
+    if (this.gagne >= 0) {
+      const l = this.team(this.gagne).filter(p => p.role !== "G"), n = this.notes(this.gagne), g = p => n.find(x => x.n === p.n).note; l.sort((p, q) => hyp(p.x - B.x, p.y - B.y) - hyp(q.x - B.x, q.y - B.y));
+      const h = this.heros = l.slice(0, 3).sort((p, q) => g(q) - g(p))[0]; this.foyer = { x: cl(h.x, 70, W - 70), y: cl(h.y, 130, H - 130) }; l.filter(p => p !== h).forEach((p, i) => p.rang = i);
+    }
+    this.state = "fete"; this.tm = this.gagne < 0 ? 1.1 : FETE; this.on("fin", { t: this.gagne });
+  }
+  fete(p, dt) {
+    let tx = 0, ty = 0, v = 0; const f = this.foyer;
+    if (p.t === this.gagne) {
+      p.joy = 1; if (p.role !== "G") { const a = p.rang * 1.2566 - 1.57, x = p === this.heros ? f.x : f.x + Math.cos(a) * 34, y = p === this.heros ? f.y : f.y + Math.sin(a) * 27 + 3, d = hyp(x - p.x, y - p.y); if (d > 5) { v = Math.min(210, 60 + d * 2.2); tx = (x - p.x) / d * v; ty = (y - p.y) / d * v; } }
+    } else if (f) { const d = hyp(p.x - f.x, p.y - f.y) || 1; if (d < 75) { tx = (p.x - f.x) / d * 55; ty = (p.y - f.y) / d * 55; } } /* les battus laissent la place */
+    p.vx += (tx - p.vx) * Math.min(1, dt * 9); p.vy += (ty - p.vy) * Math.min(1, dt * 9); p.x = cl(p.x + p.vx * dt, 6, W - 6); p.y = cl(p.y + p.vy * dt, 2, H - 2);
+    const s = hyp(p.vx, p.vy); p.ph += s * dt * .17; if (s > 16) { p.fx = p.vx / s; p.fy = p.vy / s; } else { p.fx = 0; p.fy = 1; }
+  }
+  termine() { this.state = "end"; this.on("termine"); }
   /* Notes sur 10, dans l'esprit MPG */
   notes(t) {
     const enc = this.score[1 - t], dif = this.score[t] - enc;
