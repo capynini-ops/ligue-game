@@ -25,7 +25,7 @@ const ADDITIONNEL = { calme: 14, max: 30 };
 /* Tirs au but. lu : chance que le gardien adverse parte du bon côté ; indice : chance que la course d'élan adverse trahisse à coup sûr le côté visé, sinon elle part d'un côté au hasard ;
    rate : chance que l'adversaire manque le cadre ; large : part de la demi-largeur du but que l'on peut viser. */
 const TAB = { lu: { facile: .3, normal: .4, expert: .48 }, indice: { facile: .55, normal: .35, expert: .2 }, rate: { facile: .1, normal: .06, expert: .03 }, large: .84, point: 76 };
-const FETE = 2.8; /* secondes de célébration des vainqueurs */
+const FETE = 3; /* secondes de célébration des vainqueurs */
 
 const FORMATIONS = {
   "2-2-2": [["D", -.42, .19], ["D", .42, .19], ["M", -.5, .47], ["M", .5, .47], ["A", -.3, .75], ["A", .3, .75]],
@@ -72,7 +72,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     Object.assign(this.B, { x: CX, y: H / 2, z: 0, vx: 0, vy: 0, vz: 0, o: null, to: null, shot: false, last: null, prev: null });
     for (const p of this.P) {
       p.x = CX + p.bx * W * .44; p.y = this.yOf(p.t, p.i ? Math.min(.45, p.by * .6 + .03) : .02);
-      p.vx = p.vy = p.stun = p.slide = p.dive = p.debout = 0; p.fx = 0; p.fy = p.t ? 1 : -1;
+      p.vx = p.vy = p.stun = p.slide = p.dive = p.debout = 0; p.peine = null; p.fx = 0; p.fy = p.t ? 1 : -1;
     }
     const k = this.team(t).filter(p => p.role === "A")[0]; k.x = CX; k.y = H / 2 + (t ? -9 : 9); this.taker = k;
     if (!t) this.ctrl = k;
@@ -548,10 +548,14 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   /* coup de sifflet final : les vainqueurs se rejoignent autour du meilleur d'entre eux, puis le match se termine */
   siffle() {
     const B = this.B, [a, b] = this.tab ? this.tab.l.map(l => l.filter(r => r).length) : this.score; this.gagne = a > b ? 0 : b > a ? 1 : -1; this.cine = 0; Object.assign(B, { o: null, to: null, shot: false, sp: null, vx: 0, vy: 0, z: 0 });
-    for (const p of this.P) { p.joy = 0; p.slide = p.dive = p.stun = p.debout = 0; }
+    for (const p of this.P) { p.joy = 0; p.peine = null; p.slide = p.dive = p.stun = p.debout = 0; }
     if (this.gagne >= 0) {
       const l = this.team(this.gagne).filter(p => p.role !== "G"), n = this.notes(this.gagne), g = p => n.find(x => x.n === p.n).note; l.sort((p, q) => hyp(p.x - B.x, p.y - B.y) - hyp(q.x - B.x, q.y - B.y));
       const gd = this.tab && this.tab.r === "arret" && this.tab.g.t === this.gagne ? this.tab.g : null, h = this.heros = gd || l.slice(0, this.tab ? 1 : 3).sort((p, q) => g(q) - g(p))[0]; /* aux tirs au but : le gardien décisif ou le dernier tireur */ this.foyer = { x: cl(h.x, 70, W - 70), y: cl(h.y, 130, H - 130) }; l.filter(p => p !== h).forEach((p, i) => p.rang = i);
+    }
+    if (this.gagne >= 0) { /* les battus : chacun sa peine, après un instant d'abattement */
+      const l = this.team(1 - this.gagne).sort(() => rnd() - .5), poses = ["quatre", "genoux", "mains", "assis", "tete", "genoux", "mains"].sort(() => rnd() - .5);
+      l.forEach((p, i) => { const serre = l.some(q => q !== p && hyp(q.x - p.x, q.y - p.y) < 30); p.chagrin = poses[i] === "quatre" && serre ? "genoux" : poses[i]; p.attente = rnd(.15, .9); p.sx = rnd() < .5 ? -1 : 1; });
     }
     this.state = "fete"; this.tm = this.gagne < 0 ? 1.1 : FETE; this.on("fin", { t: this.gagne });
   }
@@ -559,7 +563,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     let tx = 0, ty = 0, v = 0; const f = this.foyer;
     if (p.t === this.gagne) {
       p.joy = 1; if (p.role !== "G" || p === this.heros) { const a = p.rang * (this.heros.role === "G" ? 1.0472 : 1.2566) - 1.57, x = p === this.heros ? f.x : f.x + Math.cos(a) * 34, y = p === this.heros ? f.y : f.y + Math.sin(a) * 27 + 3, d = hyp(x - p.x, y - p.y); if (d > 5) { v = Math.min(210, 60 + d * 2.2); tx = (x - p.x) / d * v; ty = (y - p.y) / d * v; } }
-    } else if (f) { const d = hyp(p.x - f.x, p.y - f.y) || 1; if (d < 75) { tx = (p.x - f.x) / d * 55; ty = (p.y - f.y) / d * 55; } } /* les battus laissent la place */
+    } else if (f) { const d = hyp(p.x - f.x, p.y - f.y) || 1; p.attente -= dt; if (!p.peine && d < 72) { tx = (p.x - f.x) / d * 95; ty = (p.y - f.y) / d * 95; } else if (p.attente <= 0) p.peine = p.chagrin; } /* les battus laissent la place, puis s'effondrent */
     p.vx += (tx - p.vx) * Math.min(1, dt * 9); p.vy += (ty - p.vy) * Math.min(1, dt * 9); p.x = cl(p.x + p.vx * dt, 6, W - 6); p.y = cl(p.y + p.vy * dt, 2, H - 2);
     const s = hyp(p.vx, p.vy); p.ph += s * dt * .17; if (s > 16) { p.fx = p.vx / s; p.fy = p.vy / s; } else { p.fx = 0; p.fy = 1; }
   }
@@ -573,7 +577,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   }
   tour() {
     const T = this.tab, B = this.B, t = T.t = (T.n + T.premier) % 2, l = T.ordre[t], p = T.p = l[Math.floor(T.n / 2) % l.length], g = T.g = this.team(1 - t)[0]; this.charge = 0; T.r = null;
-    for (const q of this.P) { q.vx = q.vy = q.stun = q.slide = q.dive = q.debout = q.joy = 0; q.x = CX + (q.t ? 1 : -1) * (22 + q.i * 17); q.y = H / 2 + 3; q.fx = 0; q.fy = -1; }
+    for (const q of this.P) { q.vx = q.vy = q.stun = q.slide = q.dive = q.debout = q.joy = 0; q.peine = null; const arr = q.i > 3; q.x = CX + (q.t ? 1 : -1) * (arr ? 30 + (q.i - 4) * 24 : 18 + q.i * 24); q.y = H / 2 - (arr ? 2 : 19); q.fx = 0; q.fy = -1; }
     Object.assign(g, { x: CX, y: 4, fy: 1 }); Object.assign(B, { x: CX, y: TAB.point, z: 0, vx: 0, vy: 0, vz: 0, o: null, to: null, last: p, shot: false, sp: null });
     if (t) { /* l'adversaire choisit son tir ; il part du côté opposé à celui qu'il vise, en principe */
       const c = rnd() < .12 ? 0 : rnd() < .5 ? -1 : 1, i = rnd() < TAB.indice[this.nvNom] ? c : rnd() < .5 ? -1 : 1, rate = rnd() < TAB.rate[this.nvNom];
@@ -585,7 +589,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   coteGardien() { return Math.abs(this.in.x) < .35 ? 0 : Math.sign(this.in.x); }
   pasTab(dt) {
     const T = this.tab, B = this.B, p = T.p, g = T.g; T.tm -= dt;
-    for (const q of this.P) if (q.dive > 0 && T.ph === "apres" && T.tm < .5) q.dive = 0;
+    for (const q of this.P) if (q.dive > 0 && T.ph === "apres" && T.tm < .6) { q.dive = 0; if (T.r === "but") q.peine = "genoux"; } /* le gardien battu se relève à genoux */
     if (T.ph === "place" && T.tm <= 0) { if (T.t) { T.ph = "course"; T.tm = T.duree = .85; } else { T.ph = "vise"; this.on("vise", p); } }
     else if (T.ph === "course") {
       const u = cl(1 - T.tm / T.duree, 0, 1), x0 = CX + T.elan * 17, y0 = TAB.point + 38, k = T.t ? cl((u - .35) / .65, 0, 1) : u, x = x0 + (CX + T.elan * 3 - x0) * k, y = y0 + (TAB.point + 8 - y0) * k; p.ph += hyp(x - p.x, y - p.y) * .17; p.vx = (x - p.x) / dt; p.vy = (y - p.y) / dt; p.fx = -T.elan * .5; p.fy = -.85; p.x = x; p.y = y;
@@ -611,7 +615,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     T.gx = sauve ? T.tx - c * 16 : c === zone && c ? CX + c * Math.max(8, a - rnd(32, 38)) : CX + c * rnd(24, 34);
     T.ph = "vol"; T.tm = T.duree = .52 - .16 * T.pw; this.on("frappe", p);
   }
-  finTab() { const T = this.tab; T.l[T.t].push(T.r === "but" ? 1 : 0); T.ph = "apres"; T.tm = 1.25; if (T.r === "but") T.p.joy = 1; T.p.fx = 0; T.p.fy = T.r === "but" ? 1 : -1; this.on("resultat", { t: T.t, r: T.r, p: T.p, g: T.g }); }
+  finTab() { const T = this.tab; T.l[T.t].push(T.r === "but" ? 1 : 0); T.ph = "apres"; T.tm = 1.25; if (T.r === "but") T.p.joy = 1; T.p.fx = 0; T.p.fy = 1; if (T.r !== "but") { T.p.peine = ["mains", "genoux", "tete", "quatre"][Math.floor(rnd(4))]; if (T.r === "arret" && !T.g.dive) T.g.joy = 1; } else if (!T.g.dive) T.g.peine = "tete"; this.on("resultat", { t: T.t, r: T.r, p: T.p, g: T.g }); }
   /* cinq tirs chacun, puis mort subite ; on s'arrête dès que l'écart ne peut plus être rattrapé */
   decide() {
     const [x, y] = this.tab.l, s = l => l.reduce((a, r) => a + r, 0), a = s(x), b = s(y); if (x.length >= 5 && y.length >= 5) return x.length === y.length && a !== b;

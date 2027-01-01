@@ -75,16 +75,16 @@ const Px = {
   /* ---------- Joueurs ---------- */
   CH: ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001010010010", "111101111101111", "111101111001111"],
   sprite(p, k, look) {
-    const sol = p.slide > 0 ? "g" : p.dive > 0 ? "p" : "", v = hyp(p.vx, p.vy), joie = p.joy && v < 16, dir = Math.round(Math.atan2(p.fy, p.fx) / (Math.PI / 4)) & 7, ph = v < 16 ? 8 : Math.floor(((p.ph / 6.2832) % 1 + 1) % 1 * 8), id = p.t * 7 + p.i, cle = sol ? `${id}${sol}${(p.sx || .01) > 0 ? 1 : 0}` : joie ? `${id}j` : `${id}_${dir}_${ph}`;
-    let s = this.spr.get(cle); if (s) return s; if (this.neufs > 5 && !sol && !joie) { s = this.spr.get(`${id}_${dir}_8`) || this.spr.get(`${id}_${dir}_0`) || p.dern; if (s) return s; } this.neufs++;
-    const K = this.K * 1.1, S = 4, w = Math.ceil((sol ? 100 : 46) * K) + 2, h = Math.ceil((sol ? 62 : 62) * K) + 2, ox = Math.round(w / 2), oy = h - Math.round((sol ? 16 : 5) * K) - 1, [g, x] = this.neuve(w * S, h * S), a = dir * Math.PI / 4;
-    x.scale(S * K, S * K); x.translate(ox / K, oy / K); const f = { x: 0, y: 0, t: p.t, i: p.i, n: p.n, px: 1, fx: sol ? p.fx : joie ? 0 : Math.cos(a), fy: sol ? p.fy : joie ? 1 : Math.sin(a), ph: ph * Math.PI / 4 + .2, vx: ph < 8 ? 80 : 0, vy: 0, slide: sol === "g" ? 1 : 0, dive: sol === "p" ? 1 : 0, sx: p.sx, joy: joie };
+    const sol = p.peine ? "" : p.slide > 0 ? "g" : p.dive > 0 ? "p" : "", large = p.peine === "quatre", v = hyp(p.vx, p.vy), joie = !p.peine && p.joy && v < 16, dir = Math.round(Math.atan2(p.fy, p.fx) / (Math.PI / 4)) & 7, ph = v < 16 ? 8 : Math.floor(((p.ph / 6.2832) % 1 + 1) % 1 * 8), id = p.t * 7 + p.i, cle = p.peine ? `${id}t${p.peine}${large && p.sx < 0 ? 0 : 1}` : sol ? `${id}${sol}${(p.sx || .01) > 0 ? 1 : 0}` : joie ? `${id}j` : `${id}_${dir}_${ph}`;
+    let s = this.spr.get(cle); if (s) return s; if (this.neufs > 5 && !sol && !joie && !p.peine) { s = this.spr.get(`${id}_${dir}_8`) || this.spr.get(`${id}_${dir}_0`) || p.dern; if (s) return s; } this.neufs++;
+    const K = this.K * 1.1, S = 4, w = Math.ceil((sol ? 100 : large ? 58 : 46) * K) + 2, h = Math.ceil((sol ? 62 : 62) * K) + 2, ox = Math.round(w / 2), oy = h - Math.round((sol ? 16 : 5) * K) - 1, [g, x] = this.neuve(w * S, h * S), a = dir * Math.PI / 4;
+    x.scale(S * K, S * K); x.translate(ox / K, oy / K); const f = { x: 0, y: 0, t: p.t, i: p.i, n: p.n, px: 1, fx: sol ? p.fx : joie ? 0 : Math.cos(a), fy: sol ? p.fy : joie ? 1 : Math.sin(a), ph: ph * Math.PI / 4 + .2, vx: ph < 8 ? 80 : 0, vy: 0, slide: sol === "g" ? 1 : 0, dive: sol === "p" ? 1 : 0, sx: p.sx, joy: joie, peine: p.peine };
     joueur(x, f, k, look); x.setTransform(1, 0, 0, 1, 0, 0); const d = x.getImageData(0, 0, w * S, h * S).data, [o, c] = this.neuve(w, h), r = c.createImageData(w, h), D = r.data, vu = new Map();
     for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) { vu.clear(); let b = -1, m = 0, vide = 0; for (let e = 0; e < S; e++) for (let u = 0; u < S; u++) { const q = ((i * S + e) * w * S + j * S + u) * 4; if (d[q + 3] < 110) { vide++; continue; } const t = d[q] >> 4 << 8 | d[q + 1] >> 4 << 4 | d[q + 2] >> 4, n = (vu.get(t) || 0) + 1; vu.set(t, n); if (n > m) { m = n; b = q; } } if (vide < S * S * .56 && b >= 0) { const t = (i * w + j) * 4; D[t] = d[b]; D[t + 1] = d[b + 1]; D[t + 2] = d[b + 2]; D[t + 3] = 255; } }
     /* contour sombre */
     const plein = (i, j) => i >= 0 && j >= 0 && i < h && j < w && D[(i * w + j) * 4 + 3] === 255, bord = []; for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) if (!plein(i, j) && (plein(i - 1, j) || plein(i + 1, j) || plein(i, j - 1) || plein(i, j + 1))) bord.push((i * w + j) * 4); for (const t of bord) { D[t] = 8; D[t + 1] = 26; D[t + 2] = 44; D[t + 3] = 254; }
     c.putImageData(r, 0, 0);
-    if (!sol) {
+    if (!sol && !p.peine) {
       const q = (a, b, l, m, col) => { c.fillStyle = col; c.fillRect(a, b, l, m); };
       if (f.fy < .35) { /* numéro en chiffres de 3 x 5 */ const t = String(p.n), l = t.length * 4 - 1, y = Math.round(oy - 25.5 * K), x0 = Math.round(ox - l / 2); if (k.k === "raies" && k.fam !== "bleu") q(x0 - 2, y - 1, l + 4, 7, k.a); else if (k.k !== "uni" && k.k !== "manches") q(x0 - 1, y - (k.fn ? 1 : 0), l + 2, k.fn ? 7 : 5, k.fn || k.a); [...t].forEach((n, i) => [...this.CH[+n]].forEach((b, e) => b === "1" && q(x0 + i * 4 + e % 3, y + Math.floor(e / 3), 1, 1, k.num))); }
       if (f.fy > -.35) { /* yeux */ const y = Math.round(oy - 35 * K), e = ox + f.fx * 3.6 * K, m = Math.max(1.2, 2.2 * K), cote = Math.abs(f.fx) > .55; for (const s of cote ? [Math.sign(f.fx) * .5] : [-1, 1]) q(Math.floor(e + s * m), y, 1, 2, "#17110e"); }
@@ -98,6 +98,12 @@ function viseTab(X, Y, p) {
   const T = M.tab, t = calme ? 0 : Math.floor(performance.now() / 250) % 2;
   if (T.ph === "vise") { const a = X(CX + cl(M.in.x, -1, 1) * GW * TAB.large), b = Y(0) - Math.round((6 + (M.charge || .3) * 22) * Px.K), c = M.charge > .93 ? "#ff5340" : "#ffd23d"; for (const s of [-1, 1]) { p(a + s * 6 - (s > 0 ? 3 : 0), b, 4, 1, "#050f2a"); p(a + s * 6 - (s > 0 ? 3 : 0), b - 1, 4, 1, c); p(a, b + s * 6 - (s > 0 ? 3 : 0), 1, 4, c); } p(a - 1, b - 1, 2, 2, "#fff"); }
   if (T.t && (T.ph === "place" || T.ph === "course")) { const c = M.coteGardien(), b = Y(4) - Math.round(24 * Px.K); for (const s of [-1, 1]) { const a = X(CX) + s * Math.round(30 * Px.K), o = c === s; for (let i = 0; i < 6; i++) { const h = 11 - i * 2, x = a + s * (i + (o ? t : 0)); p(x, b - (h >> 1) - 1, 1, h + 2, "#050f2a"); p(x, b - (h >> 1), 1, h, o ? "#ffd23d" : "#ffffff"); } } }
+}
+/* larmes : deux filets de gouttes sous le visage, et une petite flaque à quatre pattes */
+function larmes(p, e, a, b, t) {
+  const k = Px.K * 1.1, d = e.sx < 0 ? -1 : 1, [x, y, l] = { mains: [0, -28, 3.6], genoux: [0, -19, 2.4], tete: [0, -25, 2.2], assis: [0, -12, 2.6], quatre: [13.5 * d, -5, 1.4] }[e.peine], sol = b + 1;
+  for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const u = calme ? .4 : (t * 1.5 + i * .5 + (s > 0 ? .25 : 0) + e.i * .37) % 1, v = b + Math.round(y * k) + Math.round(u * u * -y * k * .9); if (v < sol) { const h = a + Math.round((x + s * (l + u * 1.5)) * k); p(h, v, 1, 2, "#7fd4ff"); p(h, v, 1, 1, "#e6f8ff"); } }
+  if (e.peine === "quatre") { const h = a + Math.round(x * k); p(h - 3, sol, 7, 1, "#7fd4ff"); p(h - 1, sol - 1, 3, 1, "#c4ecff"); }
 }
 function dessinePx(dt) {
   const c = Px.c, { vw, vh, mx, w, h, d } = V, B = M.B, K = Px.K, P = Px.P, im = Px.im, LW = Px.lo.width, LH = Px.lo.height; Px.neufs = 0; c.imageSmoothingEnabled = false;
@@ -119,7 +125,7 @@ function dessinePx(dt) {
   let av = false; const devant = () => { pot(zero, "#dfe6f5"); av = true; };
   for (const e of [...M.P, B].sort((a, b) => a.y - b.y)) {
     if (!av && e.y >= 0) devant(); if (e === B) { const i = im.balle[Math.floor(B.rot * .9) & 3], n = i.width; if (B.sp) { p(X(B.x) - n, Y(B.y - B.z) - n, n * 2, n + 2, "rgba(255,210,61,.35)"); } c.drawImage(i, X(B.x) - (n >> 1), Y(B.y - B.z) - n + 1); continue; }
-    const a = X(e.x), b = Y(e.y); if (a < -40 || a > LW + 40 || b < -10 || b > LH + 60) continue; const s = Px.sprite(e, e.i ? kits[e.t] : e.t ? KITS.gardienAdv : KITS.gardien, looks[e.t][e.i]); om(a + 1, b, e.slide > 0 || e.dive > 0 ? 11 : 6); const saut = e.joy && hyp(e.vx, e.vy) < 16 && !calme ? Math.round(Math.abs(Math.sin(t * 9 + e.i)) * 5) : 0; c.drawImage(s, a - s.ox, b - s.oy - saut);
+    const a = X(e.x), b = Y(e.y); if (a < -40 || a > LW + 40 || b < -10 || b > LH + 60) continue; const s = Px.sprite(e, e.i ? kits[e.t] : e.t ? KITS.gardienAdv : KITS.gardien, looks[e.t][e.i]); om(a + 1, b, !e.peine && (e.slide > 0 || e.dive > 0) ? 11 : e.peine === "quatre" ? 12 : 6); const saut = e.joy && hyp(e.vx, e.vy) < 16 && !calme ? Math.round(Math.abs(Math.sin(t * 9 + e.i)) * 5) : 0; const sanglot = e.peine && e.peine !== "tete" && !calme && Math.sin(t * 11 + e.i * 2) > .35 ? 1 : 0; c.drawImage(s, a - s.ox, b - s.oy - saut + sanglot); if (e.peine) larmes(p, e, a, b, t);
     if (e.debout > 0) for (let i = -2; i < 3; i++) { const g = Math.atan2(e.sy, e.sx) + i * .38; p(a + Math.round(Math.cos(g) * 11), b - 3 + Math.round(Math.sin(g) * 7), 2, 1, "#ffffff"); }
     if (e.stun > .2 && e.slide <= 0) for (let i = 0; i < 3; i++) p(a + Math.round(Math.cos(t * 8 + i * 2.1) * 6), b - Math.round(46 * K) + Math.round(Math.sin(t * 8 + i * 2.1) * 2), 1, 1, "#ffd23d");
   }

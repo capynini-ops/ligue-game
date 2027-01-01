@@ -101,4 +101,5 @@ Modifier `releve-mpg-ea.csv`, lancer `python3 outils-jeu/notes.py`, puis vérifi
 - Le jeu doit être ouvert par un serveur, sinon la musique n'est pas calculée en arrière-plan.
 - L'apparence iPhone et la lecture automatique du son sur iPhone n'ont jamais été vérifiées.
 - Aperçu du lien (WhatsApp et autres) : balises `og:` en tête de `index.html`, image `jeu/apercu-lien.png` (1200 × 630, à garder sous 300 Ko). Si l’image change, augmenter le `?v=` de son adresse, sinon les messageries gardent l’ancienne.
-- TEMPORAIRE (1.5.1) : bouton « Test : tirs au but » sur l’accueil, à retirer quand Axel le dira : `#testTab` dans `index.html` (bouton et style), `testTab()` et `info.test` dans `jeu.js`.
+- Bouton « Séance de tirs au but » de l'accueil : `seule()` lance une séance sans match (`info.seance`), contre le prochain adversaire, sans rien enregistrer.
+- Tristesse des battus (1.6) : `p.peine` vaut `tete`, `mains`, `genoux`, `assis` ou `quatre`. Attribuée par `siffle()` à la fin d'un match ou d'une séance, et par `finTab()` au tireur qui manque ou au gardien battu. Dessin : `triste()` (jeu.js), larmes : `larmes()` (pixel.js).

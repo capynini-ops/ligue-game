@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.5.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.6"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -195,7 +195,31 @@ function tete(c, p, l, x, y) {
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
   for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1 - (l.sg || 0) / 2, y - 2.1, 2.2 + (l.sg || 0), .6 + (l.sg || 0)); }
 }
+/* joueur battu : tete (debout, tête baissée), mains (visage dans les mains), genoux, assis (tête sur les genoux), quatre (à quatre pattes, de profil) */
+function triste(c, p, k, l) {
+  const peau = l.sk, gant = k === KITS.gardien || k === KITS.gardienAdv, pied = p.t ? "#1b1b1b" : "#e9f0ff", baisse = { ...p, fx: 0, fy: -1, ph: 0 };
+  const trait = (col, w, ...q) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.beginPath(); q.forEach((a, i) => i ? c.lineTo(...a) : c.moveTo(...a)); c.stroke(); };
+  const torse = (y, h = 15) => { c.save(); c.beginPath(); c.roundRect(-7.2, y, 14.4, h, 4); c.clip(); c.translate(0, y); maillot(c, k, 14.4, 15); c.fillStyle = "rgba(0,0,0,.13)"; c.fillRect(3.6, 0, 4, h); c.restore(); }, short = (y, h = 6.5) => { c.fillStyle = k.sh; c.beginPath(); c.roundRect(-6.4, y, 12.8, h, 2); c.fill(); };
+  const manche = k.k === "manches" ? k.b : k.a, main = (x, y) => { c.fillStyle = gant ? "#1c2233" : peau; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }, bras = (q, a, b, d) => { trait(gant ? manche : peau, 2.9, a, b, d); trait(manche, 4.2, a, [a[0] + (b[0] - a[0]) * .6, a[1] + (b[1] - a[1]) * .6]); main(...d); };
+  /* tête penchée en avant : on voit surtout les cheveux, et un peu de visage dessous */
+  const penche = (x, y) => { c.fillStyle = peau; c.beginPath(); c.ellipse(x, y + 3.4, 5, 4.4, 0, 0, 7); c.fill(); c.save(); c.beginPath(); c.rect(x - 20, y - 24, 40, 27); c.clip(); tete(c, baisse, { ...l, nu: 0, locks: 0 }, x, y); c.restore(); };
+  c.save(); c.translate(p.x, p.y); const o = p.peine;
+  if (o === "tete" || o === "mains") {
+    for (const q of [-1, 1]) { trait(peau, 3.4, [q * 3, -12], [q * 3, -7]); trait(k.so, 3.4, [q * 3, -7], [q * 3, -2.5]); trait(pied, 3, [q * 3, -1], [q * 3.3, .2]); } short(-16);
+    if (o === "tete") { torse(-28.5, 14.5); for (const q of [-1, 1]) bras(q, [q * 6.8, -24.5], [q * 7.6, -18.5], [q * 5.4, -12.5]); penche(0, -31); }
+    else { torse(-28.5, 14.5); tete(c, { ...p, fx: 0, fy: 1, ph: 0 }, l, 0, -33.5); const o2 = gant ? "#1c2233" : melange(peau, "#3a1408", .3), doigt = gant ? "#3a4258" : melange(peau, "#3a1408", .12); c.fillStyle = peau; c.fillRect(-4, -32, 8, 4); for (const q of [-1, 1]) { trait(manche, 4.2, [q * 6.8, -24.5], [q * 9.2, -21.5]); trait(gant ? manche : o2, 3, [q * 9, -22.5], [q * 4.2, -30.5]); c.fillStyle = o2; c.beginPath(); c.roundRect(q > 0 ? .5 : -6, -37.4, 5.5, 7.6, 1.6); c.fill(); c.fillStyle = doigt; c.fillRect(q * 2.2 - .5, -37, 1.1, 4.6); c.fillRect(q * 4.5 - .5, -36.6, 1.1, 4.2); } }
+  }
+  if (o === "genoux") { for (const q of [-1, 1]) trait(pied, 3, [q * 6.4, -.6], [q * 7.6, -.2]); short(-9.5, 6); for (const q of [-1, 1]) { trait(peau, 4, [q * 3.7, -4.6], [q * 3.9, -1.4]); } torse(-22.5, 14.5); for (const q of [-1, 1]) bras(q, [q * 6.8, -18.5], [q * 8.6, -11.5], [q * 4.6, -6]); penche(0, -25); }
+  if (o === "assis") { short(-7, 6); torse(-19.5, 14); for (const q of [-1, 1]) { trait(peau, 3.8, [q * 5, -4], [q * 5.2, -9.6]); trait(k.so, 3.6, [q * 5.2, -8], [q * 4.4, -2.4]); trait(pied, 3, [q * 4.4, -.6], [q * 5.2, .2]); } for (const q of [-1, 1]) bras(q, [q * 6.8, -15.5], [q * 7.6, -11.5], [q * 1.6, -9.8]); penche(0, -18.5); }
+  if (o === "quatre") {
+    c.scale(p.sx < 0 ? -1 : 1, 1); trait(k.so, 3.4, [-8, -1.6], [-14, -1.4]); trait(pied, 3, [-15.4, -1.8], [-16, -.4]); trait(peau, 3.8, [-8, -8], [-7.6, -2]); c.fillStyle = k.sh; c.beginPath(); c.roundRect(-12, -15.4, 9, 9, 3); c.fill();
+    c.save(); c.translate(-1, -11.6); c.rotate(.12); c.beginPath(); c.roundRect(-6.6, -4.6, 15, 9.2, 3.6); c.clip(); c.save(); c.translate(.9, -7.5); maillot(c, k, 15, 15); c.restore(); c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(-7, 1.6, 16, 4); c.restore();
+    bras(1, [6, -9.6], [6.4, -5.4], [7, -.8]); c.save(); c.translate(12.6, -9.4); c.rotate(.95); tete(c, { ...p, fx: 1, fy: 0, ph: 0 }, { ...l, locks: 0 }, 0, 0); c.restore();
+  }
+  c.restore();
+}
 function joueur(c, p, k, look) {
+  if (p.peine) return triste(c, p, k, look);
   const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16;
   c.save(); c.translate(p.x, p.y);
   if (sol) { const a = p.dive > 0 ? p.sx * 1.35 : (p.sx || .01) > 0 ? -1.05 : 1.05; c.translate(p.dive > 0 ? p.sx * 5 : 0, -5); c.rotate(a); c.translate(0, 8); }
@@ -365,7 +389,7 @@ function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, 
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === E.club ? -1 : E.s.jour > 1 && b[0] === E.club ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.test) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.seance) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte(E.club, info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const l = [];
@@ -377,7 +401,7 @@ function termine() {
   ov(`${tete || `<h2 class="gt ${["v", "d"][g] || ""}">${["Victoire", "Défaite"][g] || "Match nul"}</h2>`}${M.half > 2 ? `<p class="mute">Après prolongations</p>` : ""}${bilan()}<button class="cta" id="oA" type="button">${jour || info.coupe ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
   <div class="hdm">${vignette(h.n, tenue(h))}<div><span>Homme du match</span><b>${h.nom}</b><span>${faits(h) || "Match solide"}</span></div><strong>${nt(h)}</strong></div>
   <h3>Notes</h3><div class="nt">${N.map(p => `<div>${vignette(p.n, tenue(p), true)}<span>${p.nom}<small>${faits(p)}</small></span><b>${nt(p)}</b></div>`).join("")}</div>${autres}`);
-  if (info.test) { $("oB").textContent = "Refaire une séance"; clic("oB", testTab); } else if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
+  if (info.seance) { $("oB").textContent = "Refaire une séance"; clic("oB", seule); } else if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
   clic("oA", () => { M = null; va("accueil"); });
   if (g < 0) Son.effet("encaisse"); /* sinon, le son a été joué pendant la célébration */
 }
@@ -522,9 +546,9 @@ function accueil() {
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { E.mode = b.dataset.m; garde(); accueil(); } };
 $("clubs").onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = b.dataset.i; E.am = ADV[i]; garde(); accueil(); $("clubs").children[i].focus({ preventScroll: true }); };
 $("jouer").onclick = () => { const f = suivant(); const c = enCoupe(); if (E.mode === "amical") lance(E.am, true, 0); else if (E.mode === "coupe") { if (c) lance(c[0], c[1], 0, true); else { tirage(); accueil(); } } else if (f) lance(f[1], f[2], f[0]); else { E.s = neuve(); garde(); accueil(); } };
-/* TEMPORAIRE : lance directement une séance de tirs au but, sans rien enregistrer. À retirer avec le bouton #testTab et info.test */
-const testTab = () => { lance(rival(), true, 0); info.test = true; avantTab(); };
-$("testTab").onclick = testTab;
+/* séance de tirs au but sans match, contre le prochain adversaire ; rien n'est enregistré */
+const seule = () => { lance(rival(), true, 0); info.seance = true; avantTab(); };
+$("btTab").onclick = seule;
 const POS = { G: "gardien", D: "défenseur", M: "milieu", A: "attaquant" };
 /* le joueur de face, réduit en vrais pixels : chaque case prend sa couleur dominante */
 const VIG = {};
