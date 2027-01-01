@@ -169,6 +169,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
       <div class="duo" id="nxD"></div>
       <div id="clubs" role="group" aria-label="Adversaire"></div>
       <button class="cta" id="jouer" type="button">Jouer le match</button>
+      <button id="testTab" type="button">Test : tirs au but</button><!-- TEMPORAIRE -->
     </div>
     <div id="hCl"><h2 id="hClT">Classement</h2><div id="mini"></div><button class="lig" id="hClL" type="button" data-go="ligue"><span>Classement complet</span><span id="mnL"></span></button></div>
     <h2>Avant le match</h2>
@@ -336,6 +337,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .troph{width:96px;height:108px;image-rendering:pixelated;justify-self:center}.tabs{text-align:center;color:#ffd23d;font-size:28px;margin:-4px 0 0}
 #mini.cpe{display:block;font:400 24px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin:0 4px}#mini.cpe h3{font:400 27px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#ffd23d;margin:16px 0 6px}#mini.cpe h3:first-child{margin-top:0}#mini.cpe .bl{image-rendering:pixelated}#mini.cpe .am{border-top:0;background:var(--b0a1a45,#0a1a45);margin-bottom:8px;padding:10px 8px}#mini.cpe .am.n{background:var(--b2350d8,#2350d8);box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);margin:11px 3px}#mini.cpe .am.n small{color:#fff}
 /* tirs au but */
+#testTab{display:block;width:calc(100% - 8px);margin:16px 4px 0;padding:10px 8px 12px;min-height:44px;font:400 25px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b0a1a45,#0a1a45);outline:3px dashed var(--b8fb0ff,#8fb0ff);outline-offset:-3px}/* TEMPORAIRE */
 #tab{display:none}#match.tab #jg,#match.tab #ja,#match.tab #bP,#match.tab #bS{display:none}
 #match.tab #tab{position:absolute;left:13px;top:60px;display:grid;gap:3px;pointer-events:none;font:400 25px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;-webkit-font-smoothing:none}
 #tab div{display:flex;align-items:center;gap:5px;background:var(--b050f2a,#050f2a);padding:3px 9px 5px;border-left:5px solid transparent}#tab div.on{border-left-color:#ffd23d}#tab span{width:42px}#tab b{font-weight:400;margin-left:5px;min-width:14px;text-align:right}

@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.5"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.5.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -358,7 +358,6 @@ function avantTab() {
   ov(`<h2 class="gt pt">Tirs au but</h2><div class="hl">
   <div><b>Tirer</b><span>Visez avec ${fin ? "les flèches" : "le pouce gauche"}, maintenez Tir${fin ? " (Espace)" : ""} et relâchez. Fort et près du poteau, c'est difficile à arrêter. Dans le rouge, le ballon passe au-dessus.</span></div>
   <div><b>Garder</b><span>Pendant la course du tireur, poussez à gauche ou à droite pour plonger. Sans bouger, votre gardien reste au centre.</span></div>
-  <div><b>Indice</b><span>Un tireur qui part de la gauche vise souvent la droite, et inversement. Pas toujours.</span></div>
   <div><b>Règle</b><span>Cinq tirs chacun, puis mort subite.</span></div></div><button class="cta" id="oA" type="button">Commencer</button>`); clic("oA", () => { reprend(); M.seance(); });
 }
 const poisson = l => { let k = 0, p = Math.exp(-l), s = 1; for (;;) { s *= Math.random(); if (s < p || k > 7) return k; k++; } };
@@ -366,7 +365,7 @@ function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, 
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === E.club ? -1 : E.s.jour > 1 && b[0] === E.club ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.test) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte(E.club, info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const l = [];
@@ -378,7 +377,7 @@ function termine() {
   ov(`${tete || `<h2 class="gt ${["v", "d"][g] || ""}">${["Victoire", "Défaite"][g] || "Match nul"}</h2>`}${M.half > 2 ? `<p class="mute">Après prolongations</p>` : ""}${bilan()}<button class="cta" id="oA" type="button">${jour || info.coupe ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
   <div class="hdm">${vignette(h.n, tenue(h))}<div><span>Homme du match</span><b>${h.nom}</b><span>${faits(h) || "Match solide"}</span></div><strong>${nt(h)}</strong></div>
   <h3>Notes</h3><div class="nt">${N.map(p => `<div>${vignette(p.n, tenue(p), true)}<span>${p.nom}<small>${faits(p)}</small></span><b>${nt(p)}</b></div>`).join("")}</div>${autres}`);
-  if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
+  if (info.test) { $("oB").textContent = "Refaire une séance"; clic("oB", testTab); } else if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
   clic("oA", () => { M = null; va("accueil"); });
   if (g < 0) Son.effet("encaisse"); /* sinon, le son a été joué pendant la célébration */
 }
@@ -523,6 +522,9 @@ function accueil() {
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { E.mode = b.dataset.m; garde(); accueil(); } };
 $("clubs").onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = b.dataset.i; E.am = ADV[i]; garde(); accueil(); $("clubs").children[i].focus({ preventScroll: true }); };
 $("jouer").onclick = () => { const f = suivant(); const c = enCoupe(); if (E.mode === "amical") lance(E.am, true, 0); else if (E.mode === "coupe") { if (c) lance(c[0], c[1], 0, true); else { tirage(); accueil(); } } else if (f) lance(f[1], f[2], f[0]); else { E.s = neuve(); garde(); accueil(); } };
+/* TEMPORAIRE : lance directement une séance de tirs au but, sans rien enregistrer. À retirer avec le bouton #testTab et info.test */
+const testTab = () => { lance(rival(), true, 0); info.test = true; avantTab(); };
+$("testTab").onclick = testTab;
 const POS = { G: "gardien", D: "défenseur", M: "milieu", A: "attaquant" };
 /* le joueur de face, réduit en vrais pixels : chaque case prend sa couleur dominante */
 const VIG = {};
