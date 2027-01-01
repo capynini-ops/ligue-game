@@ -22,6 +22,9 @@ const FINS = [45, 90, 105, 120];
 /* Temps additionnel : à la fin d'une période, l'action en cours va jusqu'au bout (sortie, ballon perdu, arrêt ou but).
    calme : secondes après lesquelles on siffle si le ballon est loin du but visé ; max : durée à ne pas dépasser. */
 const ADDITIONNEL = { calme: 14, max: 30 };
+/* Tirs au but. lu : chance que le gardien adverse parte du bon côté ; indice : chance que la course d'élan adverse trahisse à coup sûr le côté visé, sinon elle part d'un côté au hasard ;
+   rate : chance que l'adversaire manque le cadre ; large : part de la demi-largeur du but que l'on peut viser. */
+const TAB = { lu: { facile: .3, normal: .4, expert: .48 }, indice: { facile: .55, normal: .35, expert: .2 }, rate: { facile: .1, normal: .06, expert: .03 }, large: .84, point: 76 };
 const FETE = 2.8; /* secondes de célébration des vainqueurs */
 
 const FORMATIONS = {
@@ -44,7 +47,7 @@ const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p
 
 class Match {
   constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], prolonge = false, on = () => {} }) {
-    this.auto = auto; this.on = on; this.mi = mi; this.nv = NIVEAUX[niveau]; this.aj = forme; this.score = [0, 0]; this.reagit();
+    this.auto = auto; this.on = on; this.mi = mi; this.nv = NIVEAUX[niveau]; this.nvNom = niveau; this.aj = forme; this.score = [0, 0]; this.reagit();
     this.P = [];
     [[nini, formation], [adv, formationAdv]].forEach(([l, f], t) => l.forEach((j, i) => {
       const [role, bx, by] = i ? FORMATIONS[f][i - 1] : ["G", 0, .02];
@@ -53,7 +56,7 @@ class Match {
     }));
     this.B = { x: CX, y: H / 2, z: 0, vx: 0, vy: 0, vz: 0, o: null, last: null, prev: null, to: null, shot: false, tried: new Set(), np: null, npt: 0, rot: 0 };
     this.score = [0, 0]; this.tirAdv = 0; this.st = { tirs: [0, 0], cadres: [0, 0], poss: [1, 1] };
-    this.buts = []; this.clock = 0; this.half = 1; this.T = 0; this.add = null; this.prolonge = prolonge; /* prolonge : propose des prolongations en cas d'égalité */
+    this.buts = []; this.clock = 0; this.half = 1; this.T = 0; this.add = null; this.tab = null; this.prolonge = prolonge; /* prolonge : propose des prolongations en cas d'égalité */
     this.in = { x: 0, y: 0 }; this.charge = 0; this.buf = 0; this.ctrl = this.P[5]; this.swT = 0; this.first = 0; this.prot = 0; this.abri = 0; /* court répit du porteur adverse après une récupération ou un tacle évité */ this.corner = null; this.jauge = 0; this.jaugeA = 0; this.elan = elan; this.rival = JAUGE.rival[niveau]; /* elan : vitesse de la jauge de chaque équipe, plus rapide si l'équipe est moins bien notée */ this.cine = 0;
     this.kickoff(0);
   }
@@ -96,6 +99,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   owns() { return this.B.o && this.B.o.t === 0; }
   shootDown() {
     if (this.cine) return;
+    if (this.state === "tab") { if (this.tab.ph === "vise") this.charge = .001; return; }
     if (this.state !== "play") return;
     if (this.owns()) this.charge = .001;
     else if (this.B.last && this.B.last.t === 0 && !this.B.o) this.charge = .001;
@@ -103,6 +107,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   }
   shootUp() {
     if (!this.charge) return; const pw = cl(this.charge, .12, 1); this.charge = 0;
+    if (this.state === "tab") return this.tireTab(pw);
     if (this.state !== "play") return;
     if (this.owns() && this.B.o.role !== "G") this.shootHuman(this.B.o, pw);
     else if (this.owns()) this.pass(this.B.o, this.target());
@@ -340,6 +345,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     if (this.state === "goal") { this.tm -= dt; this.moveBall(dt); for (const p of this.P) this.celebrate(p, dt); if (this.tm <= 0) { if (this.clock >= this.limite()) this.endHalf(); else this.kickoff(1 - this.goalBy); } return; }
     if (this.state === "fete") { this.tm -= dt; for (const p of this.P) this.fete(p, dt); if (this.tm <= 0) this.termine(); return; }
     if (this.state === "kickoff") { this.tm -= dt; if (this.tm <= 0) { this.state = "play"; this.give(this.taker); this.prot = .9; this.on("sifflet"); } return; }
+    if (this.state === "tab") return this.pasTab(dt);
     this.clock += dt * 45 / this.mi;
     if (this.state === "out") { this.tm -= dt; if (this.tm <= 0) { if (this.clock >= this.limite() && this.corner === null) return this.endHalf(); this.restart(); } }
     const B = this.B;
@@ -534,30 +540,83 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
   endHalf() {
     const nul = this.score[0] === this.score[1]; this.charge = 0; this.clock = this.limite(); this.add = null; this.cine = 0;
     if (this.half % 2) { this.state = "half"; this.on("mi-temps"); return; }
-    if (this.half === 2 && nul && this.prolonge) { this.state = "half"; this.on("egalite"); return; }
+    if (nul && this.prolonge) { this.state = "half"; this.on("egalite", { apres: this.half === 4 }); return; } /* apres : déjà passé par les prolongations */
     this.siffle();
   }
   /* période suivante : seconde mi-temps ou prolongations */
   second() { this.half++; this.clock = FINS[this.half - 2]; this.add = null; this.kickoff(this.half % 2 ? 0 : 1); }
   /* coup de sifflet final : les vainqueurs se rejoignent autour du meilleur d'entre eux, puis le match se termine */
   siffle() {
-    const B = this.B, [a, b] = this.score; this.gagne = a > b ? 0 : b > a ? 1 : -1; this.cine = 0; Object.assign(B, { o: null, to: null, shot: false, sp: null, vx: 0, vy: 0, z: 0 });
+    const B = this.B, [a, b] = this.tab ? this.tab.l.map(l => l.filter(r => r).length) : this.score; this.gagne = a > b ? 0 : b > a ? 1 : -1; this.cine = 0; Object.assign(B, { o: null, to: null, shot: false, sp: null, vx: 0, vy: 0, z: 0 });
     for (const p of this.P) { p.joy = 0; p.slide = p.dive = p.stun = p.debout = 0; }
     if (this.gagne >= 0) {
       const l = this.team(this.gagne).filter(p => p.role !== "G"), n = this.notes(this.gagne), g = p => n.find(x => x.n === p.n).note; l.sort((p, q) => hyp(p.x - B.x, p.y - B.y) - hyp(q.x - B.x, q.y - B.y));
-      const h = this.heros = l.slice(0, 3).sort((p, q) => g(q) - g(p))[0]; this.foyer = { x: cl(h.x, 70, W - 70), y: cl(h.y, 130, H - 130) }; l.filter(p => p !== h).forEach((p, i) => p.rang = i);
+      const gd = this.tab && this.tab.r === "arret" && this.tab.g.t === this.gagne ? this.tab.g : null, h = this.heros = gd || l.slice(0, this.tab ? 1 : 3).sort((p, q) => g(q) - g(p))[0]; /* aux tirs au but : le gardien décisif ou le dernier tireur */ this.foyer = { x: cl(h.x, 70, W - 70), y: cl(h.y, 130, H - 130) }; l.filter(p => p !== h).forEach((p, i) => p.rang = i);
     }
     this.state = "fete"; this.tm = this.gagne < 0 ? 1.1 : FETE; this.on("fin", { t: this.gagne });
   }
   fete(p, dt) {
     let tx = 0, ty = 0, v = 0; const f = this.foyer;
     if (p.t === this.gagne) {
-      p.joy = 1; if (p.role !== "G") { const a = p.rang * 1.2566 - 1.57, x = p === this.heros ? f.x : f.x + Math.cos(a) * 34, y = p === this.heros ? f.y : f.y + Math.sin(a) * 27 + 3, d = hyp(x - p.x, y - p.y); if (d > 5) { v = Math.min(210, 60 + d * 2.2); tx = (x - p.x) / d * v; ty = (y - p.y) / d * v; } }
+      p.joy = 1; if (p.role !== "G" || p === this.heros) { const a = p.rang * (this.heros.role === "G" ? 1.0472 : 1.2566) - 1.57, x = p === this.heros ? f.x : f.x + Math.cos(a) * 34, y = p === this.heros ? f.y : f.y + Math.sin(a) * 27 + 3, d = hyp(x - p.x, y - p.y); if (d > 5) { v = Math.min(210, 60 + d * 2.2); tx = (x - p.x) / d * v; ty = (y - p.y) / d * v; } }
     } else if (f) { const d = hyp(p.x - f.x, p.y - f.y) || 1; if (d < 75) { tx = (p.x - f.x) / d * 55; ty = (p.y - f.y) / d * 55; } } /* les battus laissent la place */
     p.vx += (tx - p.vx) * Math.min(1, dt * 9); p.vy += (ty - p.vy) * Math.min(1, dt * 9); p.x = cl(p.x + p.vx * dt, 6, W - 6); p.y = cl(p.y + p.vy * dt, 2, H - 2);
     const s = hyp(p.vx, p.vy); p.ph += s * dt * .17; if (s > 16) { p.fx = p.vx / s; p.fy = p.vy / s; } else { p.fx = 0; p.fy = 1; }
   }
   termine() { this.state = "end"; this.on("termine"); }
+
+  /* ---------- Tirs au but ---------- */
+  /* Tous les tirs se font dans le but du haut. Phases d'un tir : place, vise (à vous de jouer) ou élan adverse, course, vol, apres. */
+  seance() {
+    const ordre = [0, 1].map(t => this.team(t).sort((p, q) => (p.role === "G") - (q.role === "G") || q.tir - p.tir));
+    this.tab = { l: [[], []], n: 0, premier: rnd() < .5 ? 0 : 1, ordre }; this.add = null; this.corner = null; this.cine = 0; this.charge = 0; this.state = "tab"; this.foyer = { x: CX, y: 66 }; this.on("seance"); this.tour();
+  }
+  tour() {
+    const T = this.tab, B = this.B, t = T.t = (T.n + T.premier) % 2, l = T.ordre[t], p = T.p = l[Math.floor(T.n / 2) % l.length], g = T.g = this.team(1 - t)[0]; this.charge = 0; T.r = null;
+    for (const q of this.P) { q.vx = q.vy = q.stun = q.slide = q.dive = q.debout = q.joy = 0; q.x = CX + (q.t ? 1 : -1) * (22 + q.i * 17); q.y = H / 2 + 3; q.fx = 0; q.fy = -1; }
+    Object.assign(g, { x: CX, y: 4, fy: 1 }); Object.assign(B, { x: CX, y: TAB.point, z: 0, vx: 0, vy: 0, vz: 0, o: null, to: null, last: p, shot: false, sp: null });
+    if (t) { /* l'adversaire choisit son tir ; il part du côté opposé à celui qu'il vise, en principe */
+      const c = rnd() < .12 ? 0 : rnd() < .5 ? -1 : 1, i = rnd() < TAB.indice[this.nvNom] ? c : rnd() < .5 ? -1 : 1, rate = rnd() < TAB.rate[this.nvNom];
+      T.tx = CX + (rate && rnd() < .6 ? (c || 1) * (GW + rnd(5, 16)) : c * GW * TAB.large * rnd(.5, 1)); T.pw = rate && Math.abs(T.tx - CX) < GW ? .97 : rnd(.45, .88); T.elan = -i;
+    } else { T.elan = -1; T.tx = CX; T.pw = 0; }
+    p.x = CX + T.elan * 17; p.y = TAB.point + 38; this.ctrl = t ? g : p; T.ph = "place"; T.tm = .8; this.on("tour", { t, p, g });
+  }
+  /* côté choisi au pouce par votre gardien */
+  coteGardien() { return Math.abs(this.in.x) < .35 ? 0 : Math.sign(this.in.x); }
+  pasTab(dt) {
+    const T = this.tab, B = this.B, p = T.p, g = T.g; T.tm -= dt;
+    for (const q of this.P) if (q.dive > 0 && T.ph === "apres" && T.tm < .5) q.dive = 0;
+    if (T.ph === "place" && T.tm <= 0) { if (T.t) { T.ph = "course"; T.tm = T.duree = .85; } else { T.ph = "vise"; this.on("vise", p); } }
+    else if (T.ph === "course") {
+      const u = cl(1 - T.tm / T.duree, 0, 1), x0 = CX + T.elan * 17, y0 = TAB.point + 38, k = T.t ? cl((u - .35) / .65, 0, 1) : u, x = x0 + (CX + T.elan * 3 - x0) * k, y = y0 + (TAB.point + 8 - y0) * k; p.ph += hyp(x - p.x, y - p.y) * .17; p.vx = (x - p.x) / dt; p.vy = (y - p.y) / dt; p.fx = -T.elan * .5; p.fy = -.85; p.x = x; p.y = y;
+      if (T.tm <= 0) { p.vx = p.vy = 0; this.frappeTab(); }
+    } else if (T.ph === "vol") {
+      const u = cl(1 - T.tm / T.duree, 0, 1), e = 1 - (1 - u) * (1 - u); B.x = CX + (T.bx - CX) * u; B.y = TAB.point + (T.by - TAB.point) * u; B.z = T.bz * u + 10 * Math.sin(u * Math.PI) * T.pw; B.rot += dt * 60; g.x = CX + (T.gx - CX) * cl((e - .12) / .88, 0, 1);
+      if (u > .22 && T.cote && !g.dive) { g.dive = 2; g.sx = T.cote; this.on("plongeon", g); }
+      if (T.tm <= 0) this.finTab();
+    } else if (T.ph === "apres") {
+      if (T.r === "but") { B.z = Math.max(0, B.z - dt * 70); } else if (T.r === "poteau") { B.y += dt * 110; B.x += dt * Math.sign(CX - T.bx) * 60; B.z = Math.max(0, B.z - dt * 60); B.rot += dt * 20; } else if (T.r === "dehors") { B.y = Math.max(-60, B.y - dt * 150); B.rot += dt * 20; }
+      if (T.tm <= 0) { const v = this.decide(); if (v) return this.siffle(); T.n++; this.tour(); }
+    }
+  }
+  /* tir joué au bouton : direction et puissance au moment où l'on relâche */
+  tireTab(pw) { const T = this.tab; if (T.ph !== "vise") return; T.tx = CX + cl(this.in.x, -1, 1) * GW * TAB.large; T.pw = pw; T.elan = -1; T.ph = "course"; T.tm = T.duree = .4; }
+  frappeTab() {
+    const T = this.tab, p = T.p, g = T.g; if (!T.t) T.tx += gauss() * (3 + Math.max(0, 92 - p.tir) * .14 + (T.pw > .8 ? 4 : 0)); /* plus le tireur est bon, plus il est précis */
+    const d = T.tx - CX, a = Math.abs(d), zone = a < GW * .28 ? 0 : Math.sign(d), haut = T.pw > .93, cadre = !haut && a < GW - 4;
+    let c; if (T.t) c = this.coteGardien(); else if (rnd() < TAB.lu[this.nvNom] + (g.def - 80) * .006) c = zone; else { const o = [-1, 1, 0].filter(x => x !== zone); c = o.includes(0) && rnd() < .2 ? 0 : o.filter(x => x)[Math.floor(rnd(o.filter(x => x).length))]; }
+    const sauve = cadre && c === zone && rnd() < cl(.93 - .44 * Math.min(1, a / (GW * TAB.large)) * (.5 + .6 * T.pw) + (g.def - 80) * .008, .3, .96); /* fort et près du poteau : presque imparable */
+    T.r = sauve ? "arret" : cadre ? "but" : haut ? "dehors" : a < GW + 3 ? "poteau" : "dehors"; T.cote = c;
+    T.bx = T.r === "poteau" ? CX + Math.sign(d) * GW : T.tx; T.by = sauve ? 8 : cadre ? -13 : T.r === "poteau" ? 1 : -26; T.bz = haut ? GH + 16 : sauve ? Math.min(14, 4 + T.pw * 16) : 4 + T.pw * 22;
+    T.gx = sauve ? T.tx - c * 16 : c === zone && c ? CX + c * Math.max(8, a - rnd(32, 38)) : CX + c * rnd(24, 34);
+    T.ph = "vol"; T.tm = T.duree = .52 - .16 * T.pw; this.on("frappe", p);
+  }
+  finTab() { const T = this.tab; T.l[T.t].push(T.r === "but" ? 1 : 0); T.ph = "apres"; T.tm = 1.25; if (T.r === "but") T.p.joy = 1; T.p.fx = 0; T.p.fy = T.r === "but" ? 1 : -1; this.on("resultat", { t: T.t, r: T.r, p: T.p, g: T.g }); }
+  /* cinq tirs chacun, puis mort subite ; on s'arrête dès que l'écart ne peut plus être rattrapé */
+  decide() {
+    const [x, y] = this.tab.l, s = l => l.reduce((a, r) => a + r, 0), a = s(x), b = s(y); if (x.length >= 5 && y.length >= 5) return x.length === y.length && a !== b;
+    return a > b + Math.max(0, 5 - y.length) || b > a + Math.max(0, 5 - x.length);
+  }
   /* Notes sur 10, dans l'esprit MPG */
   notes(t) {
     const enc = this.score[1 - t], dif = this.score[t] - enc;

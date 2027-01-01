@@ -4,7 +4,7 @@ const Px = {
   K: 1, P: 2, lo: null, c: null, spr: new Map(), fond: null, foule: [], im: {}, neufs: 0,
   neuve(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return [c, c.getContext("2d", { willReadFrequently: true })]; },
   taille(neuf) { /* P : pixels de l'écran par gros pixel ; K : gros pixels par unité du terrain */
-    const P = Math.max(1, Math.round(1.7 * V.d)), K = V.s * V.d / P, w = Math.ceil(V.w * V.d / P), h = Math.ceil(V.h * V.d / P);
+    const P0 = Math.max(1, Math.round(1.7 * V.d)), P = V.zoom ? Math.round(P0 * 1.7) : P0, K = V.s0 * V.d / P0, w = Math.ceil(V.w * V.d / P), h = Math.ceil(V.h * V.d / P);
     this.P = P; if (!this.lo || this.lo.width !== w || this.lo.height !== h) { this.lo = document.createElement("canvas"); this.lo.width = w; this.lo.height = h; this.c = this.lo.getContext("2d"); }
     if (neuf || K !== this.K) { this.K = K; this.spr.clear(); this.decor(); }
   },
@@ -93,9 +93,15 @@ const Px = {
   }
 };
 
+/* tirs au but : la mire quand vous tirez, le côté du plongeon quand vous gardez */
+function viseTab(X, Y, p) {
+  const T = M.tab, t = calme ? 0 : Math.floor(performance.now() / 250) % 2;
+  if (T.ph === "vise") { const a = X(CX + cl(M.in.x, -1, 1) * GW * TAB.large), b = Y(0) - Math.round((6 + (M.charge || .3) * 22) * Px.K), c = M.charge > .93 ? "#ff5340" : "#ffd23d"; for (const s of [-1, 1]) { p(a + s * 6 - (s > 0 ? 3 : 0), b, 4, 1, "#050f2a"); p(a + s * 6 - (s > 0 ? 3 : 0), b - 1, 4, 1, c); p(a, b + s * 6 - (s > 0 ? 3 : 0), 1, 4, c); } p(a - 1, b - 1, 2, 2, "#fff"); }
+  if (T.t && (T.ph === "place" || T.ph === "course")) { const c = M.coteGardien(), b = Y(4) - Math.round(24 * Px.K); for (const s of [-1, 1]) { const a = X(CX) + s * Math.round(30 * Px.K), o = c === s; for (let i = 0; i < 6; i++) { const h = 11 - i * 2, x = a + s * (i + (o ? t : 0)); p(x, b - (h >> 1) - 1, 1, h + 2, "#050f2a"); p(x, b - (h >> 1), 1, h, o ? "#ffd23d" : "#ffffff"); } } }
+}
 function dessinePx(dt) {
   const c = Px.c, { vw, vh, mx, w, h, d } = V, B = M.B, K = Px.K, P = Px.P, im = Px.im, LW = Px.lo.width, LH = Px.lo.height; Px.neufs = 0; c.imageSmoothingEnabled = false;
-  const jeuOn = !["goal", "fete", "end"].includes(M.state), foyer = (M.state === "fete" || M.state === "end") && M.foyer, k = 1 - Math.exp(-dt * 4.5), fx = foyer ? foyer.x : B.x + B.vx * .1 * (B.sp ? 0 : 1), fy = foyer ? foyer.y - 18 : B.y + (B.sp ? 0 : B.vy * .12) - 18; cam.x += (fx - cam.x) * k; cam.y += (fy - cam.y) * k;
+  const jeuOn = !["goal", "fete", "end"].includes(M.state), foyer = ["tab", "fete", "end"].includes(M.state) && M.foyer, k = 1 - Math.exp(-dt * 4.5), fx = foyer ? foyer.x : B.x + B.vx * .1 * (B.sp ? 0 : 1), fy = foyer ? foyer.y - 18 : B.y + (B.sp ? 0 : B.vy * .12) - 18; cam.x += (fx - cam.x) * k; cam.y += (fy - cam.y) * k;
   const x0 = Math.round((vw >= W + 2 * mx - 30 ? CX - vw / 2 : cl(cam.x - vw / 2, -96, W + 96 - vw)) * K), y0 = Math.round(cl(cam.y - vh * .43, -178, Math.max(-150, H + 215 - vh)) * K), X = a => Math.round(a * K) - x0, Y = a => Math.round(a * K) - y0, p = (a, b, l, m, col) => { c.fillStyle = col; c.fillRect(a, b, l, m); };
   const t = performance.now() / 1000, dx = -Math.round(mx * K) - x0, dy = -Math.round(MT * K) - y0; c.drawImage(Px.fond, dx, dy); Px.foule.forEach((f, i) => c.drawImage(f[0], dx, dy - Math.round(calme ? 0 : Math.abs(Math.sin(t * 7 + i * 1.6)) * exc * 4)));
   if (exc > .5 && !calme) for (let i = 0; i < 5; i++) { const a = X(rnd(-mx, W + mx)), b = Y(rnd() < .6 ? rnd(-MT, -70) : rnd(H + 70, H + MB)); p(a - 1, b, 3, 1, "#fff"); p(a, b - 1, 1, 3, "#fff"); }
@@ -120,13 +126,14 @@ function dessinePx(dt) {
   /* forme de vos joueurs, sous leurs pieds : seulement en championnat, où la fatigue compte */
   if (jeuOn) for (const e of M.P) if (!e.t && e.forme != null && !(e.slide > 0 || e.dive > 0)) { const a = X(e.x), b = Y(e.y) + 4; p(a - 8, b, 16, 5, "#050f2a"); p(a - 7, b + 1, 14, 3, "#33416b"); p(a - 7, b + 1, Math.max(1, Math.round(14 * e.forme / 100)), 3, teinteForme(e.forme)); }
   if (!av) devant(); c.drawImage(im.bas, gl, bas - ph); p(gl - 1, bas - ph - 1, gr - gl + 2, 2, "#fff");
+  if (M.state === "tab") viseTab(X, Y, p);
   if (u && jeuOn) { const a = X(u.x), b = Y(u.y) - Math.round(62 * K) - (M.flash > 0 ? Math.round(M.flash * 14) : 0); for (let i = 0; i < 4; i++) p(a - 3 + i, b + i, 7 - i * 2, 1, "#ffd23d"); if (M.charge) { const l = 30; p(a - 16, b - 7, l + 2, 5, "#050f2a"); p(a - 15, b - 6, Math.round(l * M.charge), 3, M.charge > .93 ? "#ff5340" : M.charge > .55 ? "#ffd23d" : "#fff"); } }
   for (const f of conf) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.vx *= .985; const q = Math.sin(f.t * f.r) > 0; p(X(f.x), Y(f.y), q ? 3 : 1, q ? 1 : 3, f.c); } conf = conf.filter(f => f.t > 0);
   if (M.cine) p(0, 0, LW, LH, "rgba(5,15,42,.5)");
   /* radar et joystick */
-  const cs = d / P, rw = Math.round(54 * cs), rh = Math.round(rw * H / W), rx = LW - rw - Math.round(13 * cs), ry = Math.round(66 * cs); p(rx - 3, ry - 3, rw + 6, rh + 6, "rgba(5,15,42,.72)"); const r = "rgba(143,176,255,.75)"; p(rx, ry, rw, 1, r); p(rx, ry + rh - 1, rw, 1, r); p(rx, ry, 1, rh, r); p(rx + rw - 1, ry, 1, rh, r); p(rx, ry + (rh >> 1), rw, 1, r);
-  for (const q of M.P) { const a = rx + Math.round(q.x / W * rw), b = ry + Math.round(q.y / H * rh), n = q === u ? 3 : 2; p(a - 1, b - 1, n, n, q.t ? "#ff8b7a" : q === u ? "#ffd23d" : bleu("#9dbbff")); } p(rx + Math.round(B.x / W * rw) - 1, ry + Math.round(B.y / H * rh) - 1, 2, 2, "#fff");
-  if ((joy || !fin) && !foyer) { const q = joy || { x: 82, y: h - Math.max(100, h * .03 + 78), dx: 0, dy: 0 }, a = Math.round(q.x * cs), b = Math.round(q.y * cs); c.globalAlpha = joy ? .95 : .6; c.drawImage(im.stick, a - (im.stick.width >> 1), b - (im.stick.height >> 1)); c.drawImage(im.pouce, a + Math.round(q.dx * cs) - (im.pouce.width >> 1), b + Math.round(q.dy * cs) - (im.pouce.height >> 1)); c.globalAlpha = 1; }
+  const cs = d / P; if (!M.tab) { const rw = Math.round(54 * cs), rh = Math.round(rw * H / W), rx = LW - rw - Math.round(13 * cs), ry = Math.round(66 * cs); p(rx - 3, ry - 3, rw + 6, rh + 6, "rgba(5,15,42,.72)"); const r = "rgba(143,176,255,.75)"; p(rx, ry, rw, 1, r); p(rx, ry + rh - 1, rw, 1, r); p(rx, ry, 1, rh, r); p(rx + rw - 1, ry, 1, rh, r); p(rx, ry + (rh >> 1), rw, 1, r);
+  for (const q of M.P) { const a = rx + Math.round(q.x / W * rw), b = ry + Math.round(q.y / H * rh), n = q === u ? 3 : 2; p(a - 1, b - 1, n, n, q.t ? "#ff8b7a" : q === u ? "#ffd23d" : bleu("#9dbbff")); } p(rx + Math.round(B.x / W * rw) - 1, ry + Math.round(B.y / H * rh) - 1, 2, 2, "#fff"); }
+  if ((joy || !fin) && (!foyer || M.state === "tab")) { const q = joy || { x: 82, y: h - Math.max(100, h * .03 + 78), dx: 0, dy: 0 }, a = Math.round(q.x * cs), b = Math.round(q.y * cs); c.globalAlpha = joy ? .95 : .6; const pose = (i, x, y) => { const f = V.s0 / V.s, l = Math.round(i.width * f), m = Math.round(i.height * f); c.drawImage(i, x - (l >> 1), y - (m >> 1), l, m); }; pose(im.stick, a, b); pose(im.pouce, a + Math.round(q.dx * cs), b + Math.round(q.dy * cs)); c.globalAlpha = 1; }
   /* agrandissement, puis nom du joueur en pleine résolution */
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(Px.lo, 0, 0, LW * P, LH * P);
   if (u && jeuOn && !M.cine) { ctx.font = `400 ${Math.round(22 * d)}px "Jersey 10",${FT}`; ctx.textAlign = "center"; ctx.lineJoin = "miter"; ctx.lineWidth = 4 * d; ctx.strokeStyle = bleu("#0b1f4d"); const a = X(u.x) * P, b = Y(u.y) * P + (u.forme != null ? 33 : 24) * d; ctx.strokeText(u.nom, a, b); ctx.fillStyle = "#fff"; ctx.fillText(u.nom, a, b); }

@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.4"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.5"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -40,7 +40,7 @@ const LOOK_NINI = {
 /* tir spécial de chacun ; les trajectoires sont dans moteur.js */
 const TIRS = { fusee: "Fusée", eclair: "Éclair", banane: "Banane", feuille: "Feuille morte" };
 /* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
-const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
+const forme = n => E.mode !== "saison" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
 /* couleur de la barre de forme : jaune, orange sous 60, rouge sous 40 */
 const teinteForme = v => v < 40 ? "#ff5340" : v < 60 ? "#ff9a3d" : "#ffd23d";
 const jauge = v => `<i class="fo${v < 40 ? " bas" : v < 60 ? " moyen" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
@@ -87,7 +87,7 @@ let E = { club: null, eq: {}, niv: "normal", mi: 90, ry: .75, mode: "saison", mu
 try { E = { ...E, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
 if (!CLUBS[E.club]) E.club = null;
 /* E.s, E.xi, etc. désignent toujours la partie de l'équipe dirigée */
-for (const k of ["s", "xi", "form", "kit", "am", "adv4"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
+for (const k of ["s", "xi", "form", "kit", "am", "adv4", "cp"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
 const J = n => EFF.find(p => p.n === n);
 /* prend une équipe en main, en reprenant sa saison si elle est commencée */
@@ -97,7 +97,7 @@ const LOOKS = {}, visages = c => LOOKS[c] = LOOKS[c] || Object.fromEntries(SQUAD
 function dirige(club) {
   E.club = club; ADV = Object.keys(CLUBS).filter(c => c !== club); CAL = CALENDRIER.map(([date, l], i) => { const m = l.find(m => m.includes(club)); return [i + 1, m[0] === club ? m[1] : m[0], m[0] === club, date]; });
   EFF = SQUADS[club]; LOOK = visages(club); SPECIAL = Object.fromEntries(EFF.map(p => [p.n, p.special]));
-  const d = E.eq[club] = { s: neuve(), xi: [], form: "2-2-2", kit: "auto", am: ADV[0], adv4: {}, ...E.eq[club] };
+  const d = E.eq[club] = { s: neuve(), xi: [], form: "2-2-2", kit: "auto", am: ADV[0], adv4: {}, cp: null, ...E.eq[club] };
   if (d.xi.length !== 7 || !d.xi.every(J)) d.xi = meilleurs(club, d.form).map(p => p.n); /* effectif changé depuis la dernière partie */
   Object.assign(KITS, tenues(club)); if (!KITS[d.kit]) d.kit = "auto"; garde();
 }
@@ -237,7 +237,8 @@ function poseDrapeaux(parc) {
 }
 function taille() {
   const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 3), s = Math.max(Math.min(w / 345, h / 560), w / 1500, .7), cv = $("cv");
-  cv.width = w * d; cv.height = h * d; const mx = Math.ceil(Math.max(112, (w / s - W) / 2 + 12)); const neuf = V.mx !== mx; V = { w, h, d, s, vw: w / s, vh: h / s, mx }; if (M) Px.taille(neuf);
+  cv.width = w * d; cv.height = h * d; const mx = Math.ceil(Math.max(112, (w / s - W) / 2 + 12)); const neuf = V.mx !== mx, zoom = !!(M && M.tab), P0 = Math.max(1, Math.round(1.7 * d)), z = zoom ? Math.round(P0 * 1.7) / P0 : 1; /* tirs au but : vue rapprochée, en pixels plus gros */
+  V = { w, h, d, s: s * z, s0: s, zoom, vw: w / s / z, vh: h / s / z, mx }; if (M) Px.taille(neuf);
 }
 const fin = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
@@ -264,7 +265,11 @@ function evt(e, p) {
     Son.jingle(n ? "but" : "encaisse"); if (n) { exc = 1; try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch {} if (!calme) for (let i = 0; i < 130; i++) conf.push({ x: CX + rnd(-190, 190), y: M.B.y + (rnd(-60, 30)), vx: rnd(-70, 70), vy: rnd(-150, 10), t: rnd(1.6, 3.4), r: rnd(-6, 6), c: ["#fff", bleu("#2350d8"), bleu("#8fb0ff"), "#ffd23d"][i % 4] }); } else exc = .3;
   }
   if (e === "additionnel") dit("Temps additionnel : dernière action");
-  if (e === "mi-temps") { Son.effet("sifflet", .9, 2); mitemps(); } if (e === "egalite") { Son.effet("sifflet", .9, 3); egalite(); }
+  if (e === "mi-temps") { Son.effet("sifflet", .9, 2); mitemps(); } if (e === "egalite") { Son.effet("sifflet", .9, 3); egalite(p.apres); }
+  if (e === "seance") { taille(); cam = { x: CX, y: 48 }; trace = []; $("match").classList.add("tab"); }
+  if (e === "tour") { serie(); Son.effet("sifflet", .5); dit(p.t ? `${p.p.nom} tire : choisissez un côté` : `${p.p.nom} s'avance`); comT = 9; }
+  if (e === "vise") { dit("Visez, puis maintenez Tir"); comT = 99; }
+  if (e === "resultat") { serie(); Son.effet({ but: p.t ? "perte" : "supertir", arret: "arret", poteau: "poteau", dehors: "rate" }[p.r]); exc = (p.r === "but") !== !!p.t ? 1 : .3; dit({ but: `But de ${p.p.nom}`, arret: `Arrêt de ${p.g.nom}`, poteau: "Sur le poteau", dehors: "À côté" }[p.r]); if (p.r === "dehors" && M.tab.pw > .93) dit("Au-dessus"); }
   if (e === "fin") { Son.musique(null); Son.effet("sifflet", .9, 3); $("com").style.opacity = 0; if (p.t >= 0) fete(p.t); } if (e === "termine") termine();
 }
 /* les vainqueurs célèbrent quelques secondes avant l'écran de fin */
@@ -272,16 +277,20 @@ function fete(t) {
   const g = $("goal"), b = document.createElement("b"); g.className = t ? "adv fete" : "fete"; b.textContent = t ? `Victoire de ${info.adv}`.replace(/ de (?=[AEIOUY])/, " d'") : "Victoire !"; g.replaceChildren(b); g.hidden = false; setTimeout(() => M && Son.effet(t ? "defaite" : "victoire"), 500);
   exc = t ? .4 : 1; if (!t && !calme) for (let i = 0; i < 170; i++) conf.push({ x: M.foyer.x + rnd(-170, 170), y: M.foyer.y - rnd(60, 260), vx: rnd(-50, 50), vy: rnd(-60, 40), t: rnd(1.8, 3.4), r: rnd(-6, 6), c: ["#fff", bleu("#2350d8"), bleu("#8fb0ff"), "#ffd23d"][i % 4] });
 }
-function hud() { $("hS").textContent = `${M.score[0]} - ${M.score[1]}`; $("hT").textContent = M.minute() + "'"; }
+/* série des tirs au but : carré plein marqué, croix manqué, point à venir */
+function serie() {
+  const n = Math.max(5, M.tab.l[0].length, M.tab.l[1].length), d = n > 8 ? n - 8 : 0; $("tab").innerHTML = [0, 1].map(t => { const l = M.tab.l[t], m = l.filter(r => r).length; return `<div class="${M.state === "tab" && M.tab.t === t && M.tab.ph !== "apres" ? "on" : ""}" role="img" aria-label="${nomC(t)} : ${m} sur ${l.length} aux tirs au but"><span>${CLUBS[nomC(t)].s}</span>${Array.from({ length: n - d }, (_, i) => `<u class="${l[i + d] === undefined ? "" : l[i + d] ? "o" : "x"}"></u>`).join("")}<b>${m}</b></div>`; }).join("");
+}
+function hud() { $("hS").textContent = `${M.score[0]} - ${M.score[1]}`; $("hT").textContent = M.tab ? "TAB" : M.minute() + "'"; }
 let ryt = .75, loopOn = false, avant = 0, acc = 0;
 function boucle(n) {
   if (!M) { loopOn = false; return; } requestAnimationFrame(boucle); let dt = Math.min(.05, (n - avant) / 1000 || 0); avant = n;
   if (!pauseOn) {
     lire(); acc += dt * (M.state === "fete" ? 1 : ryt) * (M.state === "goal" && M.tm > 2.8 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
-    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" ? "hidden" : ""; if (!M.cine) $("cut").hidden = true;
+    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" || M.state === "fete" ? .12 : .8));
     comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; $("bS").hidden = !M.peutSpecial(); }
-    const at = M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
+    const at = M.tab || M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
 }
@@ -303,8 +312,8 @@ const proches = (a, z) => a === z || GROUPES.some(g => g.includes(a) && g.includ
 const kitAuto = nom => proches(KITS.domicile.fam, CLUBS[nom].fam) ? "exterieur" : "domicile", kitDe = nom => KITS[E.kit === "auto" ? kitAuto(nom) : E.kit];
 /* l'adversaire garde son maillot de domicile, sauf s'il se confond avec le vôtre */
 function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Object.values(t).find(a => !proches(a.fam, k.fam)) || t.domicile]; }
-function lance(nom, dom, jour) {
-  info = { adv: nom, dom, jour }; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
+function lance(nom, dom, jour, coupe) {
+  info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
   M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
@@ -328,38 +337,50 @@ function aide(deb) {
 }
 function pause() {
   if (!M || pauseOn || M.state === "end" || M.state === "fete") return;
-  ov(`<h2 class="gt">Pause</h2><button class="cta" id="oA" type="button">Reprendre</button><button class="alt" id="oB" type="button">Commandes</button><button class="alt" id="oC" type="button"></button><button class="alt" id="oE" type="button"></button><button class="alt" id="oD" type="button">Quitter le match</button><p class="mute">${info.jour ? "Un match de championnat quitté n'est pas enregistré, il reste à jouer." : ""}</p>`);
+  ov(`<h2 class="gt">Pause</h2><button class="cta" id="oA" type="button">Reprendre</button><button class="alt" id="oB" type="button">Commandes</button><button class="alt" id="oC" type="button"></button><button class="alt" id="oE" type="button"></button><button class="alt" id="oD" type="button">Quitter le match</button><p class="mute">${info.jour ? "Un match de championnat quitté n'est pas enregistré, il reste à jouer." : info.coupe ? "Un match de coupe quitté n'est pas enregistré, il reste à jouer." : ""}</p>`);
   clic("oA", reprend); clic("oB", () => aide(false)); const t = () => { $("oC").textContent = `Musique : ${E.mus ? "activée" : "coupée"}`; $("oE").textContent = `Bruitages : ${E.bru ? "activés" : "coupés"}`; }; t(); clic("oC", () => { E.mus = !E.mus; reglage(); t(); }); clic("oE", () => { E.bru = !E.bru; reglage(); t(); }); clic("oD", () => { M = null; va("accueil"); });
 }
 const bd = n => `<span class="bd l" style="background-image:url(${CLUBS[n].l})"></span>`;
 function bilan() {
   const b = t => M.buts.filter(x => x.t === t).map(x => `<div>${x.nom}${x.own ? " (csc)" : ""} <b>${x.m}'</b></div>`).join(""), po = Math.round(M.st.poss[0] / (M.st.poss[0] + M.st.poss[1]) * 100);
   const l = (n, x, y, u = "") => `<b>${x}${u}</b><span>${n}</span><b>${y}${u}</b><i>${Array.from({ length: 20 }, (_, i) => `<u class="${i < Math.round((x + y ? x / (x + y) : .5) * 20) ? "o" : ""}"></u>`).join("")}</i>`;
-  return `<div class="fs"><div>${blason(E.club)}<span>${E.club}</span></div><b${M.score[0] > 9 || M.score[1] > 9 ? ' class="gd"' : ""}>${M.score[0]} - ${M.score[1]}</b><div>${blason(info.adv)}<span>${info.adv}</span></div></div>${M.buts.length ? `<div class="bt"><div>${b(0)}</div><div>${b(1)}</div></div>` : ""}<div class="sr">${l("Possession", po, 100 - po, "%")}${l("Tirs", ...M.st.tirs)}${l("Tirs cadrés", ...M.st.cadres)}</div>`;
+  return `<div class="fs"><div>${blason(E.club)}<span>${E.club}</span></div><b${M.score[0] > 9 || M.score[1] > 9 ? ' class="gd"' : ""}>${M.score[0]} - ${M.score[1]}</b><div>${blason(info.adv)}<span>${info.adv}</span></div></div>${M.tab ? `<p class="tabs">${M.tab.l.map(l => l.filter(r => r).length).join(" - ")} aux tirs au but</p>` : ""}${M.buts.length ? `<div class="bt"><div>${b(0)}</div><div>${b(1)}</div></div>` : ""}<div class="sr">${l("Possession", po, 100 - po, "%")}${l("Tirs", ...M.st.tirs)}${l("Tirs cadrés", ...M.st.cadres)}</div>`;
 }
 const reprise = () => { reprend(); M.second(); Son.vitesse(M.half > 2 ? 1.1225 : 1.0595); };
 function mitemps() { const p = M.half > 2; ov(`<h2 class="gt${p ? " pt" : ""}">${p ? "Mi-temps des prolongations" : "Mi-temps"}</h2>${bilan()}<button class="cta" id="oA" type="button">Seconde période</button>`); clic("oA", reprise); }
-/* match amical à égalité après 90 minutes */
-function egalite() { ov(`<h2 class="gt">Égalité</h2>${bilan()}<button class="cta" id="oA" type="button">Jouer les prolongations</button><button class="alt" id="oB" type="button">En rester au match nul</button><p class="mute">Deux périodes de 15 minutes.</p>`); clic("oA", reprise); clic("oB", () => { Son.musique(null); M.termine(); }); }
+/* égalité : en amical on choisit, en coupe on passe par les prolongations ; après elles, toujours les tirs au but */
+function egalite(apres) {
+  if (apres) { ov(`<h2 class="gt pt">Toujours à égalité</h2>${bilan()}<button class="cta" id="oA" type="button">Tirs au but</button>`); return clic("oA", avantTab); }
+  ov(`<h2 class="gt">Égalité</h2>${bilan()}<button class="cta" id="oA" type="button">Jouer les prolongations</button>${info.coupe ? "" : `<button class="alt" id="oB" type="button">Tirs au but</button><button class="alt" id="oC" type="button">Fin du match</button>`}<p class="mute">Prolongations : deux périodes de 15 minutes${info.coupe ? ", puis tirs au but si rien n'est joué" : ""}.</p>`);
+  clic("oA", reprise); if (!info.coupe) { clic("oB", avantTab); clic("oC", () => { Son.musique(null); M.termine(); }); }
+}
+function avantTab() {
+  ov(`<h2 class="gt pt">Tirs au but</h2><div class="hl">
+  <div><b>Tirer</b><span>Visez avec ${fin ? "les flèches" : "le pouce gauche"}, maintenez Tir${fin ? " (Espace)" : ""} et relâchez. Fort et près du poteau, c'est difficile à arrêter. Dans le rouge, le ballon passe au-dessus.</span></div>
+  <div><b>Garder</b><span>Pendant la course du tireur, poussez à gauche ou à droite pour plonger. Sans bouger, votre gardien reste au centre.</span></div>
+  <div><b>Indice</b><span>Un tireur qui part de la gauche vise souvent la droite, et inversement. Pas toujours.</span></div>
+  <div><b>Règle</b><span>Cinq tirs chacun, puis mort subite.</span></div></div><button class="cta" id="oA" type="button">Commencer</button>`); clic("oA", () => { reprend(); M.seance(); });
+}
 const poisson = l => { let k = 0, p = Math.exp(-l), s = 1; for (;;) { s *= Math.random(); if (s < p || k > 7) return k; k++; } };
 function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, y], [b, y, x]]) { c[n][0]++; c[n][1] += p > q ? 3 : p === q ? 1 : 0; c[n][2] += p - q; } }
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === E.club ? -1 : E.s.jour > 1 && b[0] === E.club ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour; let autres = ""; { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte(E.club, info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const l = [];
     for (const [a, b] of CALENDRIER[jour - 1][1]) { if (a === E.club || b === E.club) continue; const e = cl((FORCE[a] - FORCE[b]) * .14, -.8, .8), p = poisson(1.7 + e), q = poisson(1.4 - e); compte(a, b, p, q); l.push([a, b, p, q]); }
     E.s.jour = jour + 1; E.s.fo = Object.fromEntries(EFF.map(p => [p.n, cl(forme(p.n) + (E.xi.includes(p.n) ? (p.pos === "G" ? -2 : -5) : 8), 20, 100)])); garde(); autres = `<h3>Les autres matchs de la J${jour}</h3><div>${l.map(m => `<div class="am"><span>${m[0]}</span>${blason(m[0])}<b>${m[2]} - ${m[3]}</b>${blason(m[1])}<span>${m[1]}</span></div>`).join("")}</div>`;
   }
+  if (info.coupe) [tete, autres] = finCoupe(x, y, g);
   const faits = p => [p.but && `${p.but} but${p.but > 1 ? "s" : ""}`, p.pd && `${p.pd} passe${p.pd > 1 ? "s" : ""} déc.`, p.role === "G" && p.arr && `${p.arr} arrêt${p.arr > 1 ? "s" : ""}`].filter(Boolean).join(", "), nt = p => String(p.note).replace(".", ","), tenue = p => p.role === "G" ? KITS.gardien : kits[0];
-  ov(`<h2 class="gt ${x > y ? "v" : x < y ? "d" : ""}">${x > y ? "Victoire" : x < y ? "Défaite" : "Match nul"}</h2>${M.half > 2 ? `<p class="mute">Après prolongations</p>` : ""}${bilan()}<button class="cta" id="oA" type="button">${jour ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
+  ov(`${tete || `<h2 class="gt ${["v", "d"][g] || ""}">${["Victoire", "Défaite"][g] || "Match nul"}</h2>`}${M.half > 2 ? `<p class="mute">Après prolongations</p>` : ""}${bilan()}<button class="cta" id="oA" type="button">${jour || info.coupe ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
   <div class="hdm">${vignette(h.n, tenue(h))}<div><span>Homme du match</span><b>${h.nom}</b><span>${faits(h) || "Match solide"}</span></div><strong>${nt(h)}</strong></div>
   <h3>Notes</h3><div class="nt">${N.map(p => `<div>${vignette(p.n, tenue(p), true)}<span>${p.nom}<small>${faits(p)}</small></span><b>${nt(p)}</b></div>`).join("")}</div>${autres}`);
-  if (jour) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
+  if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
   clic("oA", () => { M = null; va("accueil"); });
-  if (x === y) Son.effet("encaisse"); /* sinon, le son a été joué pendant la célébration */
+  if (g < 0) Son.effet("encaisse"); /* sinon, le son a été joué pendant la célébration */
 }
 
 /* ---------- Commandes ---------- */
@@ -455,24 +476,53 @@ function ouvre(k) {
 }
 $("chX").onclick = () => $("choix").close(); $("choix").addEventListener("click", e => { if (e.target === $("choix")) $("choix").close(); });
 document.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => ouvre(b.dataset.ch));
-const suivant = () => CAL[E.s.jour - 1], rival = () => E.mode === "amical" ? E.am : suivant() ? suivant()[1] : E.am;
+/* ---------- Coupe : huit clubs, quarts, demies, finale ; cp.m contient un tableau de matchs par tour, [receveur, visiteur, buts, buts, tirs au but, tirs au but] ---------- */
+const TOURS = [["Quart de finale", "quarts de finale", "Quarts de finale"], ["Demi-finale", "demi-finales", "Demi-finales"], ["Finale", "finale", "Finale"]];
+const brasse = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const paires = l => Array.from({ length: l.length / 2 }, (_, i) => brasse([l[i * 2], l[i * 2 + 1]]));
+const gagnant = ([a, b, x, y, p, q]) => x === undefined ? null : x > y || x === y && p > q ? a : b;
+function tirage() { E.cp = { m: [paires(brasse(Object.keys(CLUBS)))] }; garde(); }
+/* mon match à jouer dans la coupe : [adversaire, à domicile, tour], ou rien si elle est finie pour moi */
+const enCoupe = () => { const c = E.cp; if (!c) return null; const t = c.m.length - 1, m = c.m[t].find(m => m[2] === undefined && (m[0] === E.club || m[1] === E.club)); return m ? [m[0] === E.club ? m[1] : m[0], m[0] === E.club, t] : null; };
+function tireMatch(m) { const e = cl((FORCE[m[0]] - FORCE[m[1]]) * .14, -.8, .8), x = poisson(1.7 + e), y = poisson(1.4 - e); m.push(x, y); if (x === y) { const s = [[5, 4], [4, 3], [4, 2], [3, 2], [5, 3], [3, 1]][Math.floor(Math.random() * 6)]; m.push(...(Math.random() < .5 + e * .15 ? s : [s[1], s[0]])); } }
+/* termine le tour en cours et tire le suivant ; si l'on est éliminé, la coupe va jusqu'au bout */
+function avanceCoupe() { const c = E.cp; for (;;) { const l = c.m[c.m.length - 1]; for (const m of l) if (m[2] === undefined) tireMatch(m); if (l.length === 1) break; c.m.push(paires(l.map(gagnant))); if (enCoupe()) break; } garde(); }
+const ligneCoupe = m => { const g = gagnant(m), c = n => `<span class="${g && g !== n ? "ko" : ""}">${n}</span>`; return `<div class="am${m[0] === E.club || m[1] === E.club ? " n" : ""}">${c(m[0])}${blason(m[0])}<b>${g ? `${m[2]} - ${m[3]}` : "VS"}${m[4] === undefined ? "" : `<small>${m[4]} - ${m[5]} t.a.b.</small>`}</b>${blason(m[1])}${c(m[1])}</div>`; };
+/* enregistre mon match et renvoie [titre, résultats du tour] pour l'écran de fin */
+function finCoupe(x, y, g) {
+  const c = E.cp, t = c.m.length - 1, m = c.m[t].find(m => m[0] === E.club || m[1] === E.club), s = M.tab ? M.tab.l.map(l => l.filter(r => r).length) : []; m.push(...(info.dom ? [x, y, ...s] : [y, x, ...s.reverse()])); avanceCoupe();
+  const autres = c.m[t].filter(n => n !== m), r = autres.length ? `<h3>${t ? "L'autre demi-finale" : "Les autres quarts"}</h3><div>${autres.map(ligneCoupe).join("")}</div>` : "";
+  if (g === 0 && t === 2) return [`<h2 class="gt pt v">Vainqueur de la coupe</h2><img class="troph" src="${trophee()}" alt="Trophée">`, r];
+  return [`<h2 class="gt ${g ? "d" : "v"}">${g ? "Éliminé" : "Qualifié"}</h2><p class="mute">${g ? t === 2 ? "Finaliste de la coupe" : `Sorti en ${TOURS[t][0].toLowerCase()}` : t ? "Vous jouerez la finale" : "Vous jouerez les demi-finales"}</p>`, r];
+}
+let imT = null; /* trophée en pixels */
+function trophee() {
+  if (imT) return imT; const L = ["..kkkkkkkkkkkk..", "..kyywyyyyyyok..", "kkkyywyyyyyyokkk", "kykyywyyyyyyokyk", "kykyywyyyyyyokyk", "kykyywyyyyyyokyk", "kykkywyyyyyokkyk", "kyykywyyyyyokyyk", ".kyykywyyyokyyk.", "..kkkkywyyokkk..", "......kyyok.....", ".......kyk......", ".......kyk......", "......kywok.....", "....kkkkkkkk....", "....kbbbbbbk....", "....kbbbbbbk....", "...kkkkkkkkkk..."], [c, x] = Px.neuve(16, 18), C = { k: "#3a2408", y: "#ffd23d", w: "#fff6c9", o: "#d98f1f", b: "#7a4a1c" };
+  L.forEach((l, j) => [...l].forEach((q, i) => { if (C[q]) { x.fillStyle = C[q]; x.fillRect(i, j, 1, 1); } })); return imT = c.toDataURL();
+}
+const suivant = () => CAL[E.s.jour - 1], rival = () => E.mode === "coupe" ? (enCoupe() || [E.am])[0] : E.mode === "amical" ? E.am : suivant() ? suivant()[1] : E.am;
 const blason = n => `<img class="bl" src="${CLUBS[n].l}" alt="">`;
 /* nom du club en grand : une ligne s'il est court, sinon un mot par ligne ; la taille dépend de la largeur estimée du mot le plus long */
 function titre(el, nom, large = 340) { const m = nom.length < 9 ? [nom] : nom.split(" "), l = Math.max(...m.map(x => [...x].reduce((a, c) => a + (/[il ]/.test(c) ? .22 : /[mM]/.test(c) ? .56 : .41), 0))); el.replaceChildren(...m.map(x => { const i = document.createElement("i"); i.textContent = x; return i; })); el.style.fontSize = Math.min(m.length > 1 ? 94 : 116, Math.floor(large / l)) + "px"; }
 function accueil() {
   titre($("titre"), E.club); $("vequ").textContent = E.club; $("scn").setAttribute("aria-label", `${stade(E.club)} en pixel art, un soir de match, avec des supporters de ${E.club} devant`);
   const am = E.mode === "amical", f = suivant(), l = rangs(), r = l.findIndex(x => x[0] === E.club), eq = (a, b) => `<div>${blason(a)}<em>${a}</em></div><span>VS</span><div>${blason(b)}<em>${b}</em></div>`;
-  for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.m === E.mode); $("clubs").hidden = !am; $("nxD").hidden = am; $("hCl").hidden = am;
+  const co = E.mode === "coupe", mc = co && enCoupe();
+  for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.m === E.mode); $("clubs").hidden = !am; $("nxD").hidden = am || co && !E.cp; $("hCl").hidden = am || co && !E.cp; $("hClT").textContent = co ? "Tableau" : "Classement"; $("hClL").hidden = co; $("mini").className = co ? "cpe" : "";
   if (am) { $("nxL").textContent = `Choisissez l'adversaire de ${E.club}`; $("jouer").textContent = `Jouer contre ${E.am}`; $("clubs").innerHTML = ADV.map((n, i) => `<button type="button" data-i="${i}" aria-pressed="${n === E.am}">${bd(n)}${n}</button>`).join(""); }
+  else if (co && !E.cp) { $("nxL").innerHTML = "Huit clubs, matchs à élimination directe :<br>quarts, demi-finales et finale"; $("jouer").textContent = "Tirage au sort"; }
+  else if (mc) { const [n, d, t] = mc; $("nxL").innerHTML = `${TOURS[t][0]} de la coupe<br>${d ? auStade(E.club) : auStade(n)}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
+  else if (co) { const v = gagnant(E.cp.m[2][0]), t = E.cp.m.findIndex(l => l.some(m => (m[0] === E.club || m[1] === E.club) && gagnant(m) !== E.club)); $("nxL").textContent = v === E.club ? "Vous avez remporté la coupe" : t === 2 ? "Vous avez perdu la finale" : `Vous êtes sorti en ${TOURS[t][0].toLowerCase()}`; $("nxD").innerHTML = `<div>${blason(v)}<em>${v}</em></div><span></span><div><img class="troph" src="${trophee()}" alt=""><em>Vainqueur</em></div>`; $("jouer").textContent = "Nouvelle coupe"; }
   else if (f) { const [j, n, d, q] = f; $("nxL").innerHTML = `Journée ${j} sur 14<br>${q}, ${d ? auStade(E.club) : "à l'extérieur"}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
   else { $("nxL").textContent = "Saison terminée"; $("nxD").innerHTML = `<div>${blason(E.club)}<em>${E.club}</em></div><span></span><div style="font-size:44px;padding-top:26px">${r ? `${ord(r + 1)} sur 8` : "Champion"}</div>`; $("jouer").textContent = "Nouvelle saison"; }
   const d = Math.max(0, Math.min(r - 1, 5)); /* trois lignes, même en tête ou en queue de classement */
   $("mini").innerHTML = l.slice(d, d + 3).map(([n, [, p]], i) => `<div class="mi ${d + i === r ? "n" : d + i < r ? "h" : "b"}"><b>${ord(d + i + 1)}</b>${bd(n)}<span>${n}</span><b>${p} pt${p > 1 ? "s" : ""}</b></div>`).join("");
+  if (co && E.cp) $("mini").innerHTML = E.cp.m.map((l, i) => `<h3>${TOURS[i][2]}</h3>${l.map(ligneCoupe).join("")}`).reverse().join("");
   valeurs(); etatSon();
 }
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { E.mode = b.dataset.m; garde(); accueil(); } };
 $("clubs").onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = b.dataset.i; E.am = ADV[i]; garde(); accueil(); $("clubs").children[i].focus({ preventScroll: true }); };
-$("jouer").onclick = () => { const f = suivant(); if (E.mode === "amical") lance(E.am, true, 0); else if (f) lance(f[1], f[2], f[0]); else { E.s = neuve(); garde(); accueil(); } };
+$("jouer").onclick = () => { const f = suivant(); const c = enCoupe(); if (E.mode === "amical") lance(E.am, true, 0); else if (E.mode === "coupe") { if (c) lance(c[0], c[1], 0, true); else { tirage(); accueil(); } } else if (f) lance(f[1], f[2], f[0]); else { E.s = neuve(); garde(); accueil(); } };
 const POS = { G: "gardien", D: "défenseur", M: "milieu", A: "attaquant" };
 /* le joueur de face, réduit en vrais pixels : chaque case prend sa couleur dominante */
 const VIG = {};
@@ -502,8 +552,8 @@ function vignette(n, k, tete, club = E.club) {
 })();
 let place = null;
 function compo() {
-  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode === "amical" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
-  $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode === "amical" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode === "amical" ? "" : jauge(forme(n))}</button>`; }).join("");
+  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
+  $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode !== "saison" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode !== "saison" ? "" : jauge(forme(n))}</button>`; }).join("");
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }
 function dispositif(v) { /* garde les titulaires quand le poste existe encore, complète avec les meilleurs */
@@ -512,7 +562,7 @@ function dispositif(v) { /* garde les titulaires quand le poste existe encore, c
 }
 $("ter").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; place = +b.dataset.i; for (const x of $("ter").children) x.setAttribute("aria-expanded", x === b); const cur = J(E.xi[place]), g = cur.pos === "G";
-  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(auJour).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}${E.mode === "amical" ? "" : jauge(forme(p.n))}<small>${SPECIAL[p.n] ? "Tir " + TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
+  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(auJour).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}${E.mode !== "saison" ? "" : jauge(forme(p.n))}<small>${SPECIAL[p.n] ? "Tir " + TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
   $("liste").scrollIntoView({ block: "nearest", behavior: calme ? "auto" : "smooth" });
 };
 $("liste").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n, a = E.xi[place], o = E.xi.indexOf(n); if (o >= 0) E.xi[o] = a; E.xi[place] = n; garde(); compo(); };

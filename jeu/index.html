@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 .hm{padding:0 16px 40px;max-width:560px;width:100%;margin:-34px auto 0;position:relative}
 .hm h1{margin-bottom:14px}.hm h2{font-size:26px;margin:28px 0 8px}
 /* choix du mode : deux onglets reliés au panneau du match */
-#mode{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#mode{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #mode button{font:700 21px/1 "Barlow Condensed",sans-serif;padding:16px 8px;border-radius:12px 12px 0 0;background:var(--deep);color:var(--mute)}
 #mode button[aria-pressed=true]{background:var(--card);color:#fff;box-shadow:inset 0 4px 0 var(--sky)}
 .next{background:var(--card);border-radius:0 0 12px 12px;padding:16px;display:grid;gap:14px}
@@ -163,14 +163,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
   <figure id="sc"><canvas id="scn" width="400" height="212" role="img" aria-label="Un stade en pixel art, un soir de match"></canvas><button id="anim" type="button"></button><button id="son" type="button" aria-haspopup="dialog">Son activé</button></figure>
   <div class="hm">
     <h1><span id="titre"></span><small>Millonarios Gordos</small></h1>
-    <div id="mode" role="group" aria-label="Type de match"><button type="button" data-m="saison">Saison</button><button type="button" data-m="amical">Match amical</button></div>
+    <div id="mode" role="group" aria-label="Type de match"><button type="button" data-m="saison">Saison</button><button type="button" data-m="coupe">Coupe</button><button type="button" data-m="amical">Amical</button></div>
     <div class="next px">
       <p id="nxL"></p>
       <div class="duo" id="nxD"></div>
       <div id="clubs" role="group" aria-label="Adversaire"></div>
       <button class="cta" id="jouer" type="button">Jouer le match</button>
     </div>
-    <div id="hCl"><h2>Classement</h2><div id="mini"></div><button class="lig" type="button" data-go="ligue"><span>Classement complet</span><span id="mnL"></span></button></div>
+    <div id="hCl"><h2 id="hClT">Classement</h2><div id="mini"></div><button class="lig" id="hClL" type="button" data-go="ligue"><span>Classement complet</span><span id="mnL"></span></button></div>
     <h2>Avant le match</h2>
     <div class="menu">
       <button class="lig" type="button" data-go="equipe"><span>Équipe</span><span id="vequ"></span></button>
@@ -332,12 +332,22 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .hdm img{width:72px;height:110px;margin-bottom:-6px}.hdm div{display:grid;gap:3px}.hdm div b{font-size:38px;line-height:.9}.hdm div span{color:var(--bd3e1ff,#d3e1ff)}.hdm div span:first-child{color:#ffd23d}.hdm strong{font-size:68px;line-height:1;color:#ffd23d;text-shadow:0 4px var(--b0f2659,#0f2659)}
 .nt{display:grid;margin:0 4px}.nt div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-top:3px dotted var(--b2a407c,#2a407c);padding-top:6px;font-size:27px;line-height:1}.nt div:first-child{border:0}.nt img{width:52px;height:56px}.nt small{display:block;font-size:21px;color:var(--bb9c6ea,#b9c6ea);margin-top:3px}.nt b{font-size:34px;color:#ffd23d}
 .am{display:grid;grid-template-columns:1fr 33px auto 33px 1fr;gap:9px;align-items:center;border-top:3px dotted var(--b2a407c,#2a407c);padding:11px 4px;font-size:23px;line-height:.95}.am:first-child{border:0}.am .bl{width:33px;height:29px}.am b{color:#ffd23d;font-size:28px;white-space:nowrap}.am span:first-child{text-align:right}
+.am small{display:block;font-size:19px;color:var(--bb9c6ea,#b9c6ea);line-height:1;margin-top:2px}.am b{text-align:center}.am .ko{opacity:.76}
+.troph{width:96px;height:108px;image-rendering:pixelated;justify-self:center}.tabs{text-align:center;color:#ffd23d;font-size:28px;margin:-4px 0 0}
+#mini.cpe{display:block;font:400 24px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin:0 4px}#mini.cpe h3{font:400 27px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#ffd23d;margin:16px 0 6px}#mini.cpe h3:first-child{margin-top:0}#mini.cpe .bl{image-rendering:pixelated}#mini.cpe .am{border-top:0;background:var(--b0a1a45,#0a1a45);margin-bottom:8px;padding:10px 8px}#mini.cpe .am.n{background:var(--b2350d8,#2350d8);box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);margin:11px 3px}#mini.cpe .am.n small{color:#fff}
+/* tirs au but */
+#tab{display:none}#match.tab #jg,#match.tab #ja,#match.tab #bP,#match.tab #bS{display:none}
+#match.tab #tab{position:absolute;left:13px;top:60px;display:grid;gap:3px;pointer-events:none;font:400 25px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;-webkit-font-smoothing:none}
+#tab div{display:flex;align-items:center;gap:5px;background:var(--b050f2a,#050f2a);padding:3px 9px 5px;border-left:5px solid transparent}#tab div.on{border-left-color:#ffd23d}#tab span{width:42px}#tab b{font-weight:400;margin-left:5px;min-width:14px;text-align:right}
+#tab u{width:16px;height:16px;position:relative}#tab u::before{content:"";position:absolute;inset:6px;background:#7f8db5}#tab u.o::before{inset:0;background:#ffd23d}#tab u.x::before{inset:0;background:linear-gradient(45deg,transparent 40%,#ff6b57 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff6b57 40% 60%,transparent 60%)}
+.pix.tab #com{top:134px;max-width:calc(100% - 26px)}.pix.tab #goal.fete{top:24%}
 .hl{display:grid;gap:12px}.hl div{display:grid;grid-template-columns:104px 1fr;gap:12px;background:var(--b0f2659,#0f2659);padding:11px 12px 13px;line-height:1.05}.hl b{font-size:27px;line-height:1;color:#ffd23d}.hl span{color:var(--be3ebff,#e3ebff);font-size:23px}
 </style>
 <section id="match" class="pix" aria-label="Match" hidden>
   <canvas id="cv" role="img" ></canvas>
   <div class="hud"><div class="sc"><i id="c0"></i><span id="hN"></span><b id="hS">0 - 0</b><span id="hA"></span><i id="c1"></i><em id="hT">0'</em></div><button id="pause" type="button" aria-label="Pause"></button></div>
   <div id="jg" aria-hidden="true"></div><div id="ja" aria-hidden="true"><i></i></div>
+  <div id="tab"></div>
   <div id="com" role="status"></div>
   <div id="keys">Flèches ou ZQSD, Espace : tir ou tacle, X : passe ou changer, C : tir spécial</div>
   <div class="pad"><button id="bS" type="button" hidden>Spécial</button><button id="bT" type="button">Tir</button><button id="bP" type="button">Passe</button></div>
