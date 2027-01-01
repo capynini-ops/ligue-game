@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.6"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.7"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -220,7 +220,7 @@ function triste(c, p, k, l) {
 }
 function joueur(c, p, k, look) {
   if (p.peine) return triste(c, p, k, look);
-  const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16;
+  const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16, leve = p.joy; /* bras levés, à l'arrêt comme en courant */
   c.save(); c.translate(p.x, p.y);
   if (sol) { const a = p.dive > 0 ? p.sx * 1.35 : (p.sx || .01) > 0 ? -1.05 : 1.05; c.translate(p.dive > 0 ? p.sx * 5 : 0, -5); c.rotate(a); c.translate(0, 8); }
   if (joie && !p.px) c.translate(0, -Math.abs(Math.sin(performance.now() / 110 + p.i)) * 7);
@@ -233,7 +233,7 @@ function joueur(c, p, k, look) {
     c.strokeStyle = p.t ? "#1b1b1b" : "#e9f0ff"; c.lineWidth = 3; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + p.fx * 2.2, fy + p.fy * 1.2); c.stroke();
   }
   c.fillStyle = k.sh; c.beginPath(); c.roundRect(-6.2, -16, 12.4, 6.5, 2); c.fill();
-  const bras = () => { for (const q of [-1, 1]) { const w = -s * q, up = joie || p.dive > 0, ex = q * (up ? 9 : 9.4) + p.fx * w * 3, ey = up ? -36 : -16 + w * 3.4 * (p.fy || .5); c.strokeStyle = peau; c.lineWidth = 2.9; c.beginPath(); c.moveTo(q * 6.6, -25.5); c.lineTo(ex, ey); c.stroke(); const f = q * (p.fy > 0 ? 1 : -1), pt = i => [q * 6.4 + (ex - q * 6.4) * i, -25.8 + (ey + 25.8) * i], tr = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "butt"; c.beginPath(); c.moveTo(...pt(a)); c.lineTo(...pt(b)); c.stroke(); c.lineCap = "round"; };
+  const bras = () => { for (const q of [-1, 1]) { const w = -s * q, up = leve || p.dive > 0, ex = q * (up ? 9 : 9.4) + p.fx * w * (leve ? 1.4 : 3), ey = up ? -36 + (leve && !joie ? w * 2.2 : 0) : -16 + w * 3.4 * (p.fy || .5); c.strokeStyle = peau; c.lineWidth = 2.9; c.beginPath(); c.moveTo(q * 6.6, -25.5); c.lineTo(ex, ey); c.stroke(); const f = q * (p.fy > 0 ? 1 : -1), pt = i => [q * 6.4 + (ex - q * 6.4) * i, -25.8 + (ey + 25.8) * i], tr = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "butt"; c.beginPath(); c.moveTo(...pt(a)); c.lineTo(...pt(b)); c.stroke(); c.lineCap = "round"; };
       if (look.ta && (look.ta === 2 || look.ta === f)) { tr(.6, .72, 2.9, "rgba(25,30,45,.55)"); tr(.8, .94, 2.9, "rgba(25,30,45,.5)"); }
       const long = k === KITS.gardien || k === KITS.gardienAdv, m = long ? .82 : .44; c.strokeStyle = k.k === "manches" ? k.b : k.a; c.lineWidth = 4.2; c.beginPath(); c.moveTo(...pt(0)); c.lineTo(...pt(m)); c.stroke(); if (long) { c.fillStyle = "#1c2233"; c.beginPath(); c.arc(...pt(1), 2.1, 0, 7); c.fill(); } else if (!p.t || k.re) tr(m + .06, m + .15, 4.2, k.re || k.col); if (look.cap && f === 1) tr(.12, .4, 4.5, "#ffd23d"); } };
   if (p.fy > 0) bras();
@@ -311,9 +311,9 @@ function boucle(n) {
   if (!M) { loopOn = false; return; } requestAnimationFrame(boucle); let dt = Math.min(.05, (n - avant) / 1000 || 0); avant = n;
   if (!pauseOn) {
     lire(); acc += dt * (M.state === "fete" ? 1 : ryt) * (M.state === "goal" && M.tm > 2.8 && !calme ? .4 : 1); while (acc >= 1 / 60) { M.step(1 / 60); acc -= 1 / 60; }
-    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (!M.cine) $("cut").hidden = true;
+    if (M.state !== "goal" && M.state !== "fete") $("goal").hidden = true; $("bT").parentNode.style.visibility = M.state === "fete" || M.tab && M.tab.ph !== "vise" ? "hidden" : ""; if (M.state === "goal" && M.tm < 2.75) $("goal").classList.add("haut"); $("bT").parentNode.style.opacity = M.state === "goal" ? 0 : 1; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" || M.state === "fete" ? .12 : .8));
-    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; $("bS").hidden = !M.peutSpecial(); }
+    comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("ja").firstChild.style.width = Math.floor(M.jaugeA / 5) * 5 + "%"; $("ja").className = M.jaugeA >= 100 ? "plein" : ""; { const ok = M.peutSpecial(), b = $("bS"), n = ok ? TIRS[M.B.o.special] || TIRS.fusee : ""; b.hidden = !ok; if (ok && b.textContent !== n) { b.textContent = n; b.setAttribute("aria-label", `Tir spécial : ${n}`); b.classList.toggle("long", n.length > 8); } } }
     const at = M.tab || M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
@@ -354,7 +354,7 @@ function aide(deb) {
   <div><b>Passe</b><span>Le ballon part vers le partenaire entouré en pointillés.</span></div>
   <div><b>Tacle</b><span>Un appui, un tacle. Bouton jaune : tacle debout, peu risqué. Bouton bleu : tacle glissé, qui va loin mais laisse votre joueur au sol s'il rate. Par derrière, ça marche moins bien.</span></div>
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
-  <div><b>Spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse.</span></div>
+  <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fusée, Éclair, Banane ou Feuille morte.</span></div>
   <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Les deux gardiens ont la même chance d'arrêter un tir spécial.</span></div>
   ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
@@ -528,7 +528,7 @@ const blason = n => `<img class="bl" src="${CLUBS[n].l}" alt="">`;
 /* nom du club en grand : une ligne s'il est court, sinon un mot par ligne ; la taille dépend de la largeur estimée du mot le plus long */
 function titre(el, nom, large = 340) { const m = nom.length < 9 ? [nom] : nom.split(" "), l = Math.max(...m.map(x => [...x].reduce((a, c) => a + (/[il ]/.test(c) ? .22 : /[mM]/.test(c) ? .56 : .41), 0))); el.replaceChildren(...m.map(x => { const i = document.createElement("i"); i.textContent = x; return i; })); el.style.fontSize = Math.min(m.length > 1 ? 94 : 116, Math.floor(large / l)) + "px"; }
 function accueil() {
-  titre($("titre"), E.club); $("vequ").textContent = E.club; $("scn").setAttribute("aria-label", `${stade(E.club)} en pixel art, un soir de match, avec des supporters de ${E.club} devant`);
+  titre($("titre"), E.club); $("scn").setAttribute("aria-label", `${stade(E.club)} en pixel art, un soir de match, avec des supporters de ${E.club} devant`);
   const am = E.mode === "amical", f = suivant(), l = rangs(), r = l.findIndex(x => x[0] === E.club), eq = (a, b) => `<div>${blason(a)}<em>${a}</em></div><span>VS</span><div>${blason(b)}<em>${b}</em></div>`;
   const co = E.mode === "coupe", mc = co && enCoupe();
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.m === E.mode); $("clubs").hidden = !am; $("nxD").hidden = am || co && !E.cp; $("hCl").hidden = am || co && !E.cp; $("hClT").textContent = co ? "Tableau" : "Classement"; $("hClL").hidden = co; $("mini").className = co ? "cpe" : "";
@@ -578,7 +578,7 @@ function vignette(n, k, tete, club = E.club) {
 })();
 let place = null;
 function compo() {
-  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
+  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; $("cpE").innerHTML = blason(E.club) + E.club; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
   $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode !== "saison" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode !== "saison" ? "" : jauge(forme(n))}</button>`; }).join("");
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }

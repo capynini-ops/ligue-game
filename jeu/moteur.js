@@ -533,7 +533,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     this.scorer = own ? null : sc; const b = { t, nom: sc.nom, n: sc.n, own, pd: as && as.nom, m: this.clock >= this.limite() ? this.minute() : Math.floor(this.clock) + 1 }; this.buts.push(b); this.on("but", b);
   }
   celebrate(p, dt) {
-    let tx = 0, ty = 0; if (p.t === this.goalBy && this.scorer && p.role !== "G") { const s = this.scorer, c = p === s ? [s.x > CX ? W - 26 : 26, this.goalY(s.t) + (s.t ? -40 : 40)] : [s.x + (p.i % 3 - 1) * 17, s.y + (p.i > 3 ? 15 : -14)], d = hyp(c[0] - p.x, c[1] - p.y); if (d > 6) { tx = (c[0] - p.x) / d * 105; ty = (c[1] - p.y) / d * 105; } p.joy = 1; }
+    let tx = 0, ty = 0; if (p.t === this.goalBy && this.scorer && p.role !== "G") { const s = this.scorer, c = p === s ? [s.x > CX ? W - 74 : 74, this.goalY(s.t) + (s.t ? -150 : 150)] : [s.x + (p.i % 3 - 1) * 17, s.y + (p.i > 3 ? 15 : -14)], d = hyp(c[0] - p.x, c[1] - p.y); if (d > 6) { const v = p === s ? 125 : 140; tx = (c[0] - p.x) / d * v; ty = (c[1] - p.y) / d * v; } } if (p.t === this.goalBy) p.joy = 1; /* ils courent bras levés, le buteur vers le côté, les autres vers lui ; leur gardien saute sur place */
     p.vx += (tx - p.vx) * dt * 6; p.vy += (ty - p.vy) * dt * 6; p.x += p.vx * dt; p.y += p.vy * dt; const s = hyp(p.vx, p.vy); p.ph += s * dt * .17; p.slide = 0; p.dive = 0; p.stun = 0; p.debout = 0;
     if (s > 16) { p.fx = p.vx / s; p.fy = p.vy / s; } else if (p.joy) { p.fx = 0; p.fy = 1; } if (this.tm <= dt) p.joy = 0;
   }
@@ -599,7 +599,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
       if (u > .22 && T.cote && !g.dive) { g.dive = 2; g.sx = T.cote; this.on("plongeon", g); }
       if (T.tm <= 0) this.finTab();
     } else if (T.ph === "apres") {
-      if (T.r === "but") { B.z = Math.max(0, B.z - dt * 70); } else if (T.r === "poteau") { B.y += dt * 110; B.x += dt * Math.sign(CX - T.bx) * 60; B.z = Math.max(0, B.z - dt * 60); B.rot += dt * 20; } else if (T.r === "dehors") { B.y = Math.max(-60, B.y - dt * 150); B.rot += dt * 20; }
+      if (T.r === "but") { B.z = Math.max(0, B.z - dt * 70); const v = 95; p.vx = -T.elan * v * .75; p.vy = v * .66; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += v * dt * .17; p.fx = -T.elan * .75; p.fy = .66; /* le tireur court bras levés */ } else if (T.r === "poteau") { B.y += dt * 110; B.x += dt * Math.sign(CX - T.bx) * 60; B.z = Math.max(0, B.z - dt * 60); B.rot += dt * 20; } else if (T.r === "dehors") { B.y = Math.max(-60, B.y - dt * 150); B.rot += dt * 20; }
       if (T.tm <= 0) { const v = this.decide(); if (v) return this.siffle(); T.n++; this.tour(); }
     }
   }

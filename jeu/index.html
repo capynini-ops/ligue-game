@@ -163,6 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
   <figure id="sc"><canvas id="scn" width="400" height="212" role="img" aria-label="Un stade en pixel art, un soir de match"></canvas><button id="anim" type="button"></button><button id="son" type="button" aria-haspopup="dialog">Son activé</button></figure>
   <div class="hm">
     <h1><span id="titre"></span><small>Millonarios Gordos</small></h1>
+    <button class="chg" type="button" data-go="equipe">Changer d'équipe</button>
     <div id="mode" role="group" aria-label="Type de match"><button type="button" data-m="saison">Saison</button><button type="button" data-m="coupe">Coupe</button><button type="button" data-m="amical">Amical</button></div>
     <div class="next px">
       <p id="nxL"></p>
@@ -174,7 +175,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
     <div id="hCl"><h2 id="hClT">Classement</h2><div id="mini"></div><button class="lig" id="hClL" type="button" data-go="ligue"><span>Classement complet</span><span id="mnL"></span></button></div>
     <h2>Avant le match</h2>
     <div class="menu">
-      <button class="lig" type="button" data-go="equipe"><span>Équipe</span><span id="vequ"></span></button>
       <button class="lig" type="button" data-go="compo"><span>Composition</span><span id="vF"></span></button>
       <button class="lig" type="button" data-ch="kit"><span>Maillot</span><span id="vkit"></span></button>
       <button class="lig" type="button" data-ch="niv"><span>Niveau de l'adversaire</span><span id="vniv"></span></button>
@@ -246,7 +246,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 </style>
 <section id="equipe" class="page" hidden>
   <div class="top"><button type="button" id="eqR" aria-label="Retour à l'accueil">‹</button><h2>Choisissez votre équipe</h2></div>
-  <div id="eqL" role="group" aria-label="Équipe"></div>
+  <p class="mute" id="eqH">Touchez un écusson pour voir l'équipe.</p>
+  <div id="eqL" role="group" aria-label="Équipe" aria-describedby="eqH"></div>
   <div class="fiche"><span id="eqN" role="heading" aria-level="3"></span><p id="eqS"></p><div id="eqK"></div><div id="eqP"></div></div>
   <div id="eqJ"></div>
   <div class="bas"><button type="button" id="eqO"></button></div>
@@ -254,6 +255,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 
 <section id="compo" class="page" hidden>
   <div class="top"><button type="button" data-go="accueil" aria-label="Retour à l'accueil">‹</button><h2>Composition</h2></div>
+  <div class="eqb"><span id="cpE"></span><button class="chg" type="button" data-go="equipe">Changer d'équipe</button></div>
   <div class="opt"><span id="lbF">Dispositif</span><div class="seg" id="sgF" role="group" aria-labelledby="lbF"></div></div>
   <div class="ter" id="ter"></div>
   <p class="mute" id="cpH">Touchez un joueur pour le remplacer.</p>
@@ -320,7 +322,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .bx{width:100%;max-width:440px;display:grid;gap:18px;font:400 24px/1.1 "Jersey 10","Barlow Condensed",Impact,sans-serif;-webkit-font-smoothing:none}
 .bx *{font-weight:400}.bx img{image-rendering:pixelated}.bx h3{font:400 34px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin-top:10px}.bx .mute{font-size:22px;color:var(--bb9c6ea,#b9c6ea);text-align:center}
 .bx .gt{font:400 76px/.8 "Jersey 10","Barlow Condensed",Impact,sans-serif;text-align:center;color:#fff;letter-spacing:1px;padding:8px 0 14px;--o:var(--b2350d8,#2350d8);--p:var(--b0f2659,#0f2659);text-shadow:3px 0 var(--o),-3px 0 var(--o),0 -3px var(--o),0 3px var(--o),3px 3px var(--o),-3px 3px var(--o),3px -3px var(--o),-3px -3px var(--o),0 6px var(--p),3px 6px var(--p),-3px 6px var(--p),0 9px var(--p),3px 9px var(--p),-3px 9px var(--p)}
-.bx .gt.pt{font-size:52px}.pix #goal.fete{top:21%}.pix #goal.fete b{font-size:clamp(72px,21vw,130px)}.pix #goal.adv.fete b{font-size:clamp(40px,11vw,70px)}.bx .gt.v{color:#ffd23d}.bx .gt.d{--o:var(--b5b6a93,#5b6a93);--p:#1b2440}
+.bx .gt.pt{font-size:52px}.pix #goal{top:52%;transition:top .3s ease-out}.pix #goal.adv,.pix #goal.haut,.pix #goal.fete{top:21%}.pix #goal.fete b{font-size:clamp(72px,21vw,130px)}.pix #goal.adv.fete b{font-size:clamp(40px,11vw,70px)}.bx .gt.v{color:#ffd23d}.bx .gt.d{--o:var(--b5b6a93,#5b6a93);--p:#1b2440}
 .bx .cta{border-radius:0;background:#ffd23d;color:var(--b0b1f4d,#0b1f4d);font:400 33px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;padding:12px 10px 17px;margin:4px 4px 0;width:auto;box-shadow:inset 0 -6px #e0982a,0 -4px var(--b030a20,#030a20),0 4px var(--b030a20,#030a20),-4px 0 var(--b030a20,#030a20),4px 0 var(--b030a20,#030a20)}
 .bx .cta::before{content:"";display:inline-block;width:14px;height:18px;margin-right:12px;vertical-align:-1px;background:var(--b0b1f4d,#0b1f4d);clip-path:polygon(0 0,40% 0,40% 14%,70% 14%,70% 36%,100% 36%,100% 64%,70% 64%,70% 86%,40% 86%,40% 100%,0 100%)}
 .bx .alt{border:0;border-radius:0;margin:0 4px;padding:11px 8px 14px;font-size:28px;line-height:1;background:var(--b0f2659,#0f2659);color:#fff;box-shadow:0 -4px var(--b3f74ff,#3f74ff),0 4px var(--b3f74ff,#3f74ff),-4px 0 var(--b3f74ff,#3f74ff),4px 0 var(--b3f74ff,#3f74ff),inset 0 -4px var(--b0a1a45,#0a1a45)}
@@ -336,6 +338,13 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .am small{display:block;font-size:19px;color:var(--bb9c6ea,#b9c6ea);line-height:1;margin-top:2px}.am b{text-align:center}.am .ko{opacity:.76}
 .troph{width:96px;height:108px;image-rendering:pixelated;justify-self:center}.tabs{text-align:center;color:#ffd23d;font-size:28px;margin:-4px 0 0}
 #mini.cpe{display:block;font:400 24px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin:0 4px}#mini.cpe h3{font:400 27px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#ffd23d;margin:16px 0 6px}#mini.cpe h3:first-child{margin-top:0}#mini.cpe .bl{image-rendering:pixelated}#mini.cpe .am{border-top:0;background:var(--b0a1a45,#0a1a45);margin-bottom:8px;padding:10px 8px}#mini.cpe .am.n{background:var(--b2350d8,#2350d8);box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);margin:11px 3px}#mini.cpe .am.n small{color:#fff}
+/* changer d'équipe */
+.chg{display:block;min-height:44px;padding:8px 16px 11px;font:400 26px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b2350d8,#2350d8);box-shadow:0 -4px var(--b8fb0ff,#8fb0ff),0 4px var(--b8fb0ff,#8fb0ff),-4px 0 var(--b8fb0ff,#8fb0ff),4px 0 var(--b8fb0ff,#8fb0ff),inset 0 -4px var(--b173474,#173474)}
+.chg::before{content:"";display:inline-block;width:22px;height:18px;margin-right:12px;vertical-align:-2px;background:#ffd23d;clip-path:polygon(0 50%,38% 0,38% 36%,62% 36%,62% 0,100% 50%,62% 100%,62% 64%,38% 64%,38% 100%)}
+#accueil .hm>.chg{margin:0 auto 26px}#accueil h1{margin-bottom:20px}
+.eqb{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 4px 22px}.eqb span{display:flex;align-items:center;gap:10px;line-height:.9;min-width:0}.eqb .bl{width:44px;height:39px;flex:none}.eqb .chg{flex:none;font-size:24px;padding-inline:13px}.eqb .chg::before{content:none}
+#equipe #eqH{margin:0 4px 14px}#equipe .top{margin-bottom:10px}#eqL button{box-shadow:0 -3px var(--b51618f,#51618f),0 3px var(--b51618f,#51618f),-3px 0 var(--b51618f,#51618f),3px 0 var(--b51618f,#51618f)}#eqL button[aria-pressed=true]{box-shadow:0 -4px #ffd23d,0 4px #ffd23d,-4px 0 #ffd23d,4px 0 #ffd23d}
+.pix #bS{line-height:.85}.pix #bS.long{font-size:24px!important}
 /* tirs au but */
 #btTab{display:block;width:calc(100% - 8px);margin:18px 4px 0;padding:10px 8px 13px;min-height:44px;font:400 26px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b0a1a45,#0a1a45);box-shadow:0 -4px var(--b3f74ff,#3f74ff),0 4px var(--b3f74ff,#3f74ff),-4px 0 var(--b3f74ff,#3f74ff),4px 0 var(--b3f74ff,#3f74ff),inset 0 -4px var(--b071233,#071233)}
 #tab{display:none}#match.tab #jg,#match.tab #ja,#match.tab #bP,#match.tab #bS{display:none}
