@@ -57,6 +57,12 @@ const NIVEAUX = {
    de matchs déjà joués à ce niveau : au-dessus de l'écart visé (m), ils montent ; en dessous, ils baissent. Les trois premiers matchs comptent double. */
 const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, NIVEAUX[niveau].x); };
 
+/* Coupe : difficulté à part, sans lien avec la saison ni les amicaux. Un réglage par niveau, celui de la demi-finale ; le quart est un cran en dessous, la finale un cran au-dessus.
+   Il monte après une coupe gagnée et baisse deux fois plus après une coupe perdue : il se stabilise donc là où l'on gagne environ deux coupes sur trois, quel que soit le joueur. */
+const COUPE = { facile: { debut: -2, min: -5, max: 3 }, normal: { debut: -1.5, min: -5, max: 3 }, expert: { debut: -2.5, min: -4, max: 4 }, gagne: .5, perdu: -1 };
+const reglageCoupe = (r, niveau, tour) => cl((r ?? COUPE[niveau].debut) + tour - 1, -6, 6);
+const apresCoupe = (r, niveau, gagnee) => cl((r ?? COUPE[niveau].debut) + (gagnee ? COUPE.gagne : COUPE.perdu), COUPE[niveau].min, COUPE[niveau].max);
+
 class Match {
   constructor({ nini, adv, formation = "2-2-2", formationAdv = "2-2-2", niveau = "normal", mi = 75, auto = false, forme = 0, elan = [1, 1], prolonge = false, sacs = [[], []], on = () => {} }) {
     this.sacs = sacs; /* tirages d'arrêt restants : [votre gardien, le leur] */
@@ -717,4 +723,4 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     });
   }
 }
-if (typeof module !== "undefined") module.exports = { Match, W, H, adapte };
+if (typeof module !== "undefined") module.exports = { Match, W, H, adapte, COUPE, reglageCoupe, apresCoupe };

@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.12.1"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.13"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -87,6 +87,8 @@ let E = { club: null, eq: {}, niv: "normal", mi: 90, ry: .75, mode: "saison", mu
 try { E = { ...E, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
 if (!CLUBS[E.club]) E.club = null;
 /* tirages d'arrêt des tirs spéciaux, gardés d'un match à l'autre : [votre gardien, ceux d'en face] */
+/* difficulté de la coupe, par niveau, commune à toutes les équipes dirigées */
+if (!E.cpN || typeof E.cpN !== "object") E.cpN = {};
 if (!Array.isArray(E.sacs) || E.sacs.length !== 2 || !E.sacs.every(Array.isArray)) E.sacs = [[], []];
 /* E.s, E.xi, etc. désignent toujours la partie de l'équipe dirigée */
 for (const k of ["s", "xi", "form", "kit", "am", "adv4", "cp"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
@@ -375,7 +377,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour, coupe) {
   info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ sacs: E.sacs, nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
+  M = new Match({ sacs: E.sacs, nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: coupe && enCoupe() ? reglageCoupe(E.cpN[E.niv], E.niv, enCoupe()[2]) : Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; Fx.vide(); exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
@@ -426,7 +428,7 @@ function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, 
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === E.club ? -1 : E.s.jour > 1 && b[0] === E.club ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.seance) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.seance && !info.coupe) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant ; la coupe a son propre réglage, voir finCoupe() */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte(E.club, info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const l = [];
@@ -550,7 +552,7 @@ function avanceCoupe() { const c = E.cp; for (;;) { const l = c.m[c.m.length - 1
 const ligneCoupe = m => { const g = gagnant(m), c = n => `<span class="${g && g !== n ? "ko" : ""}">${n}</span>`; return `<div class="am${m[0] === E.club || m[1] === E.club ? " n" : ""}">${c(m[0])}${blason(m[0])}<b>${g ? `${m[2]} - ${m[3]}` : "VS"}${m[4] === undefined ? "" : `<small>${m[4]} - ${m[5]} t.a.b.</small>`}</b>${blason(m[1])}${c(m[1])}</div>`; };
 /* enregistre mon match et renvoie [titre, résultats du tour] pour l'écran de fin */
 function finCoupe(x, y, g) {
-  const c = E.cp, t = c.m.length - 1, m = c.m[t].find(m => m[0] === E.club || m[1] === E.club), s = M.tab ? M.tab.l.map(l => l.filter(r => r).length) : []; m.push(...(info.dom ? [x, y, ...s] : [y, x, ...s.reverse()])); avanceCoupe();
+  const c = E.cp, t = c.m.length - 1, m = c.m[t].find(m => m[0] === E.club || m[1] === E.club), s = M.tab ? M.tab.l.map(l => l.filter(r => r).length) : []; m.push(...(info.dom ? [x, y, ...s] : [y, x, ...s.reverse()])); if (g !== 0 || t === 2) E.cpN[E.niv] = apresCoupe(E.cpN[E.niv], E.niv, g === 0); avanceCoupe();
   const autres = c.m[t].filter(n => n !== m), r = autres.length ? `<h3>${t ? "L'autre demi-finale" : "Les autres quarts"}</h3><div>${autres.map(ligneCoupe).join("")}</div>` : "";
   if (g === 0 && t === 2) return [`<h2 class="gt pt v">Vainqueur de la coupe</h2><img class="troph" src="${trophee()}" alt="Trophée">`, r];
   return [`<h2 class="gt ${g ? "d" : "v"}">${g ? "Éliminé" : "Qualifié"}</h2><p class="mute">${g ? t === 2 ? "Finaliste de la coupe" : `Sorti en ${TOURS[t][0].toLowerCase()}` : t ? "Vous jouerez la finale" : "Vous jouerez les demi-finales"}</p>`, r];
@@ -570,7 +572,7 @@ function accueil() {
   const co = E.mode === "coupe", mc = co && enCoupe();
   for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.m === E.mode); $("clubs").hidden = !am; $("nxD").hidden = am || co && !E.cp; $("hCl").hidden = am || co && !E.cp; $("hClT").textContent = co ? "Tableau" : "Classement"; $("hClL").hidden = co; $("mini").className = co ? "cpe" : "";
   if (am) { $("nxL").textContent = `Choisissez l'adversaire de ${E.club}`; $("jouer").textContent = `Jouer contre ${E.am}`; $("clubs").innerHTML = ADV.map((n, i) => `<button type="button" data-i="${i}" aria-pressed="${n === E.am}">${bd(n)}${n}</button>`).join(""); }
-  else if (co && !E.cp) { $("nxL").innerHTML = "Huit clubs, matchs à élimination directe :<br>quarts, demi-finales et finale"; $("jouer").textContent = "Tirage au sort"; }
+  else if (co && !E.cp) { $("nxL").innerHTML = "Huit clubs, matchs à élimination directe :<br>quarts, demi-finales et finale,<br>de plus en plus difficiles"; $("jouer").textContent = "Tirage au sort"; }
   else if (mc) { const [n, d, t] = mc; $("nxL").innerHTML = `${TOURS[t][0]} de la coupe<br>${d ? auStade(E.club) : auStade(n)}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
   else if (co) { const v = gagnant(E.cp.m[2][0]), t = E.cp.m.findIndex(l => l.some(m => (m[0] === E.club || m[1] === E.club) && gagnant(m) !== E.club)); $("nxL").textContent = v === E.club ? "Vous avez remporté la coupe" : t === 2 ? "Vous avez perdu la finale" : `Vous êtes sorti en ${TOURS[t][0].toLowerCase()}`; $("nxD").innerHTML = `<div>${blason(v)}<em>${v}</em></div><span></span><div><img class="troph" src="${trophee()}" alt=""><em>Vainqueur</em></div>`; $("jouer").textContent = "Nouvelle coupe"; }
   else if (f) { const [j, n, d, q] = f; $("nxL").innerHTML = `Journée ${j} sur 14<br>${q}, ${d ? auStade(E.club) : "à l'extérieur"}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
