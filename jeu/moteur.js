@@ -18,6 +18,9 @@ const BLOQUE = 1; /* secondes sur place avant qu'un porteur adverse cherche une 
 const DEGAGE = { joueur: [110, 300], gardien: [190, 280], aide: 95 };
 /* durée des gestes de première intention, en secondes, et précision perdue ; v : vitesse de frappe par rapport à un tir posé */
 const GESTES = { volee: { t: .36, v: 1, e: 0 }, coup: { t: .46, v: .84, e: 2 }, ciseau: { t: .6, v: .97, e: 3 }, retourne: { t: .7, v: .97, e: 4 } };
+/* sorties de votre gardien. ballon : distance à laquelle il va chercher un ballon libre ; bras : portée de ses mains sur ce ballon ; pieds : distance à laquelle il plonge dans les pieds ;
+   v : vitesse de cette sortie ; saut : distance à laquelle il peut se jeter dessus, avec une chance reprise de tenter ; chance : réussite de base ; rate : secondes au sol s'il rate ; repos : secondes avant de retenter */
+const SORTIE = { ballon: 72, v: 165, bras: 24, saut: 46, reprise: .6, pieds: 21, chance: .56, rate: .45, repos: 1 };
 const PATIENCE = 4.5; /* secondes balle au pied sur un côté avant de centrer coûte que coûte */
 const REACTION = .8; /* secondes entre la jauge adverse pleine et leur tir spécial, au plus tôt */
 const ATTENTE = 6; /* secondes sans frappe de loin après un coup d'envoi adverse */
@@ -31,12 +34,16 @@ const ADDITIONNEL = { calme: 14, max: 30 };
    rate : chance que l'adversaire manque le cadre ; large : part de la demi-largeur du but que l'on peut viser. */
 const TAB = { lu: { facile: .3, normal: .4, expert: .48 }, indice: { facile: .55, normal: .35, expert: .2 }, rate: { facile: .1, normal: .06, expert: .03 }, large: .84, point: 76 };
 const JOIE = 3.9; /* durée d'une célébration de but, ralenti du début compris */
-/* célébrations : tirées au sort, jamais deux fois la même de suite ; un joueur peut avoir la sienne (propriété cel), qu'il fait deux fois sur trois.
+/* célébrations : tirées au sort, jamais la même deux fois de suite dans le match. Un joueur ne refait pas l'une de ses quatre dernières ;
+   ceux qui ont une célébration connue (propriété cel) la sortent un peu plus souvent que les autres, environ une fois sur trois.
    EN_CHOEUR : ses coéquipiers la font avec lui, alignés à ses côtés. */
-const CELEBRATIONS = ["glisse", "ventre", "salto", "avion", "tourne", "croises", "ouverts", "danse", "berceau", "telephone"], EN_CHOEUR = ["danse", "berceau"];
+const CELEBRATIONS = ["glisse", "ventre", "salto", "avion", "tourne", "croises", "ouverts", "danse", "berceau", "telephone", "chut", "coeur", "archer", "salut", "pompes"], EN_CHOEUR = ["danse", "berceau", "salut", "pompes"];
 const PLACES = [[-31, 9], [31, 9], [-29, -17], [29, -17], [0, -30]]; /* coéquipiers autour du buteur, jamais devant lui */
-let derniere = null;
-const celebration = (p, l = CELEBRATIONS) => { const c = p.cel && rnd() < .67 ? p.cel : l.filter(x => x !== derniere)[Math.floor(rnd(l.filter(x => x !== derniere).length))]; return derniere = c; };
+let derniere = null; const FAITES = new Map(); /* dernières célébrations de chaque joueur */
+const celebration = (p, l = CELEBRATIONS) => {
+  const f = FAITES.get(p.nom) || [], libres = l.filter(x => x !== derniere && !f.includes(x)), c = p.cel && !f.slice(-2).includes(p.cel) && rnd() < .45 ? p.cel : libres[Math.floor(rnd(libres.length))] || l[0];
+  FAITES.set(p.nom, [...f, c].slice(-4)); return derniere = c;
+};
 const FETE = 3; /* secondes de célébration des vainqueurs */
 
 const FORMATIONS = {
@@ -47,15 +54,16 @@ const FORMATIONS = {
 };
 /* Niveau : vitesse, délai de décision, erreur, réussite des duels, r réussite de vos tacles, g fréquence des tacles,
    c vitesse de conduite, p temps de pose après une récupération, f envie de tirer, l goût pour les frappes de loin,
-   m écart de buts visé pour Nini FC, x réglage le plus haut que les adversaires peuvent atteindre en progressant */
+   x réglage le plus haut que les adversaires peuvent atteindre en progressant */
 const NIVEAUX = {
-  facile: { v: .87, d: 1.75, e: 1.75, t: .65, r: .72, g: .45, c: .755, p: .7, f: .85, l: .6, m: 3, x: 5 },
-  normal: { v: .905, d: 1.5, e: 1.5, t: .8, r: .62, g: .7, c: .785, p: .5, f: .9, l: 1, m: 1, x: 3 },
-  expert: { v: .945, d: 1.2, e: 1.3, t: 1, r: .52, g: 1.2, c: .82, p: .35, f: .9, l: 1, m: 0, x: 5 }
+  facile: { v: .87, d: 1.75, e: 1.75, t: .65, r: .72, g: .45, c: .755, p: .7, f: .85, l: .6, x: 5 },
+  normal: { v: .905, d: 1.5, e: 1.5, t: .8, r: .62, g: .7, c: .785, p: .5, f: .9, l: 1, x: 3 },
+  expert: { v: .945, d: 1.2, e: 1.3, t: 1, r: .52, g: 1.2, c: .82, p: .35, f: .9, l: 1, x: 5 }
 };
-/* Les adversaires s'adaptent d'un match à l'autre. adapte() reçoit leur réglage actuel (0 au départ), l'écart de buts et le nombre
-   de matchs déjà joués à ce niveau : au-dessus de l'écart visé (m), ils montent ; en dessous, ils baissent. Les trois premiers matchs comptent double. */
-const adapte = (a, ecart, niveau, n) => { const e = ecart - NIVEAUX[niveau].m, p = e >= 2 ? 1 : e >= 1 ? .5 : e <= -3 ? -1 : e <= -2 ? -.5 : 0; return cl(a + p * (n < 3 ? 2 : 1), -4, NIVEAUX[niveau].x); };
+/* Championnat : les adversaires s'adaptent d'un match à l'autre. adapte() reçoit leur réglage actuel, l'écart de buts et le nombre de matchs déjà joués à ce niveau.
+   Les pas sont réglés par simulation (outils-jeu/saison.cjs) pour gagner environ trois titres sur cinq. Les trois premiers matchs comptent double. */
+const ADAPTE = { large: .77, deux: .42, un: .08, nul: -.18, perdu: -.63, lourd: -1, min: -5.5 };
+const adapte = (a, ecart, niveau, n) => { const A = ADAPTE, p = ecart >= 3 ? A.large : ecart === 2 ? A.deux : ecart === 1 ? A.un : ecart === 0 ? A.nul : ecart === -1 ? A.perdu : A.lourd; return cl(a + p * (n < 3 ? 2 : 1), A.min, NIVEAUX[niveau].x); };
 
 /* Coupe : difficulté à part, sans lien avec la saison ni les amicaux. Un réglage par niveau, celui de la demi-finale ; le quart est un cran en dessous, la finale un cran au-dessus.
    Il monte après une coupe gagnée et baisse deux fois plus après une coupe perdue : il se stabilise donc là où l'on gagne environ deux coupes sur trois, quel que soit le joueur. */
@@ -392,7 +400,9 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
       if (Math.abs(px - p.x) > 12 && T < .45 && !p.dive && Math.abs(px - CX) < GW + 14) { p.dive = .5; p.sx = Math.sign(px - p.x); this.on("plongeon", p); }
       return [cl(px, CX - GW - 6, CX + GW + 6), p.y, (p.t ? 188 : 220) + (p.def - 80) * GANT.v];
     }
-    p.re = 0; const d = hyp(B.x - CX, B.y - gy), o = B.o;
+    p.re = 0; const d = hyp(B.x - CX, B.y - gy), o = B.o, moi = !p.t && !this.auto;
+    /* votre gardien va chercher un ballon qui traîne tout près de lui, même disputé */
+    if (moi && !o && !B.shot && d < 110 && B.z < 34 && hyp(B.x - p.x, B.y - p.y) < SORTIE.ballon && !(B.to && !B.to.t && B.to !== p)) { const m = this.meet(p); return [m[0], m[1], SORTIE.v]; }
     if (!o && d < 105 && !(B.to && B.to.t === p.t && B.to !== p)) { const m = this.meet(p); let c = true; for (const q of this.P) if (q !== p && q.role !== "G" && this.meet(q)[2] < m[2] - .15) c = false; if (c) return [m[0], m[1], 0]; }
     if (o && o.t !== p.t && d < 80) { let free = true; for (const q of this.P) if (q.t === p.t && q !== p && Math.abs(q.y - gy) < Math.abs(o.y - gy) && Math.abs(q.x - o.x) < 34) free = false; if (free || d < 34) return [B.x, B.y, 0]; }
     const out = cl(d * .13, 11, 34), k = out / (d || 1); return [cl(CX + (B.x - CX) * k * 1.15, CX - 46, CX + 46), gy + dir * out * Math.max(.45, Math.abs(B.y - gy) / (d || 1)), d < 260 ? 0 : 55];
@@ -470,7 +480,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     }
     /* les joueurs ne se traversent pas */
     for (let i = 0; i < 14; i++) for (let j = i + 1; j < 14; j++) { const a = this.P[i], b = this.P[j], dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy) || .1; if (d < 13) { const k = (13 - d) / 2 / d; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }
-    if (this.state === "play") { this.duel(dt); this.moveBall(dt); this.touch(dt); }
+    if (this.state === "play") { this.plonge(dt); this.duel(dt); this.moveBall(dt); this.touch(dt); }
   }
   go(p, x, y, v, hard) { const dx = x - p.x, dy = y - p.y, d = hyp(dx, dy); if (d < 2) return [[0, 0], v]; return [[dx / d, dy / d], hard ? v : Math.min(v, d * 4.5)]; }
   /* temps additionnel : renvoie vrai quand l'action est terminée */
@@ -500,10 +510,23 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     if (p.rate) return; if (B.o) { if (B.o.t === p.t || B.o.role === "G") return; const dos = (p.x - B.o.x) * B.o.fx + (p.y - B.o.y) * B.o.fy < -5; /* par derrière, c'est plus difficile */ if (moi && rnd() > (this.lv.r + .25 + (p.def - 60) * .004) * (dos ? .55 : 1) * (1 - .6 * this.faim())) { /* tacle raté : le porteur s'échappe un instant */ p.rate = 1; B.o.dt = 0; B.o.echappe = this.T + .7; this.abri = .5; return; } B.o.stun = .6; B.o.s.per++; p.s.tac++; this.on("recup", p); }
     this.give(p); p.slide = Math.min(p.slide, .08); p.debout = 0; if (!p.t && !this.auto) this.prot = .25;
   }
+  /* votre gardien plonge dans les pieds d'un attaquant collé à lui ; s'il rate, il reste au sol un instant */
+  plonge(dt) {
+    const B = this.B, o = B.o, p = this.P[0];
+    /* ballon libre tout près : il peut se jeter dessus, même juste après l'avoir repoussé */
+    if (!this.auto && !o && !B.shot && !B.sp && !(B.to && !B.to.t) && B.z < 34 && p.stun <= 0 && hyp(B.x - CX, B.y - H) < 120 && hyp(p.x - B.x, p.y - B.y) < SORTIE.saut) {
+      if (!p.jet && this.T > (p.saut || 0) && !(B.np === p && B.npt > 0)) { p.jet = rnd() < SORTIE.reprise ? .32 : 0; p.saut = this.T + .7; if (p.jet) { p.dive = .5; p.sx = Math.sign(B.x - p.x) || 1; B.tried.delete(p); this.on("plongeon", p); } }
+      if (p.jet > 0) { const k = Math.min(1, dt * 10); p.x += (B.x - p.x) * k; p.y += (B.y - p.y) * k; }
+    }
+    if (p.jet) p.jet = Math.max(0, p.jet - dt);
+    if (this.auto || !o || !o.t || this.cine > 0 || p.cool > 0 || p.stun > 0 || Math.abs(p.y - H) > 95) return; const d = hyp(p.x - B.x, p.y - B.y); if (d > SORTIE.pieds) return;
+    p.dive = .5; p.sx = Math.sign(B.x - p.x) || 1; p.cool = SORTIE.repos; if (this.prot > 0) this.prot = 0;
+    if (rnd() < SORTIE.chance + (p.def - 80) * .006) { o.stun = .45; o.cool = .7; o.s.per++; p.s.tac++; this.give(p); this.on("sortie", p); } else { p.stun = SORTIE.rate; this.on("plongeon", p); }
+  }
   duel() {
     const B = this.B, o = B.o; if (!o || o.role === "G" || this.prot > 0 || this.abri > 0) return;
     for (const p of this.P) {
-      if (p.t === o.t || p.cool > 0 || p.stun > 0 || p.slide > 0 || p.debout > 0) continue; const d = this.portee(p); if (d > (p.role === "G" ? 15 : 12.5)) continue;
+      if (p.t === o.t || p.cool > 0 || p.stun > 0 || p.slide > 0 || p.debout > 0 || p.role === "G" && !p.t && !this.auto) continue; const d = this.portee(p); if (d > (p.role === "G" ? 15 : 12.5)) continue;
       const behind = (p.x - o.x) * o.fx + (p.y - o.y) * o.fy < 0; let k = .36 + (p.def - (o.vit + o.pas) / 2) * .006;
       if (p.role === "G") k = .62; if (behind) k *= .6; const moi = p === this.ctrl && !this.auto; k = moi ? k * .5 * (1 - .6 * this.faim()) : k * (p.t ? this.lv.t : .35);
       if (rnd() < k) { o.stun = .4; o.cool = .6; o.s.per++; p.s.tac++; this.give(p); this.on("recup", p); return; }
@@ -517,17 +540,17 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     for (const [d, p] of near) {
       if (p === B.np && B.npt > 0 || p.stun > 0) continue;
       if (p.role === "G" && Math.abs(p.y - this.goalY(1 - p.t)) < 95) {
-        const r = B.shot ? (p.dive > 0 ? 25 : 16) : 15; if ((B.sp && B.sp.arret ? d > 26 : d > r || B.z > 37) || B.tried.has(p)) continue;
-        if (B.last.t === p.t && !B.shot && B.to !== p && sp > 90) continue;
+        const moi = !p.t && !this.auto, r = B.shot ? (p.dive > 0 ? 25 : 16) : moi ? SORTIE.bras : 15; if ((B.sp && B.sp.arret ? d > 26 : d > r || B.z > 37) || B.tried.has(p)) continue;
+        if (B.last.t === p.t && !B.shot && B.to !== p && sp > 90 && !(p.jet > 0)) continue;
         B.tried.add(p);
         if (B.shot) {
           if (B.sp ? !B.sp.arret : rnd() > (p.t ? cl(.92 + .025 * this.k, .79, .96) : cl(.96 - .03 * this.k, .77, .975)) + .056 + (p.def - 80) * GANT.a - Math.max(0, sp - 440) * .0008 - (d > 18 ? .15 : 0)) { if (B.sp) p.stun = .8; continue; } B.sp = null;
           this.st.cadres[B.last.t]++; p.s.arr++; if (B.last.t) { this.plus(JAUGE.arret); this.plusA(JAUGE.cadre); } else { this.plus(JAUGE.cadre); this.plusA(JAUGE.arret); } const sh = B.last; this.on("arret", { p, sh }); this.acheve(.7);
           if (sp > 400 && rnd() < .62) {
             const wide = Math.abs(B.x - CX) > 36 && rnd() < .65, s = Math.sign(wide ? B.x - CX : B.x - p.x) || 1, away = p.t ? 1 : -1;
-            Object.assign(B, { vx: s * (wide ? 290 : rnd(90, 190)), vy: away * (wide ? -120 : rnd(40, 130)), vz: rnd(20, 90), shot: false, last: p, prev: null, to: null, np: p, npt: .5, rebT: this.T }); this.relais(); return; }
+            Object.assign(B, { vx: s * (wide ? 290 : rnd(90, 190)), vy: away * (wide ? -120 : rnd(40, 130)), vz: rnd(20, 90), shot: false, last: p, prev: null, to: null, np: p, npt: p.t || this.auto ? .5 : .2, rebT: this.T }); if (!p.t && !this.auto) B.tried.delete(p); /* votre gardien peut se jeter aussitôt sur le ballon qu'il a repoussé */ this.relais(); return; }
         }
-        this.give(p); return;
+        if (moi && d > 12 && !B.shot && !p.dive) { p.dive = .4; p.sx = Math.sign(B.x - p.x) || 1; } this.give(p); return;
       }
       if (B.long && B.vz > 0 && p.t !== B.last.t && !B.tried.has(p) && rnd() < .85) B.tried.add(p); /* un dégagement passe au-dessus d'un adversaire tout proche, sauf contre de temps en temps */
       if (B.tried.has(p)) continue; if (B.sp) { if (p.t !== B.last.t && d < 11 && B.z < 30) { B.tried.add(p); p.stun = .7; } continue; } /* rien n'arrête un tir spécial, sauf le gardien */
@@ -627,6 +650,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     if (n === "avion") { const a = u * 3.1; vx = b * 120 * Math.cos(a); vy = loin * 80 * Math.sin(a * .5 + .4); p.pose = `avion${Math.sin(a) * b > 0 ? 1 : 0}${Math.floor(u * 9) % 4}`; }
     if (n === "tourne") { if (u < .2) { p.pose = null; p.joy = 0; } else if (u < .8) { const v = (u - .2) / .6, a = v * 6.283 + 1.57; p.haut = 112 * v * (1 - v); p.pose = null; p.joy = 0; this.avance(p, 0, 0, dt, 30); p.fx = Math.cos(a); p.fy = Math.sin(a); return; } else p.pose = "plante"; }
     if (n === "danse") p.pose = `danse${Math.floor(u / .21) % 2}`; if (n === "berceau") p.pose = `berceau${Math.floor(u / .3) % 2}`;
+    if (n === "coeur") p.pose = `coeur${Math.floor(u / .28) % 2}`; if (n === "archer") p.pose = `archer${u % 1.15 > .7 ? 1 : 0}`; if (n === "pompes") p.pose = u < .18 ? null : `pompes${Math.floor(u / .24) % 2}`;
     this.avance(p, vx, vy, dt, n === "glisse" || n === "ventre" ? 30 : 12); if (p.pose) { p.fx = 0; p.fy = 1; }
   }
   endHalf() {
@@ -707,7 +731,7 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     T.gx = sauve ? T.tx - c * 16 : c === zone && c ? CX + c * Math.max(8, a - rnd(32, 38)) : CX + c * rnd(24, 34);
     T.ph = "vol"; T.tm = T.duree = .52 - .16 * T.pw; this.on("frappe", p);
   }
-  finTab() { const T = this.tab; T.l[T.t].push(T.r === "but" ? 1 : 0); T.ph = "apres"; T.tm = 1.25; if (T.r === "but") { T.p.joy = 1; T.tm = 1.6; T.cel = celebration(T.p, ["glisse", "avion", "tourne", "croises", "ouverts", "telephone", "ventre"]); } T.p.fx = 0; T.p.fy = 1; if (T.r !== "but") { T.p.peine = ["mains", "genoux", "tete", "quatre"][Math.floor(rnd(4))]; if (T.r === "arret" && !T.g.dive) T.g.joy = 1; } else if (!T.g.dive) T.g.peine = "tete"; this.on("resultat", { t: T.t, r: T.r, p: T.p, g: T.g }); }
+  finTab() { const T = this.tab; T.l[T.t].push(T.r === "but" ? 1 : 0); T.ph = "apres"; T.tm = 1.25; if (T.r === "but") { T.p.joy = 1; T.tm = 1.6; T.cel = celebration(T.p, ["glisse", "avion", "tourne", "croises", "ouverts", "telephone", "ventre", "chut", "coeur", "archer"]); } T.p.fx = 0; T.p.fy = 1; if (T.r !== "but") { T.p.peine = ["mains", "genoux", "tete", "quatre"][Math.floor(rnd(4))]; if (T.r === "arret" && !T.g.dive) T.g.joy = 1; } else if (!T.g.dive) T.g.peine = "tete"; this.on("resultat", { t: T.t, r: T.r, p: T.p, g: T.g }); }
   /* cinq tirs chacun, puis mort subite ; on s'arrête dès que l'écart ne peut plus être rattrapé */
   decide() {
     const [x, y] = this.tab.l, s = l => l.reduce((a, r) => a + r, 0), a = s(x), b = s(y); if (x.length >= 5 && y.length >= 5) return x.length === y.length && a !== b;
@@ -723,4 +747,4 @@ reagit() { const n = this.nv, k = this.k = cl(cl((this.score[0] - this.score[1])
     });
   }
 }
-if (typeof module !== "undefined") module.exports = { Match, W, H, adapte, COUPE, reglageCoupe, apresCoupe };
+if (typeof module !== "undefined") module.exports = { Match, W, H, adapte, ADAPTE, COUPE, reglageCoupe, apresCoupe };

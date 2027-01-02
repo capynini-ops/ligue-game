@@ -1,6 +1,6 @@
 /* Millonarios Gordos : clubs, affichage, sons et écrans. Le match est dans moteur.js, les effectifs et le calendrier dans donnees.js,
    les couleurs et stades dans clubs.js, les visages dans visages.js. */
-const VERSION = "1.13"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
+const VERSION = "1.14"; /* affichée sur l'écran titre, à augmenter à chaque page de test */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Les effectifs ---------- */
@@ -39,11 +39,6 @@ const LOOK_NINI = {
 };
 /* tir spécial de chacun ; les trajectoires sont dans moteur.js */
 const TIRS = { fusee: "Fire Shot", eclair: "Raiju Shot", banane: "Boomerang Shot", feuille: "Drive Shot" }; /* effets dans effets.js */
-/* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
-const forme = n => E.mode !== "saison" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
-/* couleur de la barre de forme : jaune, orange sous 60, rouge sous 40 */
-const teinteForme = v => v < 40 ? "#ff5340" : v < 60 ? "#ff9a3d" : "#ffd23d";
-const jauge = v => `<i class="fo${v < 40 ? " bas" : v < 60 ? " moyen" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
 /* couleurs, dessin du maillot, sigle, famille de couleur ;
    l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si l'équipe dirigée joue dans la même couleur;
    x : maillot extérieur, un motif et une couleur propres à chaque club (fn : fond du numéro) */
@@ -91,7 +86,7 @@ if (!CLUBS[E.club]) E.club = null;
 if (!E.cpN || typeof E.cpN !== "object") E.cpN = {};
 if (!Array.isArray(E.sacs) || E.sacs.length !== 2 || !E.sacs.every(Array.isArray)) E.sacs = [[], []];
 /* E.s, E.xi, etc. désignent toujours la partie de l'équipe dirigée */
-for (const k of ["s", "xi", "form", "kit", "am", "adv4", "cp"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
+for (const k of ["s", "xi", "form", "kit", "am", "adv5", "cp"]) Object.defineProperty(E, k, { get() { return this.eq[this.club][k]; }, set(v) { this.eq[this.club][k] = v; } });
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
 const J = n => EFF.find(p => p.n === n);
 /* prend une équipe en main, en reprenant sa saison si elle est commencée */
@@ -101,7 +96,7 @@ const LOOKS = {}, visages = c => LOOKS[c] = LOOKS[c] || Object.fromEntries(SQUAD
 function dirige(club) {
   E.club = club; ADV = Object.keys(CLUBS).filter(c => c !== club); CAL = CALENDRIER.map(([date, l], i) => { const m = l.find(m => m.includes(club)); return [i + 1, m[0] === club ? m[1] : m[0], m[0] === club, date]; });
   EFF = SQUADS[club]; LOOK = visages(club); SPECIAL = Object.fromEntries(EFF.map(p => [p.n, p.special]));
-  const d = E.eq[club] = { s: neuve(), xi: [], form: "2-2-2", kit: "auto", am: ADV[0], adv4: {}, cp: null, ...E.eq[club] };
+  const d = E.eq[club] = { s: neuve(), xi: [], form: "2-2-2", kit: "auto", am: ADV[0], adv5: {}, cp: null, ...E.eq[club] };
   if (d.xi.length !== 7 || !d.xi.every(J)) d.xi = meilleurs(club, d.form).map(p => p.n); /* effectif changé depuis la dernière partie */
   Object.assign(KITS, tenues(club)); if (!KITS[d.kit]) d.kit = "auto"; garde();
 }
@@ -232,6 +227,14 @@ function celebre(c, p, k, l) {
   if (o === "croises") { debout(1.8); torse(-29); const f = melange(peau, "#3a1408", .2); trait(k.k === "manches" ? k.b : k.a, 4.2, [-7, -25], [-8.6, -21]); trait(k.k === "manches" ? k.b : k.a, 4.2, [7, -25], [8.6, -21]); trait(f, 3.2, [-8, -19.8], [5.4, -22.6]); trait(peau, 3.2, [8, -19.8], [-5.4, -22.4]); tete(c, face, l, 0, -35); }
   if (o === "telephone") { debout(.8); torse(-29); bras(-1, [-6.8, -25], [-10.8, -19], [-6.4, -15.4]); tete(c, face, l, 1, -35); bras(1, [6.8, -25], [13, -26.5], [8.8, -33]); trait("#14203f", 2, [8.6, -36.4], [7.4, -30.6]); }
   if (o === "danse") { const s = i ? 1 : -1; jambe(-1, [-3 + s, -12], [-4.4 + s, -7 - (i ? 1.4 : 0)], [-4.6, i ? -3.4 : -1]); jambe(1, [3 + s, -12], [4.4 + s, -7 - (i ? 0 : 1.4)], [4.6, i ? -1 : -3.4]); c.translate(s * 1.5, 0); short(-16); torse(-29); c.translate(-s * .6, 0); bras(s, [s * 6.8, -25], [s * 11.4, -28], [s * 9.4, -35]); bras(-s, [-s * 6.8, -25], [-s * 11, -20.5], [-s * 7, -16.5]); tete(c, face, l, -s * .8, -35); }
+  if (o === "chut") { debout(1.2); torse(-29); bras(-1, [-6.8, -25], [-11, -19.6], [-6.6, -15.6]); tete(c, face, l, 0, -35); bras(1, [6.8, -25], [11.6, -23.4], [3.4, -29.8]); trait(melange(peau, "#3a1408", .12), 1.7, [2, -30.6], [.8, -33.6]); }
+  if (o === "salut") { debout(.4); torse(-29); bras(-1, [-6.8, -25], [-8.2, -19], [-7.8, -12.6]); tete(c, face, l, 0, -35.4); bras(1, [6.8, -25], [13.4, -28.6], [6.6, -37]); }
+  if (o === "coeur") { debout(1.4); torse(-29); tete(c, face, l, 0, -34.6); for (const q of [-1, 1]) bras(q, [q * 6.8, -25.6], [q * 12, -34], [q * 3, -42.4]); const y = i ? -51.5 : -50; c.fillStyle = "#ff3f62"; for (const [a, b, w] of [[-3.4, 0, 2.6], [.8, 0, 2.6], [-4.2, 1.2, 8.4], [-3.4, 3, 6.8], [-1.8, 4.6, 3.6]]) c.fillRect(a, y + b, w, 1.9); }
+  if (o === "archer") { jambe(-1, [-3, -12], [-6.4, -7.4], [-8, -1]); jambe(1, [3, -12], [5.4, -6.8], [7.4, -1]); short(-16); torse(-29); const or = "#ffd23d"; trait(or, 1.5, [-15.6, -35.5], [-19.4, -31], [-20.4, -26.4], [-19.4, -21.8], [-15.6, -17.3]); if (i) trait("#ffffff", .9, [-15.6, -35.5], [-15.6, -17.3]); else trait("#ffffff", .9, [-15.6, -35.5], [3.4, -27], [-15.6, -17.3]); bras(-1, [-6.8, -25.4], [-12, -26], [-17.8, -26.4]); tete(c, { ...face, fx: -.45 }, l, -.6, -35.2); if (i) bras(1, [6.8, -25.4], [12.4, -28.6], [17, -32.4]); else { bras(1, [6.8, -25.4], [13, -27.6], [4.6, -27.2]); trait(or, 1.3, [4, -27], [-22, -26.4]); } }
+  if (o === "pompes") { c.translate(0, i ? -6.4 : -10.4); c.rotate(1.42); c.translate(0, 18); for (const q of [-1, 1]) jambe(q, [q * 2, -12], [q * 2.2, -6], [q * 2.4, -.4]); short(-16); torse(-29); for (const q of [-.4, 1]) bras(1, [6 * q, -25], [i ? 9 : 10, i ? -20.5 : -25], [i ? 8.6 : 13.4, -25]); tete(c, { ...face, fx: .9, fy: .2 }, l, 1.4, -35); }
+  /* remise du trophée : porte (à hauteur de poitrine), souleve (à bout de bras) */
+  if (o === "porte") { debout(1); torse(-29); tete(c, face, l, 0, -35); for (const q of [-1, 1]) bras(q, [q * 6.8, -25], [q * 11, -20.5], [q * 6, -18.6]); }
+  if (o === "souleve") { debout(1.8); torse(-29); for (const q of [-1, 1]) bras(q, [q * 6.8, -25.8], [q * 9.6, -34], [q * 5.6, -44]); tete(c, face, l, 0, -35); }
   if (o === "berceau") { const s = i ? 1 : -1; debout(1); torse(-29); c.translate(s * 2, 0); for (const q of [-1, 1]) trait(k.k === "manches" ? k.b : k.a, 4.2, [q * 6.6 - s * 1.6, -25], [q * 8.6, -20.5 + q * s]); trait(melange(peau, "#3a1408", .2), 3.3, [-8.4, -19 - s], [6, -17.4 + s]); trait(peau, 3.3, [8.4, -19 + s], [-6, -16.4 - s]); c.translate(-s * 2, 0); tete(c, face, l, s * .8, -34.4); }
   c.restore();
 }
@@ -315,7 +318,7 @@ function evt(e, p, x) {
   if (e === "frappe" && spec) { spec = false; $("cut").hidden = true; Son.baisse(false); Son.effet("supertir"); exc = 1; dit(`${TIRS[p.special] || TIRS.fusee} de ${p.nom}`); Fx.depart(TIRS[p.special] ? p.special : "fusee", M.B.x, M.B.y); }
   else if (e === "frappe") { Son.effet("tir"); exc = Math.max(exc, .25); dit(geste || `Frappe de ${p.nom}`); geste = null; }
   if (["but", "arret", "poteau", "dehors"].includes(e)) { Fx.impact(e); garde(); }
-  if (e === "reprise") { geste = `${{ volee: "Volée", coup: "Tête", ciseau: "Ciseau", retourne: "Retourné" }[x] || "Reprise"} de ${p.nom}`; if (x === "ciseau" || x === "retourne") exc = Math.max(exc, .6); } if (e === "degagement") dit(`Dégagement de ${p.nom}`); if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
+  if (e === "reprise") { geste = `${{ volee: "Volée", coup: "Tête", ciseau: "Ciseau", retourne: "Retourné" }[x] || "Reprise"} de ${p.nom}`; if (x === "ciseau" || x === "retourne") exc = Math.max(exc, .6); } if (e === "degagement") dit(`Dégagement de ${p.nom}`); if (e === "sortie") { Son.effet("tacle"); dit(`Sortie de ${p.nom}`); } if (e === "tacle") Son.effet("tacle", .8); if (e === "debout") Son.effet("tacle", .45);
   if (e === "intercept") { Son.effet(p.t ? "perte" : "recup", .9); dit(p.t ? `Passe interceptée par ${p.nom}` : `Interception de ${p.nom}`); }
   if (e === "recup") Son.effet(p.t ? "perte" : "recup", .8); if (e === "recup") dit(p.t ? `${p.nom} vous prend le ballon` : `Ballon récupéré par ${p.nom}`);
   if (e === "arret") { Son.effet("arret"); dit(`Arrêt de ${p.p.nom}`); exc = Math.max(exc, .4); }
@@ -377,7 +380,7 @@ function choixKits(nom) { const k = kitDe(nom), t = tenues(nom); return [k, Obje
 function lance(nom, dom, jour, coupe) {
   info = { adv: nom, dom, jour, coupe }; $("match").classList.remove("tab"); $("tab").innerHTML = ""; kits = choixKits(nom); gants(kits); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ sacs: E.sacs, nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n], forme: jour ? forme(n) : null })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: coupe && enCoupe() ? reglageCoupe(E.cpN[E.niv], E.niv, enCoupe()[2]) : Math.min((E.adv4[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
+  M = new Match({ sacs: E.sacs, nini: E.xi.map(n => ({ ...J(n), special: SPECIAL[n] })).map(signe), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, elan: [ELAN[E.club], ELAN[nom]], prolonge: !jour, forme: coupe && enCoupe() ? reglageCoupe(E.cpN[E.niv], E.niv, enCoupe()[2]) : Math.min((E.adv5[E.niv] || [-1])[0], NIVEAUX[E.niv].x), on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("hN").textContent = CLUBS[E.club].s; $("cv").setAttribute("aria-label", `Terrain vu de haut, ${E.club} attaque vers le haut`); $("c0").style.background = E.club === "Nini FC" && kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; Fx.vide(); exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? stade(E.club) : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
@@ -394,7 +397,6 @@ function aide(deb) {
   <div><b>Changer</b><span>Prend le joueur le plus proche du ballon, entouré en pointillés. Un second appui passe au suivant. Sur une passe adverse, le changement est automatique.</span></div>
   <div><b>Tir spécial</b><span>La jauge sous le score se remplit avec les passes, les ballons repris, les tirs cadrés et les buts. Pleine, un bouton apparaît dans le camp adverse, au nom du tir du joueur : Fire Shot, Raiju Shot, Drive Shot ou Boomerang Shot.</span></div>
   <div><b>Alerte</b><span>La ligne rouge est la jauge adverse. Pleine, reprenez vite le ballon avant qu'il tire. Il doit être dans votre camp pour le lancer. Chaque gardien arrête un tir spécial sur quatre.</span></div>
-  ${info.jour ? `<div><b>Forme</b><span>La petite barre sous vos joueurs. Orange ou rouge, le joueur est fatigué : il court, tire et défend moins bien. Laissez-le se reposer un match.</span></div>` : ""}
   <div><b>Dégager</b><span>Dans votre camp ou avec le gardien, Tir devient Dégager. Plus l'appui est long, plus le ballon part loin : le cercle montre où il tombe.</span></div>
   <div><b>Reprise</b><span>Appuyer sur Tir pendant la passe pour frapper sans contrôle. Ballon en l'air : tête, ciseau ou retourné selon votre position. Ça marche aussi sur un ballon repoussé par le gardien.</span></div></div><button class="cta" id="oA" type="button">${deb ? "Coup d'envoi" : "Retour au match"}</button>`); clic("oA", () => { E.vu = true; garde(); reprend(); });
 }
@@ -428,13 +430,15 @@ function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, 
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === E.club ? -1 : E.s.jour > 1 && b[0] === E.club ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (!info.seance && !info.coupe) { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant ; la coupe a son propre réglage, voir finCoupe() */
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour, g = M.tab ? M.gagne : x > y ? 0 : x < y ? 1 : -1; let autres = "", tete = ""; if (jour) { const [a, n] = E.adv5[E.niv] || [-1, 0]; E.adv5[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* en championnat, les adversaires s'ajustent pour le match suivant ; les amicaux utilisent ce réglage sans le modifier, la coupe a le sien, voir finCoupe() */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte(E.club, info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const l = [];
     for (const [a, b] of CALENDRIER[jour - 1][1]) { if (a === E.club || b === E.club) continue; const e = cl((FORCE[a] - FORCE[b]) * .14, -.8, .8), p = poisson(1.7 + e), q = poisson(1.4 - e); compte(a, b, p, q); l.push([a, b, p, q]); }
-    E.s.jour = jour + 1; E.s.fo = Object.fromEntries(EFF.map(p => [p.n, cl(forme(p.n) + (E.xi.includes(p.n) ? (p.pos === "G" ? -2 : -5) : 8), 20, 100)])); garde(); autres = `<h3>Les autres matchs de la J${jour}</h3><div>${l.map(m => `<div class="am"><span>${m[0]}</span>${blason(m[0])}<b>${m[2]} - ${m[3]}</b>${blason(m[1])}<span>${m[1]}</span></div>`).join("")}</div>`;
+    E.s.jour = jour + 1; garde(); autres = `<h3>Les autres matchs de la J${jour}</h3><div>${l.map(m => `<div class="am"><span>${m[0]}</span>${blason(m[0])}<b>${m[2]} - ${m[3]}</b>${blason(m[1])}<span>${m[1]}</span></div>`).join("")}</div>`;
   }
+  const champion = jour === 14 && rangs()[0][0] === E.club, sacre = info.coupe && g === 0 && enCoupe() && enCoupe()[2] === 2;
+  if (champion) tete = `<h2 class="gt pt v">Champion</h2><img class="troph" src="${trophee("championnat")}" alt="Trophée de champion">`;
   if (info.coupe) [tete, autres] = finCoupe(x, y, g);
   const faits = p => [p.but && `${p.but} but${p.but > 1 ? "s" : ""}`, p.pd && `${p.pd} passe${p.pd > 1 ? "s" : ""} déc.`, p.role === "G" && p.arr && `${p.arr} arrêt${p.arr > 1 ? "s" : ""}`].filter(Boolean).join(", "), nt = p => String(p.note).replace(".", ","), tenue = p => p.role === "G" ? KITS.gardien : kits[0];
   ov(`${tete || `<h2 class="gt ${["v", "d"][g] || ""}">${["Victoire", "Défaite"][g] || "Match nul"}</h2>`}${M.half > 2 ? `<p class="mute">Après prolongations</p>` : ""}${bilan()}<button class="cta" id="oA" type="button">${jour || info.coupe ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
@@ -442,6 +446,7 @@ function termine() {
   <h3>Notes</h3><div class="nt">${N.map(p => `<div>${vignette(p.n, tenue(p), true)}<span>${p.nom}<small>${faits(p)}</small></span><b>${nt(p)}</b></div>`).join("")}</div>${autres}`);
   if (info.seance) { $("oB").textContent = "Refaire une séance"; clic("oB", seule); } else if (jour || info.coupe) $("oB").remove(); else clic("oB", () => lance(info.adv, info.dom, 0));
   clic("oA", () => { M = null; va("accueil"); });
+  if (champion || sacre) return Ceremonie.ouvre(champion ? "championnat" : "coupe", () => { $("ov").hidden = false; $("ov").scrollTop = 0; });
   if (g < 0) Son.effet("encaisse"); /* sinon, le son a été joué pendant la célébration */
 }
 
@@ -530,7 +535,7 @@ const CHOIX = {
   ry: ["Rythme du jeu", [[.6, "Calme", "Plus de temps pour réfléchir."], [.75, "Normal", "Le rythme conseillé."], [1, "Rapide", "Pour les réflexes rapides."]]],
   mi: ["Durée du match", [[60, "2 min", ""], [90, "3 min", ""], [150, "5 min", ""]]]
 };
-const valeurs = () => { for (const k in CHOIX) $("v" + k).textContent = CHOIX[k][1].find(o => o[0] === E[k])?.[1] || ""; const f = E.xi.filter(n => forme(n) < 60).length; $("vF").textContent = E.form + (f ? `, ${f} fatigué${f > 1 ? "s" : ""}` : ""); };
+const valeurs = () => { for (const k in CHOIX) $("v" + k).textContent = CHOIX[k][1].find(o => o[0] === E[k])?.[1] || ""; $("vF").textContent = E.form; };
 function ouvre(k) {
   const [t, o] = CHOIX[k], l = $("chL"); $("chT").textContent = t; l.className = k === "kit" ? "mai" : "";
   l.innerHTML = o.map(([v, n, d], i) => `<button type="button" data-i="${i}" aria-pressed="${v === E[k]}">${k === "kit" ? vignette(E.xi[6], v === "auto" ? KITS[kitAuto(rival())] : KITS[v]) : ""}<b>${n}</b>${d ? `<span>${d}</span>` : ""}</button>`).join("");
@@ -554,13 +559,8 @@ const ligneCoupe = m => { const g = gagnant(m), c = n => `<span class="${g && g 
 function finCoupe(x, y, g) {
   const c = E.cp, t = c.m.length - 1, m = c.m[t].find(m => m[0] === E.club || m[1] === E.club), s = M.tab ? M.tab.l.map(l => l.filter(r => r).length) : []; m.push(...(info.dom ? [x, y, ...s] : [y, x, ...s.reverse()])); if (g !== 0 || t === 2) E.cpN[E.niv] = apresCoupe(E.cpN[E.niv], E.niv, g === 0); avanceCoupe();
   const autres = c.m[t].filter(n => n !== m), r = autres.length ? `<h3>${t ? "L'autre demi-finale" : "Les autres quarts"}</h3><div>${autres.map(ligneCoupe).join("")}</div>` : "";
-  if (g === 0 && t === 2) return [`<h2 class="gt pt v">Vainqueur de la coupe</h2><img class="troph" src="${trophee()}" alt="Trophée">`, r];
+  if (g === 0 && t === 2) return [`<h2 class="gt pt v">Vainqueur de la coupe</h2><img class="troph" src="${trophee("coupe")}" alt="Trophée">`, r];
   return [`<h2 class="gt ${g ? "d" : "v"}">${g ? "Éliminé" : "Qualifié"}</h2><p class="mute">${g ? t === 2 ? "Finaliste de la coupe" : `Sorti en ${TOURS[t][0].toLowerCase()}` : t ? "Vous jouerez la finale" : "Vous jouerez les demi-finales"}</p>`, r];
-}
-let imT = null; /* trophée en pixels */
-function trophee() {
-  if (imT) return imT; const L = ["..kkkkkkkkkkkk..", "..kyywyyyyyyok..", "kkkyywyyyyyyokkk", "kykyywyyyyyyokyk", "kykyywyyyyyyokyk", "kykyywyyyyyyokyk", "kykkywyyyyyokkyk", "kyykywyyyyyokyyk", ".kyykywyyyokyyk.", "..kkkkywyyokkk..", "......kyyok.....", ".......kyk......", ".......kyk......", "......kywok.....", "....kkkkkkkk....", "....kbbbbbbk....", "....kbbbbbbk....", "...kkkkkkkkkk..."], [c, x] = Px.neuve(16, 18), C = { k: "#3a2408", y: "#ffd23d", w: "#fff6c9", o: "#d98f1f", b: "#7a4a1c" };
-  L.forEach((l, j) => [...l].forEach((q, i) => { if (C[q]) { x.fillStyle = C[q]; x.fillRect(i, j, 1, 1); } })); return imT = c.toDataURL();
 }
 const suivant = () => CAL[E.s.jour - 1], rival = () => E.mode === "coupe" ? (enCoupe() || [E.am])[0] : E.mode === "amical" ? E.am : suivant() ? suivant()[1] : E.am;
 const blason = n => `<img class="bl" src="${CLUBS[n].l}" alt="">`;
@@ -574,7 +574,7 @@ function accueil() {
   if (am) { $("nxL").textContent = `Choisissez l'adversaire de ${E.club}`; $("jouer").textContent = `Jouer contre ${E.am}`; $("clubs").innerHTML = ADV.map((n, i) => `<button type="button" data-i="${i}" aria-pressed="${n === E.am}">${bd(n)}${n}</button>`).join(""); }
   else if (co && !E.cp) { $("nxL").innerHTML = "Huit clubs, matchs à élimination directe :<br>quarts, demi-finales et finale,<br>de plus en plus difficiles"; $("jouer").textContent = "Tirage au sort"; }
   else if (mc) { const [n, d, t] = mc; $("nxL").innerHTML = `${TOURS[t][0]} de la coupe<br>${d ? auStade(E.club) : auStade(n)}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
-  else if (co) { const v = gagnant(E.cp.m[2][0]), t = E.cp.m.findIndex(l => l.some(m => (m[0] === E.club || m[1] === E.club) && gagnant(m) !== E.club)); $("nxL").textContent = v === E.club ? "Vous avez remporté la coupe" : t === 2 ? "Vous avez perdu la finale" : `Vous êtes sorti en ${TOURS[t][0].toLowerCase()}`; $("nxD").innerHTML = `<div>${blason(v)}<em>${v}</em></div><span></span><div><img class="troph" src="${trophee()}" alt=""><em>Vainqueur</em></div>`; $("jouer").textContent = "Nouvelle coupe"; }
+  else if (co) { const v = gagnant(E.cp.m[2][0]), t = E.cp.m.findIndex(l => l.some(m => (m[0] === E.club || m[1] === E.club) && gagnant(m) !== E.club)); $("nxL").textContent = v === E.club ? "Vous avez remporté la coupe" : t === 2 ? "Vous avez perdu la finale" : `Vous êtes sorti en ${TOURS[t][0].toLowerCase()}`; $("nxD").innerHTML = `<div>${blason(v)}<em>${v}</em></div><span></span><div><img class="troph" src="${trophee("coupe")}" alt=""><em>Vainqueur</em></div>`; $("jouer").textContent = "Nouvelle coupe"; }
   else if (f) { const [j, n, d, q] = f; $("nxL").innerHTML = `Journée ${j} sur 14<br>${q}, ${d ? auStade(E.club) : "à l'extérieur"}`; $("nxD").innerHTML = d ? eq(E.club, n) : eq(n, E.club); $("jouer").textContent = "Jouer le match"; }
   else { $("nxL").textContent = "Saison terminée"; $("nxD").innerHTML = `<div>${blason(E.club)}<em>${E.club}</em></div><span></span><div style="font-size:44px;padding-top:26px">${r ? `${ord(r + 1)} sur 8` : "Champion"}</div>`; $("jouer").textContent = "Nouvelle saison"; }
   const d = Math.max(0, Math.min(r - 1, 5)); /* trois lignes, même en tête ou en queue de classement */
@@ -617,8 +617,8 @@ function vignette(n, k, tete, club = E.club) {
 })();
 let place = null;
 function compo() {
-  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer." + (E.mode !== "saison" ? "" : " Un match joué coûte 5 points de forme, un match au repos en rend 8.");
-  $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, ${E.mode !== "saison" ? "" : `forme ${forme(n)}, `}remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span>${E.mode !== "saison" ? "" : jauge(forme(n))}</button>`; }).join("");
+  const f = FORMATIONS[E.form], k = kitDe(rival()); place = null; gants(choixKits(rival())); $("liste").hidden = true; $("cpH").hidden = false; $("cpH").textContent = "Touchez un joueur pour le remplacer.";
+  $("ter").innerHTML = E.xi.map((n, i) => { const [x, y] = i ? [50 + f[i - 1][1] * (Math.abs(f[i - 1][1]) > .6 ? 44 : 60), 65 - (f[i - 1][2] - .16) * 85] : [50, 88]; return `<button type="button" data-i="${i}" aria-expanded="false" aria-label="${J(n).nom}, ${POS[J(n).pos]}, remplacer" style="left:${x}%;top:${i ? y : 87}%">${vignette(n, i ? k : KITS.gardien)}<span><b>${n}</b> ${J(n).nom}</span></button>`; }).join("");
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }
 function dispositif(v) { /* garde les titulaires quand le poste existe encore, complète avec les meilleurs */
@@ -627,13 +627,13 @@ function dispositif(v) { /* garde les titulaires quand le poste existe encore, c
 }
 $("ter").onclick = e => {
   const b = e.target.closest("button"); if (!b) return; place = +b.dataset.i; for (const x of $("ter").children) x.setAttribute("aria-expanded", x === b); const cur = J(E.xi[place]), g = cur.pos === "G";
-  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(auJour).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}${E.mode !== "saison" ? "" : jauge(forme(p.n))}<small>${SPECIAL[p.n] ? TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
+  $("cpH").hidden = true; $("liste").hidden = false; $("liste").innerHTML = `<h3>${{ G: "Gardiens", D: "Défenseurs", M: "Milieux", A: "Attaquants" }[cur.pos]}</h3><table><thead><tr><th>Joueur</th>${g ? "<th>Arrêts</th><th>Passe</th>" : "<th>Vit.</th><th>Tir</th><th>Passe</th><th>Déf.</th>"}</tr></thead><tbody>${EFF.filter(p => p.pos === cur.pos).map(p => `<tr class="${p.n === cur.n ? "on" : ""}"><td><button type="button" data-n="${p.n}">${vignette(p.n, g ? KITS.gardien : kitDe(rival()), true)}<span>${p.nom}${p.n !== cur.n && E.xi.includes(p.n) ? " *" : ""}<small>${SPECIAL[p.n] ? TIRS[SPECIAL[p.n]] : ""}</small></span></button></td>${(g ? [p.def, p.pas] : [p.vit, p.tir, p.pas, p.def]).map(v => `<td class="${v >= 80 ? "fort" : ""}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="mute">* déjà titulaire</p>`;
   $("liste").scrollIntoView({ block: "nearest", behavior: calme ? "auto" : "smooth" });
 };
 $("liste").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n, a = E.xi[place], o = E.xi.indexOf(n); if (o >= 0) E.xi[o] = a; E.xi[place] = n; garde(); compo(); };
 function ligue() {
   const r = rangs(), rg = r.findIndex(x => x[0] === E.club) + 1, bu = Object.entries(E.s.but).sort((a, b) => b[1] - a[1]).slice(0, 5), tete = nom => { const p = EFF.find(p => p.nom === nom); return p ? vignette(p.n, p.pos === "G" ? KITS.gardien : KITS.domicile, true) : ""; };
-  $("lgB").innerHTML = `${E.s.jour > 14 ? `<div class="fin"><h3>${rg === 1 ? `${E.club} est champion` : `${E.club} termine ${ord(rg)}`}</h3><p>${E.s.cl[E.club][1]} points en 14 matchs</p></div>` : ""}
+  $("lgB").innerHTML = `${E.s.jour > 14 ? `<div class="fin">${rg === 1 ? `<img class="troph" src="${trophee("championnat")}" alt="Trophée de champion">` : ""}<h3>${rg === 1 ? `${E.club} est champion` : `${E.club} termine ${ord(rg)}`}</h3><p>${E.s.cl[E.club][1]} points en 14 matchs</p></div>` : ""}
   <table class="cl"><thead><tr><th>#</th><th>Club</th><th>J</th><th>+/-</th><th>Pts</th></tr></thead><tbody>${r.map(([n, [j, p, d]], i) => `<tr class="${n === E.club ? "n" : ""}"><td>${i + 1}</td><td><span>${blason(n)}${n}</span></td><td>${j}</td><td>${d > 0 ? "+" : ""}${d}</td><td>${p}</td></tr>`).join("")}</tbody></table>
   ${bu.length ? `<h3>Buteurs de ${E.club}</h3><div class="bus">${bu.map(([n, b]) => `<div>${tete(n)}<span>${n}</span><b>${b} but${b > 1 ? "s" : ""}</b></div>`).join("")}</div>` : ""}`;
 }

@@ -330,9 +330,15 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .pix .pad{width:200px}.pix #bT{width:92px;height:92px;right:4px;top:4px}.pix #bP{width:84px;height:74px;left:0;bottom:4px;font-size:26px!important}.pix #bS{width:84px;height:62px;left:0;top:-6px;font-size:26px!important}
 .pix #goal{box-shadow:0 -6px #ffd23d,0 6px #ffd23d}.pix #goal b{font-weight:400;font-size:clamp(86px,26vw,150px);line-height:.75;padding-bottom:12px;color:#ffd23d;text-shadow:0 6px var(--b0b1f4d,#0b1f4d)}.pix #goal span{font-size:26px}.pix #goal.adv{box-shadow:0 -6px var(--b51618f,#51618f),0 6px var(--b51618f,#51618f)}.pix #goal.adv b{font-size:52px;color:#fff}
 .pix #keys{border-radius:0;font-size:21px}
-/* forme */
-.fo{display:grid;grid-template-columns:repeat(10,6px);gap:1px;padding:2px;background:var(--b071233,#071233);width:max-content;margin:4px auto 0}.fo u{height:5px;background:var(--b33416b,#33416b)}.fo u.o{background:#ffd23d}.fo.moyen u.o{background:#ff9a3d}.fo.bas u.o{background:#ff5340}#liste .fo{margin:4px 0 0}
 #liste .mute{margin:12px 4px 2px}
+/* remise du trophée */
+#cer{position:absolute;inset:0;background:#050a1c;overflow:hidden}#cer canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#cerT{position:absolute;left:12px;right:12px;top:5%;text-align:center;opacity:0;transform:scale(1.5);pointer-events:none}#cerT span{display:inline-block;background:#ffd23d;color:#14203f;font:400 23px/1 "Jersey 10","Barlow Condensed",sans-serif;padding:4px 12px 6px}
+#cerT .gt{font:400 clamp(72px,23vw,118px)/.8 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#ffd23d;margin:0;padding:14px 0 10px;--o:#14203f;text-shadow:4px 0 var(--o),-4px 0 var(--o),0 -4px var(--o),0 4px var(--o),4px 4px var(--o),-4px 4px var(--o),4px -4px var(--o),-4px -4px var(--o),0 9px var(--o),4px 9px var(--o),-4px 9px var(--o)}
+#cerT p{font:400 34px/1 "Jersey 10","Barlow Condensed",sans-serif;color:#fff;margin:4px 0 0;text-shadow:2px 2px #050a1c,-2px 2px #050a1c,2px -2px #050a1c,-2px -2px #050a1c}
+#cer .cta{position:absolute;left:50%;bottom:4%;width:min(300px,80%);margin-left:calc(min(300px,80%) / -2);border-radius:0;background:#ffd23d;color:#0b1f4d;font:400 33px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;padding:12px 10px 17px;box-shadow:inset 0 -6px #e0982a,0 -4px #030a20,0 4px #030a20,-4px 0 #030a20,4px 0 #030a20;visibility:hidden}
+@media (max-height:480px){#cerT{left:16px;right:auto;width:36%;top:12%}#cerT .gt{font-size:56px}#cerT p{font-size:28px}#cer .cta{left:auto;right:16px;bottom:16px;width:190px;margin:0}}
+#cer.leve #cerT{opacity:1;transform:none;transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .1s}#cer.leve .cta{visibility:visible;transition:visibility 0s 1s}
 #ov{position:absolute;inset:0;background:rgba(var(--voile,5,15,42),.975);overflow-y:auto;touch-action:pan-y;display:grid;align-items:center;justify-items:center;padding:20px 16px}
 .bx{width:100%;max-width:440px;display:grid;gap:18px;font:400 24px/1.1 "Jersey 10","Barlow Condensed",Impact,sans-serif;-webkit-font-smoothing:none}
 .bx *{font-weight:400}.bx img{image-rendering:pixelated}.bx h3{font:400 34px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin-top:10px}.bx .mute{font-size:22px;color:var(--bb9c6ea,#b9c6ea);text-align:center}
@@ -351,7 +357,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 .nt{display:grid;margin:0 4px}.nt div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-top:3px dotted var(--b2a407c,#2a407c);padding-top:6px;font-size:27px;line-height:1}.nt div:first-child{border:0}.nt img{width:52px;height:56px}.nt small{display:block;font-size:21px;color:var(--bb9c6ea,#b9c6ea);margin-top:3px}.nt b{font-size:34px;color:#ffd23d}
 .am{display:grid;grid-template-columns:1fr 33px auto 33px 1fr;gap:9px;align-items:center;border-top:3px dotted var(--b2a407c,#2a407c);padding:11px 4px;font-size:23px;line-height:.95}.am:first-child{border:0}.am .bl{width:33px;height:29px}.am b{color:#ffd23d;font-size:28px;white-space:nowrap}.am span:first-child{text-align:right}
 .am small{display:block;font-size:19px;color:var(--bb9c6ea,#b9c6ea);line-height:1;margin-top:2px}.am b{text-align:center}.am .ko{opacity:.76}
-.troph{width:96px;height:108px;image-rendering:pixelated;justify-self:center}.tabs{text-align:center;color:#ffd23d;font-size:28px;margin:-4px 0 0}
+.troph{width:100px;height:135px;image-rendering:pixelated;justify-self:center}.tabs{text-align:center;color:#ffd23d;font-size:28px;margin:-4px 0 0}
 #mini.cpe{display:block;font:400 24px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;margin:0 4px}#mini.cpe h3{font:400 27px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#ffd23d;margin:16px 0 6px}#mini.cpe h3:first-child{margin-top:0}#mini.cpe .bl{image-rendering:pixelated}#mini.cpe .am{border-top:0;background:var(--b0a1a45,#0a1a45);margin-bottom:8px;padding:10px 8px}#mini.cpe .am.n{background:var(--b2350d8,#2350d8);box-shadow:0 -3px var(--b8fb0ff,#8fb0ff),0 3px var(--b8fb0ff,#8fb0ff),-3px 0 var(--b8fb0ff,#8fb0ff),3px 0 var(--b8fb0ff,#8fb0ff);margin:11px 3px}#mini.cpe .am.n small{color:#fff}
 /* changer d'équipe */
 .chg{display:block;min-height:44px;padding:8px 16px 11px;font:400 26px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;color:#fff;background:var(--b2350d8,#2350d8);box-shadow:0 -4px var(--b8fb0ff,#8fb0ff),0 4px var(--b8fb0ff,#8fb0ff),-4px 0 var(--b8fb0ff,#8fb0ff),4px 0 var(--b8fb0ff,#8fb0ff),inset 0 -4px var(--b173474,#173474)}
@@ -380,6 +386,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
   <div id="cut" hidden></div>
   <div id="goal" role="alert" hidden></div>
   <div id="ov" hidden></div>
+  <div id="cer" hidden></div>
 </section>
 
 <script src="moteur.js"></script>
@@ -390,6 +397,7 @@ table.cl{width:100%;border-collapse:collapse;margin:6px 0 26px}
 <script src="pixel.js"></script>
 <script src="effets.js"></script>
 <script src="affiches.js"></script>
+<script src="trophees.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

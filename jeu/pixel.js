@@ -84,7 +84,7 @@ const Px = {
     /* contour sombre */
     const plein = (i, j) => i >= 0 && j >= 0 && i < h && j < w && D[(i * w + j) * 4 + 3] === 255, bord = []; for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) if (!plein(i, j) && (plein(i - 1, j) || plein(i + 1, j) || plein(i, j - 1) || plein(i, j + 1))) bord.push((i * w + j) * 4); for (const t of bord) { D[t] = 8; D[t + 1] = 26; D[t + 2] = 44; D[t + 3] = 254; }
     c.putImageData(r, 0, 0);
-    if (!sol && !p.peine && !/^(salto|volee|coup|ciseau|retourne)/.test(pose)) {
+    if (!sol && !p.peine && !/^(salto|volee|coup|ciseau|retourne|pompes)/.test(pose)) {
       const q = (a, b, l, m, col) => { c.fillStyle = col; c.fillRect(a, b, l, m); };
       if (f.fy < .35 && !pose) { /* numéro en chiffres de 3 x 5 */ const t = String(p.n), l = t.length * 4 - 1, y = Math.round(oy - 25.5 * K), x0 = Math.round(ox - l / 2); if (k.k === "raies" && k.fam !== "bleu") q(x0 - 2, y - 1, l + 4, 7, k.a); else if (k.k !== "uni" && k.k !== "manches") q(x0 - 1, y - (k.fn ? 1 : 0), l + 2, k.fn ? 7 : 5, k.fn || k.a); [...t].forEach((n, i) => [...this.CH[+n]].forEach((b, e) => b === "1" && q(x0 + i * 4 + e % 3, y + Math.floor(e / 3), 1, 1, k.num))); }
       if (f.fy > -.35 || pose) { /* yeux */ if (pose) { f.fx = 0; f.fy = 1; } const y = Math.round(oy - (pose === "glisse" ? 28.5 : 35) * K), e = ox + f.fx * 3.6 * K, m = Math.max(1.2, 2.2 * K), cote = Math.abs(f.fx) > .55; for (const s of cote ? [Math.sign(f.fx) * .5] : [-1, 1]) q(Math.floor(e + s * m), y, 1, 2, "#17110e"); }
@@ -132,8 +132,6 @@ function dessinePx(dt) {
     if (e.debout > 0) for (let i = -2; i < 3; i++) { const g = Math.atan2(e.sy, e.sx) + i * .38; p(a + Math.round(Math.cos(g) * 11), b - 3 + Math.round(Math.sin(g) * 7), 2, 1, "#ffffff"); }
     if (e.stun > .2 && e.slide <= 0 && !e.geste) for (let i = 0; i < 3; i++) p(a + Math.round(Math.cos(t * 8 + i * 2.1) * 6), b - Math.round(46 * K) + Math.round(Math.sin(t * 8 + i * 2.1) * 2), 1, 1, "#ffd23d");
   }
-  /* forme de vos joueurs, sous leurs pieds : seulement en championnat, où la fatigue compte */
-  if (jeuOn) for (const e of M.P) if (!e.t && e.forme != null && !(e.slide > 0 || e.dive > 0)) { const a = X(e.x), b = Y(e.y) + 4; p(a - 8, b, 16, 5, "#050f2a"); p(a - 7, b + 1, 14, 3, "#33416b"); p(a - 7, b + 1, Math.max(1, Math.round(14 * e.forme / 100)), 3, teinteForme(e.forme)); }
   if (!av) devant(); c.drawImage(im.bas, gl, bas - ph); p(gl - 1, bas - ph - 1, gr - gl + 2, 2, "#fff");
   if (M.state === "tab") viseTab(X, Y, p);
   if (u && jeuOn) { const a = X(u.x), b = Y(u.y) - Math.round(62 * K) - (M.flash > 0 ? Math.round(M.flash * 14) : 0); for (let i = 0; i < 4; i++) p(a - 3 + i, b + i, 7 - i * 2, 1, "#ffd23d"); if (M.charge) { const l = 30; p(a - 16, b - 7, l + 2, 5, "#050f2a"); p(a - 15, b - 6, Math.round(l * M.charge), 3, M.charge > .93 ? "#ff5340" : M.charge > .55 ? "#ffd23d" : "#fff"); } }
@@ -145,5 +143,5 @@ function dessinePx(dt) {
   if ((joy || !fin) && (!foyer || M.state === "tab" || M.state === "goal")) { const q = joy || { x: 82, y: h - Math.max(100, h * .03 + 78), dx: 0, dy: 0 }, a = Math.round(q.x * cs), b = Math.round(q.y * cs); c.globalAlpha = joy ? .95 : .6; const pose = (i, x, y) => { const f = V.s0 / V.s, l = Math.round(i.width * f), m = Math.round(i.height * f); c.drawImage(i, x - (l >> 1), y - (m >> 1), l, m); }; pose(im.stick, a, b); pose(im.pouce, a + Math.round(q.dx * cs), b + Math.round(q.dy * cs)); c.globalAlpha = 1; }
   /* agrandissement, puis nom du joueur en pleine résolution */
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(Px.lo, 0, 0, LW * P, LH * P);
-  if (u && jeuOn && !M.cine) { ctx.font = `400 ${Math.round(22 * d)}px "Jersey 10",${FT}`; ctx.textAlign = "center"; ctx.lineJoin = "miter"; ctx.lineWidth = 4 * d; ctx.strokeStyle = bleu("#0b1f4d"); const a = X(u.x) * P, b = Y(u.y) * P + (u.forme != null ? 33 : 24) * d; ctx.strokeText(u.nom, a, b); ctx.fillStyle = "#fff"; ctx.fillText(u.nom, a, b); }
+  if (u && jeuOn && !M.cine) { ctx.font = `400 ${Math.round(22 * d)}px "Jersey 10",${FT}`; ctx.textAlign = "center"; ctx.lineJoin = "miter"; ctx.lineWidth = 4 * d; ctx.strokeStyle = bleu("#0b1f4d"); const a = X(u.x) * P, b = Y(u.y) * P + 24 * d; ctx.strokeText(u.nom, a, b); ctx.fillStyle = "#fff"; ctx.fillText(u.nom, a, b); }
 }
